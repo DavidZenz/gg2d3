@@ -274,17 +274,17 @@ Use the same ring/path-data contract in the zoom/update hook. D3's closed curve 
 
 No assumed technical or package claims are used; current repository behavior is cited to repository files/tests and external behavior to official documentation. The live visual outcome remains an open evidence question, not an assumption. [VERIFIED: research sources and execution log]
 
-## Open Questions
+## Resolution And Execution Gates
 
-1. **Does the minimal default-`evenodd` donut visibly differ in the live gg2d3 browser render from ggplot2?**
-   - What we know: Current IR filtering drops `subgroup`, the polygon param helper omits `rule`, and renderer code makes one closed path from all rows in a group. Existing IR and renderer source tests pass but do not render this hole. [VERIFIED: `ir_layer_helpers.R`, `polygon.js`, focused test runs]
-   - What's unclear: This session could not launch Chromote: Chrome was found, but startup failed with “Cannot find an available port,” so browser tests skipped. [VERIFIED: `test-polygon-browser.R` run and Chromote probe]
-   - Recommendation: Make a browser-capable run of the exact fixture the first classification task; inspect ggplot2 and gg2d3 live SVGs before implementation. If no mismatch is visible, close as a verified non-issue per D-02/D-08. [VERIFIED: CONTEXT.md]
+### Rule contract — PLANNING RESOLVED
 
-2. **How broad should the `rule` parameter contract be if the one-hole mismatch is confirmed?**
-   - What we know: ggplot2 accepts `evenodd` and `winding`; SVG accepts `evenodd` and `nonzero`, with winding corresponding to nonzero. [CITED: ggplot2 and R grid path references, MDN fill-rule]
-   - What's unclear: Context specifically chooses one interior-hole candidate and does not require a general topology audit. [VERIFIED: CONTEXT.md D-01]
-   - Recommendation: Carry the active rule through the existing layer params and translate both valid values if compound holes are implemented, but test and publicly claim only the bounded geometry demonstrated by this phase. Keep no-subgroup polygons unchanged. [CITED: official rule docs] [VERIFIED: CONTEXT.md]
+The current ggplot2 `geom_polygon()` reference specifies `rule = "evenodd"` as the default and accepts exactly `"evenodd"` or `"winding"`. This phase's single donut fixture uses the explicit `evenodd` value; if the evidence-gated renderer branch is selected, carry and validate only these documented values. SVG names the corresponding fill rules `evenodd` and `nonzero`; mapping ggplot2 `winding` to SVG `nonzero` follows the official grid/SVG definitions and is a semantic mapping, not evidence about gg2d3 browser parity. No second geometry candidate or broader topology contract is authorized. [CITED: [ggplot2 `geom_polygon()` reference](https://ggplot2.tidyverse.org/reference/geom_polygon.html), [R grid `pathGrob()` / `grid.path()` reference](https://stat.ethz.ch/R-manual/R-devel/library/grid/html/grid.path.html), [MDN SVG `fill-rule`](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/fill-rule)] [INFERENCE: `winding` maps to SVG `nonzero` from the cited definitions]
+
+### Live donut parity — EMPIRICAL FACT EXECUTION-GATED
+
+The live rendering result remains unobserved. Current source drops `subgroup` and the polygon `rule` before rendering, and the local Chromote probe failed with “Cannot find an available port”; neither source inspection nor skipped browser tests establish whether the exact donut visibly differs. [VERIFIED: `ir_layer_helpers.R`, `polygon.js`, `test-polygon-browser.R` run and Chromote probe]
+
+**Execution disposition:** Plan 61-01 must probe the browser host before touching fixture/test files. If Chrome cannot launch and bind a port, record `browser_host_status: unavailable`, `browser_evidence: not_observed`, `classification: unresolved`, and `observed_launch_error: <single-line diagnostic>` in `61-CLASSIFICATION.md`; make no fixture, production, render-artifact, or public-documentation edits, then stop the phase. If the probe and fresh, non-skipped fixture capture succeed, record `browser_host_status: available`, `browser_evidence: observed`, and `classification: pending_human_review` until the human comparison is recorded. Plans 61-02 through 61-04 and phase verification require observed browser evidence and an approved final human review. Resume only on a browser-capable host with a fresh run of the exact fixture and the required human comparison. Do not assert parity or publish a limitation before that evidence exists. [VERIFIED: CONTEXT.md D-02, D-06, D-08, D-11]
 
 ## Environment Availability
 

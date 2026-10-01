@@ -39,7 +39,7 @@ created: 2026-10-01
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 61-01-01 | 01 | 1 | GEOM-01 | — | N/A | unit | `rtk Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-polygon-ir.R")'` | yes | pending |
+| 61-01-01 | 01 | 1 | GEOM-01 | — | N/A | browser-host gate + focused IR/browser | Branch-aware automated verification in `61-01-PLAN.md`: unavailable host must record `not_observed`/`unresolved`; observed path requires focused tests and zero browser skips | yes | pending |
 | 61-01-02 | 01 | 1 | GEOM-01 | T-61-01 | Ring metadata stays private and does not enter public callback payloads | browser/manual | `NOT_CRAN=true rtk Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-polygon-browser.R")'` | yes | pending |
 | 61-02-01 | 02 | 2 | GEOM-01, GEOM-02 | T-61-01, T-61-02 | Validate supported rule values and preserve finite-coordinate filtering, datum sanitization, and one mark per group | integration | `rtk Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-polygon-renderer.R"); testthat::test_file("tests/testthat/test-polygon-interactivity.R")'` | yes | pending |
 | 61-03-01 | 03 | 3 | GEOM-03 | — | N/A | docs | `rtk Rscript --vanilla -e 'devtools::document(); devtools::build_readme()'` | yes | pending |
@@ -51,7 +51,7 @@ created: 2026-10-01
 ## Wave 0 Requirements
 
 - [x] Existing polygon IR, renderer, interaction, and browser test files cover the planned validation boundaries.
-- [ ] Provide a browser-capable runtime where Chromote can launch Chrome and bind a port. The current local run skipped all five polygon browser tests because Chrome startup failed; no fallback was verified.
+- [ ] **Blocking host setup:** provide a runtime where Chromote can launch Chrome and bind a port. Plan 61-01 probes this before editing fixtures/tests. If unavailable, it records `browser_host_status: unavailable`, `browser_evidence: not_observed`, and `classification: unresolved` without fixture, production, render-artifact, or documentation edits; stop the plan and phase. Keep `nyquist_compliant: false` until a fresh browser-capable run and human comparison complete.
 
 ---
 
@@ -59,7 +59,7 @@ created: 2026-10-01
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Compare the minimal one-hole polygon as rendered by ggplot2 and gg2d3 | GEOM-01 | Browser parity is visually material, and the current Chromote environment cannot launch Chrome | Render the same donut fixture through ggplot2 and gg2d3 in a browser-capable environment. Confirm whether the inner ring is a hole, inspect the generated SVG subpaths/fill rule, and record the outcome. If the browser check cannot run, leave the classification unresolved; do not claim parity. |
+| Compare the minimal one-hole polygon as rendered by ggplot2 and gg2d3 | GEOM-01 | Browser parity is visually material, and the current Chromote environment cannot launch Chrome | Render the same donut fixture through ggplot2 and gg2d3 in a browser-capable environment. Confirm whether the inner ring is a hole, inspect the generated SVG subpaths/fill rule, and record the outcome. If the browser check cannot run, preserve the no-edit `not_observed`/`unresolved` record and stop; do not claim parity, implement a speculative fix, publish a limitation, or close the phase. |
 | Check affected polygon interactions after any renderer change | GEOM-02 | Hover/tooltip, brush, Crosstalk, facet, and zoom/update behavior require live DOM interaction evidence where affected | Exercise only the interaction paths touched by the change, verify one polygon mark per group and expected public source-row payloads, and compare facet/update behavior with the existing contract. |
 
 ---
