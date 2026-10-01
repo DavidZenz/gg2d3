@@ -101,12 +101,13 @@ Plans:
   3. Affected geoms preserve tooltip, hover, brush, Crosstalk, facet, and update-path contracts.
   4. README/vignettes/diagnostics/help text name the shipped polish and adjacent non-goals accurately.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 Plans:
 
-- [ ] 61-01-PLAN.md — Classify deferred geometry candidates and choose bounded scope.
-- [ ] 61-02-PLAN.md — Implement or close selected geometry polish candidate(s).
-- [ ] 61-03-PLAN.md — Update documentation and record geometry-polish validation evidence.
+- [ ] 61-01-PLAN.md — Trace the single-hole donut through ggplot2, IR, and a live browser comparison.
+- [ ] 61-02-PLAN.md — Conditionally implement a browser-confirmed polygon-local fix and preserve contracts.
+- [ ] 61-03-PLAN.md — Review final browser evidence and affected polygon interactions.
+- [ ] 61-04-PLAN.md — Update targeted support documentation and record final validation evidence.
 
 ### Phase 62: Architecture Cleanup And Release Handoff
 
