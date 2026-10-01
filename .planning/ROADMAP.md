@@ -101,13 +101,14 @@ Plans:
   3. Affected geoms preserve tooltip, hover, brush, Crosstalk, facet, and update-path contracts.
   4. README/vignettes/diagnostics/help text name the shipped polish and adjacent non-goals accurately.
 
-**Plans**: 4 plans
+**Plans**: 5 plans
 Plans:
 
-- [ ] 61-01-PLAN.md — Trace the single-hole donut through ggplot2, IR, and a live browser comparison.
-- [ ] 61-02-PLAN.md — Conditionally implement a browser-confirmed polygon-local fix and preserve contracts.
-- [ ] 61-03-PLAN.md — Review final browser evidence and affected polygon interactions.
-- [ ] 61-04-PLAN.md — Update targeted support documentation and record final validation evidence.
+- [ ] 61-01-PLAN.md — Establish a protected-path baseline and trace the one-hole polygon across ggplot2, IR, and live SVG.
+- [ ] 61-02-PLAN.md — Record the human comparison and derive the implementation gate from one strict classification.
+- [ ] 61-03-PLAN.md — Conditionally fix the polygon-local mismatch and preserve initial/update contracts.
+- [ ] 61-04-PLAN.md — Capture final browser evidence and require current-artifact human approval.
+- [ ] 61-05-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
 
 ### Phase 62: Architecture Cleanup And Release Handoff
 
@@ -137,7 +138,7 @@ Phases execute in numeric order: 59 → 60 → 61 → 62
 |-------|--------------|----------------|--------|-----------|
 | 59. Release Hygiene And Local Spatial Recovery | REL-01, REL-02 | 3/3 | Complete    | 2026-07-23 |
 | 60. Pkgdown Visual Regression Depth | VIS-01, VIS-02, VIS-03 | 6/6 | Complete    | 2026-09-30 |
-| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 0/3 | Not started | - |
+| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 0/5 | Not started | - |
 | 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
 
 ## Archived Milestones
