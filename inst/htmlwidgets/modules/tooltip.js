@@ -15,6 +15,31 @@
     window.gg2d3 = {};
   }
 
+  const formatterCache = new WeakMap();
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+      return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch];
+    });
+  }
+
+  function getFormatter(config) {
+    if (!config.formatter) return null;
+    const src = String(config.formatter).trim();
+    const cached = formatterCache.get(config);
+    if (cached && cached.source === src) return cached.fn;
+    let fn = null;
+    try {
+      const expression = /^(?:async\s+)?function\b|^(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/.test(src);
+      fn = expression ? (new Function('return (' + src + ');'))() : new Function('d', src);
+      if (typeof fn !== 'function') throw new Error('formatter did not evaluate to a function');
+    } catch (e) {
+      console.warn('gg2d3: Invalid tooltip formatter function:', e);
+    }
+    formatterCache.set(config, {source:src, fn:fn});
+    return fn;
+  }
+
   /**
    * Get or create singleton tooltip div.
    * Creates a single shared tooltip element in document.body on first call.
@@ -193,22 +218,7 @@
     // Arity is detected from customFn.length. The string can be either a
     // full function expression ("function(...) {...}" or "(...) => ...")
     // or a raw body (treated as single-arg `d` for backward compat).
-    let customFn = null;
-    if (config.formatter) {
-      try {
-        const src = String(config.formatter).trim();
-        const looksLikeFnExpr = /^\s*(function\b|\(?\s*\w*\s*\)?\s*=>)/.test(src);
-        customFn = looksLikeFnExpr
-          ? (new Function('return (' + src + ');'))()
-          : new Function('d', src);
-        if (typeof customFn !== 'function') {
-          throw new Error('formatter did not evaluate to a function');
-        }
-      } catch (e) {
-        console.warn('gg2d3: Invalid tooltip formatter function:', e);
-        customFn = null;
-      }
-    }
+    const customFn = getFormatter(config);
 
     // Enrich the row so user formatters can refer to ORIGINAL variable
     // names (d.mpg, d.Species) as well as aesthetic names (d.x, d.y, d.colour).
@@ -295,7 +305,7 @@
           formatted = customFn(field, value);
         } catch (e) {
           console.warn('gg2d3: tooltip formatter threw:', e);
-          formatted = `<strong>${field}:</strong> ${value}`;
+          formatted = `<strong>${escapeHtml(field)}:</strong> ${escapeHtml(value)}`;
         }
       } else {
         let displayValue = value;
@@ -307,7 +317,7 @@
           // Format numbers with up to 4 significant digits
           displayValue = parseFloat(value.toPrecision(4));
         }
-        formatted = `<strong>${field}:</strong> ${displayValue}`;
+        formatted = `<strong>${escapeHtml(field)}:</strong> ${escapeHtml(displayValue)}`;
       }
 
       return `<div style="margin:1px 0">${formatted}</div>`;

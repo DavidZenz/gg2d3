@@ -18,7 +18,10 @@
 #'   internal fields (those starting with underscore or internal keys like
 #'   PANEL, group, etc.)
 #' @param formatter Optional JavaScript function as string for custom value
-#'   formatting. Function signature: \code{function(field, value) { return formatted_string; }}
+#'   formatting. Function signatures: \code{function(field, value) { return formatted_string; }}
+#'   or \code{function(d) { return content; }}. Custom formatter output is trusted
+#'   HTML. Default content is escaped. Legacy raw bodies receive the whole row as
+#'   \code{d}; use a complete function expression for per-field formatting.
 #'
 #' @return Modified gg2d3 widget with tooltip interactivity enabled.
 #'   Returns the widget to enable pipe chaining.
@@ -36,7 +39,7 @@
 #'
 #' # Custom formatter
 #' gg2d3(p) |> d3_tooltip(
-#'   formatter = "if (field === 'mpg') return field + ': ' + value + ' mpg'; return field + ': ' + value;"
+#'   formatter = "function(field, value) { if (field === 'mpg') return field + ': ' + value + ' mpg'; return field + ': ' + value; }"
 #' )
 #' }
 #'

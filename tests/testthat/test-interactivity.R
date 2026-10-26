@@ -37,7 +37,7 @@ test_that("IR exposes aes_by_var so tooltip fields accept original variable name
 test_that("d3_tooltip() with formatter parameter", {
   library(ggplot2)
   p <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
-  formatter_code <- "return field + ': ' + value.toFixed(1)"
+  formatter_code <- "function(field, value) { return field + ': ' + value.toFixed(1); }"
   w <- gg2d3(p) |> d3_tooltip(formatter = formatter_code)
 
   expect_equal(w$x$interactivity$tooltip$formatter, formatter_code)
