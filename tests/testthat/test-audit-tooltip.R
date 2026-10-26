@@ -26,3 +26,16 @@ test_that("formatter APIs run and compile only once for a configuration", {
   expect_equal(ctx$eval("format({x:3},{formatter:'return String(d.x);'},{})"), "3")
   expect_match(ctx$eval("format({x:4},{formatter:'(field, value) => field + value'},{})"), "x4", fixed = TRUE)
 })
+
+test_that("shared sanitization preserves public data and excludes private tooltip fields", {
+  ctx <- audit_js_context(c("public-data.js", "tooltip.js"))
+  private_fields <- c("_polygonPoints", "_sourceIndex", "_geom", "_centroid",
+                      "_sfFamily", "_sfAnchor", "_pointCoord", "_pointIndex")
+  public <- list(x = 2, label = "public", row_id = "row-1")
+  ctx$assign("row", c(public, setNames(as.list(seq_along(private_fields)), private_fields)))
+  ctx$assign("privateFields", private_fields)
+  expect_equal(audit_js_value(ctx, "window.gg2d3.publicData.sanitizeDatum(row)"), public)
+  expect_equal(audit_js_value(ctx, "window.gg2d3.tooltip.format(row, {fields:privateFields}, {})"), "")
+  expect_true(audit_js_value(ctx,
+    "window.gg2d3.tooltip.format(row, {}, {}) === window.gg2d3.tooltip.format(window.gg2d3.publicData.sanitizeDatum(row), {}, {})"))
+})

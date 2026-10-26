@@ -7,6 +7,8 @@ test_that("audit DOM: updates and resizing retain interactions without duplicate
     d3_zoom() |> d3_brush(on_brush = "window.auditBrush = selectedData;") |>
     d3_handlers(click = "window.auditClicks=(window.auditClicks||0)+1;window.auditClick=d;") |>
     d3_transitions(duration = 0)
+  # The outer tooltip configuration must win over the legacy nested fallback.
+  w$x$ir$interactivity <- list(tooltip = list(enabled = FALSE))
   w <- htmlwidgets::onRender(w, "function(el,x){window.auditPayload=x;window.auditEl=el;window.auditInstance=HTMLWidgets.find('#'+el.id);}")
   paths <- browser_visual_paths("audit-lifecycle")
   htmlwidgets::saveWidget(w, paths$html, selfcontained = FALSE)
