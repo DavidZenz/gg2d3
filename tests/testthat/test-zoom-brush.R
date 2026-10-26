@@ -81,13 +81,13 @@ test_that("d3_zoom() preserves widget class", {
   expect_s3_class(w, "htmlwidget")
 })
 
-test_that("d3_zoom() adds onRender callback", {
+test_that("d3_zoom() configures the binding without duplicate hooks", {
   library(ggplot2)
   p <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
   w <- gg2d3(p) |> d3_zoom()
 
-  # Check that onRender was called (widget structure remains valid)
   expect_s3_class(w, "htmlwidget")
+  expect_null(w$jsHooks$render)
 })
 
 test_that("d3_zoom() warns and suppresses zoom for geom_sf widgets", {

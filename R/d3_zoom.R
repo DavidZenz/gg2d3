@@ -84,17 +84,6 @@ d3_zoom <- function(widget, scale_extent = c(1, 8), direction = c("both", "x", "
     direction = direction
   )
 
-  # Attach JavaScript to process config after render
-  # Use setTimeout to defer until next tick, ensuring SVG is fully rendered
-  widget <- htmlwidgets::onRender(widget, "
-    function(el, x) {
-      setTimeout(function() {
-        if (x.interactivity && x.interactivity.zoom) {
-          window.gg2d3.zoom.attach(el, x.interactivity.zoom, x.ir);
-        }
-      }, 0);
-    }
-  ")
 
   return(widget)
 }

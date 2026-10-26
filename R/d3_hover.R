@@ -64,17 +64,6 @@ d3_hover <- function(widget, opacity = 0.3, stroke = NULL, stroke_width = NULL) 
     stroke_width = stroke_width
   )
 
-  # Attach JavaScript to process config after render
-  # Use setTimeout to defer until next tick, ensuring SVG is fully rendered
-  widget <- htmlwidgets::onRender(widget, "
-    function(el, x) {
-      setTimeout(function() {
-        if (x.interactivity && x.interactivity.hover) {
-          window.gg2d3.events.attachHover(el, x.interactivity.hover);
-        }
-      }, 0);
-    }
-  ")
 
   return(widget)
 }

@@ -31,19 +31,6 @@ d3_handlers <- function(widget, click = NULL, mouseover = NULL, mouseout = NULL,
     shiny_id = shiny_id
   )
 
-  # Use htmlwidgets::onRender to attach handlers after the widget is fully initialized.
-  # We use setTimeout(..., 0) to ensure the D3 rendering pass (draw) has completed.
-  widget <- htmlwidgets::onRender(widget, "
-    function(el, x) {
-      setTimeout(function() {
-        if (x.interactivity && x.interactivity.handlers) {
-          if (window.gg2d3 && window.gg2d3.events && window.gg2d3.events.attachHandlers) {
-            window.gg2d3.events.attachHandlers(el, x.interactivity.handlers);
-          }
-        }
-      }, 0);
-    }
-  ")
 
   widget
 }

@@ -6,7 +6,7 @@ HTMLWidgets.widget({
 
     // Store IR for resize and update diffing
     let currentIR = null;
-    let previousIR = null;
+    let currentPayload = null;
 
     function isSfLikeLayer(layer) {
       return layer && ["sf", "sf_text", "sf_label"].indexOf(layer.geom) >= 0;
@@ -230,10 +230,10 @@ HTMLWidgets.widget({
 
     // ---------- draw ----------
     function draw(ir, elW, elH) {
-      d3.select(el).selectAll("*").remove();
+      d3.select(el).selectAll("*").interrupt().remove();
 
-      const innerW = ir.width || elW || 640;
-      const innerH = ir.height || elH || 400;
+      const innerW = elW > 0 ? elW : (ir.width || 640);
+      const innerH = elH > 0 ? elH : (ir.height || 400);
 
       // Get helpers and converters from modules
       const convertColor = window.gg2d3.scales.convertColor;
@@ -756,117 +756,68 @@ HTMLWidgets.widget({
       }
     }
 
+    // One lifecycle for initial render, changed payloads and resize.
+    function attachInteractions() {
+      const ir = currentIR;
+      const interact = ir.interactivity;
+      const events = window.gg2d3.events;
+      // Reconcile the controller even when the new plot has no guides.
+      if (events && events.attachLegend) events.attachLegend(el, {ir:ir});
+      const ct = window.gg2d3.crosstalk;
+      if (ct) {
+        if (currentPayload.crosstalk_key && currentPayload.crosstalk_group) {
+          ct.bind(el, currentPayload.crosstalk_key, currentPayload.crosstalk_group);
+          if (ct.isAvailable()) ct.init(el, currentPayload.crosstalk_key, currentPayload.crosstalk_group);
+        } else if (ct.detach) ct.detach(el);
+        ct.initShinyHandlers(el);
+      }
+      if (events) {
+        if (interact.tooltip && interact.tooltip.enabled) events.attachTooltips(el, interact.tooltip, ir);
+        if (interact.hover && interact.hover.enabled) events.attachHover(el, interact.hover);
+        if (interact.handlers) events.attachHandlers(el, interact.handlers);
+      }
+      if (interact.zoom && interact.zoom.enabled && window.gg2d3.zoom) {
+        const hasSf = (ir.layers || []).some(isSfLikeLayer);
+        if (!hasSf) window.gg2d3.zoom.attach(el, interact.zoom, ir);
+      }
+      if (interact.brush && interact.brush.enabled && window.gg2d3.brush) {
+        window.gg2d3.brush.attach(el, interact.brush, ir);
+      }
+      if (events && events.applyLegendState) events.applyLegendState(el);
+    }
+
+    function redraw() {
+      if (window.gg2d3.events && window.gg2d3.events.prepareRedraw) window.gg2d3.events.prepareRedraw(el);
+      if (window.gg2d3.tooltip) window.gg2d3.tooltip.hide();
+      draw(currentIR, width, height);
+      attachInteractions();
+    }
+
     // ---------- widget API ----------
     return {
       renderValue: function (x) {
         let ir = (x && x.ir !== undefined) ? x.ir : x;
-        if (typeof ir === "string") {
-          try { ir = JSON.parse(ir); } catch (e) { console.error("gg2d3: JSON parse failed:", e, ir); return; }
+        if (typeof ir === 'string') {
+          try { ir = JSON.parse(ir); } catch (e) { console.error('gg2d3: JSON parse failed:', e); return; }
         }
         if (!ir || !ir.scales) {
-          console.warn("gg2d3: invalid IR payload", ir);
-          d3.select(el).selectAll("*").remove();
-          d3.select(el).append("svg").attr("width", width).attr("height", height)
-            .append("rect").attr("x", 20).attr("y", 20).attr("width", 200).attr("height", 100).attr("fill", "tomato");
+          console.warn('gg2d3: invalid IR payload', ir);
+          currentIR = null;
+          d3.select(el).selectAll('*').remove();
           return;
         }
-        // Check if we can perform a flicker-free update
-        const isUpdate = previousIR && 
-          previousIR.width === ir.width &&
-          previousIR.height === ir.height &&
-          JSON.stringify(previousIR.coord) === JSON.stringify(ir.coord) &&
-          JSON.stringify(previousIR.facets) === JSON.stringify(ir.facets) &&
-          JSON.stringify(previousIR.scales) === JSON.stringify(ir.scales) &&
-          JSON.stringify(previousIR.guides) === JSON.stringify(ir.guides);
-
-        currentIR = ir;
-
-        if (isUpdate) {
-          // Structural elements are same, just apply state updates
-          if (window.gg2d3.events && window.gg2d3.events.applyLegendState) {
-            window.gg2d3.events.applyLegendState(el);
-          }
-        } else {
-          // Full redraw required
-          draw(ir, width, height);
-        }
-
-        previousIR = ir;
-
-        // Initialize crosstalk if metadata present
-        if (x.crosstalk_key && x.crosstalk_group && window.gg2d3.crosstalk) {
-          if (window.gg2d3.crosstalk.bind) {
-            window.gg2d3.crosstalk.bind(el, x.crosstalk_key, x.crosstalk_group);
-          }
-          if (window.gg2d3.crosstalk.isAvailable &&
-              window.gg2d3.crosstalk.isAvailable()) {
-            window.gg2d3.crosstalk.init(el, x.crosstalk_key, x.crosstalk_group);
-          }
-        }
-
-        // Initialize Shiny message handlers if in Shiny mode
-        if (window.gg2d3.crosstalk) {
-          window.gg2d3.crosstalk.initShinyHandlers(el);
-        }
-
-        // Initialize semantic legend interactions for discrete legends only
-        if (window.gg2d3.events && window.gg2d3.events.attachLegend) {
-          const hasDiscreteGuides = !!(ir.guides && ir.guides.some(function(g) {
-            return g && g.type === 'legend' && g.position !== 'none';
-          }));
-
-          if (hasDiscreteGuides) {
-            window.gg2d3.events.attachLegend(el, { ir: ir, root: d3.select(el).select('svg') });
-          }
-        }
-
-        // Re-attach interactivity handlers if update mode
-        if (isUpdate && window.gg2d3.events) {
-          const interact = ir.interactivity || {};
-          setTimeout(function() {
-            if (interact.tooltip && interact.tooltip.enabled && window.gg2d3.events.attachTooltips) {
-              window.gg2d3.events.attachTooltips(el, interact.tooltip, ir);
-            }
-            if (interact.hover && interact.hover.enabled && window.gg2d3.events.attachHover) {
-              window.gg2d3.events.attachHover(el, interact.hover);
-            }
-            if (interact.handlers && window.gg2d3.events.attachHandlers) {
-              window.gg2d3.events.attachHandlers(el, interact.handlers);
-            }
-          }, 0);
-        }
+        currentPayload = x || {};
+        if (el.clientWidth > 0) width = el.clientWidth;
+        if (el.clientHeight > 0) height = el.clientHeight;
+        const interact = Object.assign({}, ir.interactivity || {}, currentPayload.interactivity || {});
+        interact.transitions = Object.assign({enabled:true, duration:500, easing:'cubic-in-out'}, interact.transitions || {});
+        currentIR = Object.assign({}, ir, {interactivity:interact});
+        redraw();
       },
       resize: function (newWidth, newHeight) {
         width = newWidth;
         height = newHeight;
-        if (currentIR) {
-          draw(currentIR, newWidth, newHeight);
-
-          if (window.gg2d3.events) {
-            const interact = currentIR.interactivity || {};
-            
-            // Re-attach legend
-            const hasDiscreteGuides = !!(currentIR.guides && currentIR.guides.some(function(g) {
-              return g && g.type === 'legend' && g.position !== 'none';
-            }));
-            if (hasDiscreteGuides && window.gg2d3.events.attachLegend) {
-              window.gg2d3.events.attachLegend(el, { ir: currentIR, root: d3.select(el).select('svg') });
-            }
-
-            // Re-attach other handlers
-            setTimeout(function() {
-              if (interact.tooltip && interact.tooltip.enabled && window.gg2d3.events.attachTooltips) {
-                window.gg2d3.events.attachTooltips(el, interact.tooltip, currentIR);
-              }
-              if (interact.hover && interact.hover.enabled && window.gg2d3.events.attachHover) {
-                window.gg2d3.events.attachHover(el, interact.hover);
-              }
-              if (interact.handlers && window.gg2d3.events.attachHandlers) {
-                window.gg2d3.events.attachHandlers(el, interact.handlers);
-              }
-            }, 0);
-          }
-        }
+        if (currentIR) redraw();
       }
     };
   }

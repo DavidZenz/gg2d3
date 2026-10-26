@@ -62,17 +62,6 @@ d3_tooltip <- function(widget, fields = NULL, formatter = NULL) {
     formatter = formatter
   )
 
-  # Attach JavaScript to process config after render
-  # Use setTimeout to defer until next tick, ensuring SVG is fully rendered
-  widget <- htmlwidgets::onRender(widget, "
-    function(el, x) {
-      setTimeout(function() {
-        if (x.interactivity && x.interactivity.tooltip) {
-          window.gg2d3.events.attachTooltips(el, x.interactivity.tooltip, x.ir);
-        }
-      }, 0);
-    }
-  ")
 
   return(widget)
 }

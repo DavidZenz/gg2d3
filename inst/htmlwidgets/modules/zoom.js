@@ -155,7 +155,7 @@
     // Double-click to reset
     panelGroup.on('dblclick', function() {
       const transitions = (ir.interactivity && ir.interactivity.transitions) || {};
-      const duration = transitions.enabled ? transitions.duration : 750;
+      const duration = transitions.enabled === false ? 0 : (transitions.duration == null ? 500 : transitions.duration);
       const easing = transitions.easing || 'cubic-in-out';
 
       // Convert R easing string to D3 easing function
@@ -337,8 +337,9 @@
 
       pd.group.on('dblclick', function() {
         panelData.forEach(function(p) {
+          const transitions = (ir.interactivity && ir.interactivity.transitions) || {};
           p.group.transition()
-            .duration(750)
+            .duration(transitions.enabled === false ? 0 : (transitions.duration == null ? 500 : transitions.duration))
             .call(zoom.transform, d3.zoomIdentity);
         });
       });

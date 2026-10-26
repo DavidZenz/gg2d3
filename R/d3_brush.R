@@ -77,17 +77,6 @@ d3_brush <- function(widget, direction = c("xy", "x", "y"),
     opacity = opacity
   )
 
-  # Attach JavaScript to process config after render
-  # Use setTimeout to defer until next tick, ensuring SVG is fully rendered
-  widget <- htmlwidgets::onRender(widget, "
-    function(el, x) {
-      setTimeout(function() {
-        if (x.interactivity && x.interactivity.brush) {
-          window.gg2d3.brush.attach(el, x.interactivity.brush, x.ir);
-        }
-      }, 0);
-    }
-  ")
 
   return(widget)
 }
