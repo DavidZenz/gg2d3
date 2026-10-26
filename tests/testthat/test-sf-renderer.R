@@ -90,13 +90,26 @@ test_that("non-sf geom layers do NOT contain row_id in their data rows", {
 })
 
 test_that("panel renderer filters sf data and geometries together", {
-  gg2d3_js <- read_repo_file("inst/htmlwidgets/gg2d3.js")
-
-  expect_match(gg2d3_js, 'layer\\.geom === "sf"')
-  expect_match(gg2d3_js, "normalizeLayerGeometries")
-  expect_match(gg2d3_js, "sfPairs")
-  expect_match(gg2d3_js, "pair\\.data\\.PANEL === panelNum")
-  expect_match(gg2d3_js, "geometries: filteredPairs\\.map")
+  ctx <- audit_js_context("scales.js")
+  # Expose the closure only in the test harness; execute the real panel renderer.
+  source <- sub("// ---------- widget API ----------",
+                "el.renderPanel = renderPanel; // test harness", 
+                read_repo_file("inst/htmlwidgets/gg2d3.js"), fixed = TRUE)
+  ctx$eval("var definition; var HTMLWidgets={widget:function(d){definition=d;}};")
+  ctx$eval(source)
+  ctx$eval("var el={}; definition.factory(el,640,400);
+    var node={append:function(){return this;},attr:function(){return this;},select:function(){return this;}};
+    var received=[]; window.gg2d3.geomRegistry={render:function(layer){received.push(layer); return layer.data.length;}};
+    var theme={get:function(){return null;}};
+    var ir={scales:{x:{type:'continuous',domain:[0,1]},y:{type:'continuous',domain:[0,1]}},layers:[]};")
+  for (geom in c("sf", "sf_text", "sf_label")) {
+    ctx$assign("geom", geom)
+    ctx$eval("received=[]; ir.layers=[{geom:geom,data:[{PANEL:1,row_id:10},{PANEL:2,row_id:20}],geometries:['first','second']}];
+      el.renderPanel(node,node,{x:0,y:0,w:100,h:100,clipId:'clip'}, {},ir,theme,function(x){return x;},false,2,true);")
+    expect_equal(ctx$get("received[0].data[0].row_id"), 20)
+    expect_equal(ctx$get("received[0].geometries[0]"), "second")
+    expect_equal(ctx$get("received[0].data.length"), 1)
+  }
 })
 
 test_that("skipped sf rows cannot become selectable paths", {

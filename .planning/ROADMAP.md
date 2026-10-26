@@ -33,6 +33,12 @@
 
 - [x] **Phase 59: Release Hygiene And Local Spatial Recovery** - Resolve or mitigate release-readiness advisories and make local spatial validation repairable. (completed 2026-07-23)
 - [x] **Phase 60: Pkgdown Visual Regression Depth** - Add representative browser visual evidence for pkgdown pages and widget regions beyond marker checks. (completed 2026-09-30)
+- [ ] **Phase 60.1: Reliable Validation Baseline** - Audit remediation.
+- [ ] **Phase 60.2: Tooltip Safety And Formatter Consistency** - Audit remediation.
+- [ ] **Phase 60.3: Rendering And Interaction Lifecycle** - Audit remediation.
+- [ ] **Phase 60.4: Versioned IR And Scale Correctness** - Audit remediation.
+- [ ] **Phase 60.5: Panel Scales And Guide Identity** - Audit remediation.
+- [ ] **Phase 60.6: Audit Release Evidence** - Audit remediation.
 - [ ] **Phase 61: Bounded Geometry Polish Tranche** - Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly.
 - [ ] **Phase 62: Architecture Cleanup And Release Handoff** - Extract one more high-risk helper boundary, re-audit contracts, and assemble final v1.15 release evidence.
 
@@ -92,7 +98,7 @@ Plans:
 ### Phase 61: Bounded Geometry Polish Tranche
 
 **Goal**: Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly.
-**Depends on**: Phase 60
+**Depends on**: Phase 60.6
 **Requirements**: GEOM-01, GEOM-02, GEOM-03
 **Success Criteria** (what must be TRUE):
 
@@ -132,7 +138,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 59 → 60 → 61 → 62
+Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 → 60.5 → 60.6 → 61 → 62
 
 | Phase | Requirements | Plans Complete | Status | Completed |
 |-------|--------------|----------------|--------|-----------|

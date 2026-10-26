@@ -38,13 +38,16 @@ jobs:
           echo "No Chrome/Chromium executable found for chromote"
           exit 1
 
+      - name: Require a healthy spatial backend
+        run: Rscript tools/spatial-preflight.R
+
       - name: Run browser visual smoke
         shell: bash
         run: |
           Rscript --vanilla -e '
             tryCatch({
               pkgload::load_all(quiet=TRUE)
-              res <- testthat::test_file("tests/testthat/test-browser-visual-smoke.R")
+              res <- testthat::test_local(filter = "browser|date-scales|crosstalk", stop_on_failure = FALSE)
               df <- as.data.frame(res)
               if (any(df$failed > 0) || any(df$error)) quit(status = 1)
             }, error = function(e) { message("FATAL: ", conditionMessage(e)); quit(status = 1) })

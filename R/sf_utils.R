@@ -124,7 +124,11 @@ prepare_sf_geometry_ir <- function(df,
     empty[present_geometry] <- sf::st_is_empty(geom_col[present_geometry])
     valid_present <- tryCatch(
       sf::st_is_valid(geom_col[present_geometry]),
-      error = function(e) rep(FALSE, sum(present_geometry))
+      error = function(e) rlang::abort(
+        paste0("Spatial backend failed while validating geometry. ",
+               "Check the sf/s2 system libraries: ", conditionMessage(e)),
+        class = "gg2d3_spatial_backend_error", parent = e
+      )
     )
     valid_present[is.na(valid_present)] <- FALSE
     valid[present_geometry] <- valid_present
