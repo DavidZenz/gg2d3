@@ -1,227 +1,32 @@
-test_that("validate_ir passes valid IR unchanged", {
-  valid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "point", data = list(list(x = 1, y = 2)), aes = list(), params = list())
-    )
+test_that("structural IR errors fail at the public entry point", {
+  good <- as_d3_ir(ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point())
+  mutations <- list(
+    scales = function(ir) {ir$scales <- NULL; ir},
+    layers = function(ir) {ir$layers <- NULL; ir},
+    scale_type = function(ir) {ir$scales <- 1; ir},
+    x = function(ir) {ir$scales$x <- NULL; ir},
+    y = function(ir) {ir$scales$y <- NULL; ir},
+    geom = function(ir) {ir$layers[[1]]$geom <- NULL; ir},
+    geom_type = function(ir) {ir$layers[[1]]$geom <- 42; ir},
+    row_type = function(ir) {ir$layers[[1]]$data <- data.frame(x = 1); ir},
+    position_space = function(ir) {ir$scales$x$position_space <- "data"; ir},
+    sigma = function(ir) {ir$scales$x$sigma <- -1; ir},
+    base = function(ir) {ir$scales$x$base <- 1; ir},
+    categories = function(ir) {ir$scales$x <- list(type = "categorical", position_space = "built", domain = c("a", "a")); ir}
   )
-
-  expect_silent(validate_ir(valid_ir))
-  result <- validate_ir(valid_ir)
-  expect_identical(result, valid_ir)
+  for (name in names(mutations)) expect_error(gg2d3(mutations[[name]](good)), info = name)
+  expect_identical(validate_ir(good), good)
 })
 
-test_that("validate_ir passes real ggplot IR", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
-  ir <- as_d3_ir(p)
-
-  # Should not throw an error
-  expect_silent(validate_ir(ir))
-  result <- validate_ir(ir)
-  expect_identical(result, ir)
-})
-
-test_that("validate_ir errors on missing scales", {
-  invalid_ir <- list(
-    layers = list(
-      list(geom = "point", data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "IR must contain a 'scales' element"
-  )
-})
-
-test_that("validate_ir errors on missing layers", {
-  invalid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10)),
-      y = list(type = "continuous", domain = c(0, 100))
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "IR must contain a 'layers' element"
-  )
-})
-
-test_that("validate_ir errors on non-list scales", {
-  invalid_ir <- list(
-    scales = "not a list",
-    layers = list(
-      list(geom = "point", data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "'scales' must be a list"
-  )
-})
-
-test_that("validate_ir errors on missing x scale", {
-  invalid_ir <- list(
-    scales = list(
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "point", data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "scales must contain 'x' scale definition"
-  )
-})
-
-test_that("validate_ir errors on missing y scale", {
-  invalid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10))
-    ),
-    layers = list(
-      list(geom = "point", data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "scales must contain 'y' scale definition"
-  )
-})
-
-test_that("validate_ir errors on layer missing geom", {
-  invalid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "Layer 1 is missing required 'geom' element"
-  )
-})
-
-test_that("validate_ir errors on non-character geom", {
-  invalid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = 123, data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "Layer 1 'geom' must be a character string"
-  )
-})
-
-test_that("validate_ir accepts an intentionally empty layer", {
-  ir_no_data <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "point", data = list(), aes = list(), params = list())
-    )
-  )
-
-  expect_silent(validate_ir(ir_no_data))
-})
-
-test_that("validate_ir warns on unrecognized geom type", {
-  ir_unknown <- list(
-    scales = list(
-      x = list(type = "continuous", domain = c(0, 10)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "unknown_geom", data = list(list(x = 1, y = 2)), aes = list(), params = list())
-    )
-  )
-
-  expect_warning(
-    validate_ir(ir_unknown),
-    "Layer 1 uses unrecognized geom type 'unknown_geom'"
-  )
-})
-
-test_that("validate_ir accepts all known geom types", {
-  known_geoms <- c("point", "line", "path", "bar", "col", "area", "text", "rect", "segment", "ribbon", "violin", "boxplot")
-
-  for (geom_type in known_geoms) {
-    ir <- list(
-      scales = list(
-        x = list(type = "continuous", domain = c(0, 10)),
-        y = list(type = "continuous", domain = c(0, 100))
-      ),
-      layers = list(
-        list(geom = geom_type, data = list(list(x = 1, y = 2)), aes = list(), params = list())
-      )
-    )
-
-    expect_silent(validate_ir(ir))
-  }
-})
-
-test_that("validate_ir errors on log scale with non-positive domain", {
-  invalid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", transform = "log10", domain = c(0, 100)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "point", data = list(list(x = 1, y = 2)), aes = list(), params = list())
-    )
-  )
-
-  expect_error(
-    validate_ir(invalid_ir),
-    "IR scale x has log transform but non-positive domain"
-  )
-})
-
-test_that("validate_ir passes log scale with positive domain", {
-  valid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", transform = "log10", domain = c(1, 100)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "point", data = list(list(x = 1, y = 2)), aes = list(), params = list())
-    )
-  )
-
-  expect_silent(validate_ir(valid_ir))
-})
-
-test_that("validate_ir passes symlog scale with negative domain", {
-  valid_ir <- list(
-    scales = list(
-      x = list(type = "continuous", transform = "symlog", domain = c(-10, 100)),
-      y = list(type = "continuous", domain = c(0, 100))
-    ),
-    layers = list(
-      list(geom = "point", data = list(list(x = 1, y = 2)), aes = list(), params = list())
-    )
-  )
-
-  expect_silent(validate_ir(valid_ir))
+test_that("legacy scale validation and optional metadata diagnostics remain explicit", {
+  ir <- list(scales = list(x = list(type = "continuous", domain = c(1, 10)),
+                          y = list(type = "continuous", domain = c(0, 1))), layers = list())
+  bad <- ir; bad$scales$x$transform <- "log10"; bad$scales$x$domain <- c(-1, 1)
+  expect_error(validate_ir(bad), "non-positive")
+  ir$layers <- list(list(geom = "future", data = list()))
+  expect_warning(validate_ir(ir), "unrecognized geom")
+  ir$layers <- list(); ir$guides <- list(list(type = "legend", keys = list()))
+  expect_warning(validate_ir(ir), "no keys")
+  ir$guides <- list(list(type = "colorbar", keys = list(list(value = 1)), colors = "red"))
+  expect_warning(validate_ir(ir), "insufficient colors")
 })

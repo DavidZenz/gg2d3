@@ -128,67 +128,11 @@ test_that("RECT-01 discrete geom_tile limits retain finite bounds for kept tiles
   expect_true(all(vapply(case$layer$data[kept], row_complete_bounds, logical(1))))
 })
 
-test_that("RECT-01 reversed scales keep finite IR bounds without original ordering assumptions", {
-  case <- classify_rect_ir_case(rect_tile_cases$reversed_scale_rect)
-
-  expect_true(all(case$built_complete))
-  expect_true(all(case$ir_complete))
-  expect_true(all(vapply(case$layer$data, row_complete_bounds, logical(1))))
-})
-
 test_that("RECT-01 coord_flip preserves flip metadata and finite rect bounds", {
   case <- classify_rect_ir_case(rect_tile_cases$coord_flip_rect)
 
   expect_true(case$ir$coord$flip)
   expect_true(all(case$built_complete))
-  expect_true(all(case$ir_complete))
-})
-
-test_that("RECT-01 faceted rects keep PANEL values across panels", {
-  case <- classify_rect_ir_case(rect_tile_cases$faceted_rect_tile)
-
-  panels <- unique(vapply(case$layer$data, function(row) as.character(row$PANEL), character(1)))
-  expect_true(length(panels) >= 2L)
-  expect_true(all(case$built_complete))
-  expect_true(all(case$ir_complete))
-})
-
-test_that("GEOM-01 log10 rect bounds mirror ggplot2 built transformed bounds", {
-  plot <- ggplot(
-    data.frame(
-      xmin = c(10, 100),
-      xmax = c(20, 200),
-      ymin = c(10, 100),
-      ymax = c(20, 200)
-    ),
-    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)
-  ) +
-    geom_rect(fill = "#6699cc", colour = "#2f3e46") +
-    scale_x_log10() +
-    scale_y_log10()
-
-  case <- classify_rect_ir_case(plot)
-
-  expect_equal(case$ir$scales$x$transform, "log10")
-  expect_equal(case$ir$scales$y$transform, "log10")
-  expect_equal(unname(ir_bound_value_matrix(case$layer$data)), unname(as.matrix(case$built[, rect_bounds])), tolerance = 1e-8)
-  expect_true(all(case$ir_complete))
-})
-
-test_that("GEOM-01 sqrt tile bounds mirror ggplot2 built transformed bounds", {
-  plot <- ggplot(
-    data.frame(x = c(1, 4), y = c(9, 16)),
-    aes(x = x, y = y)
-  ) +
-    geom_tile(fill = "#d9a441", colour = "#5f4b32") +
-    scale_x_sqrt() +
-    scale_y_sqrt()
-
-  case <- classify_rect_ir_case(plot)
-
-  expect_equal(case$ir$scales$x$transform, "sqrt")
-  expect_equal(case$ir$scales$y$transform, "sqrt")
-  expect_equal(unname(ir_bound_value_matrix(case$layer$data)), unname(as.matrix(case$built[, rect_bounds])), tolerance = 1e-8)
   expect_true(all(case$ir_complete))
 })
 

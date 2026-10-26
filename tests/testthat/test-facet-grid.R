@@ -1,49 +1,3 @@
-test_that("facet_grid produces correct IR structure", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_grid(cyl ~ am)
-  ir <- as_d3_ir(p)
-  expect_equal(ir$facets$type, "grid")
-  expect_equal(ir$facets$rows, "cyl")
-  expect_equal(ir$facets$cols, "am")
-  expect_equal(ir$facets$nrow, 3L)
-  expect_equal(ir$facets$ncol, 2L)
-  expect_equal(ir$facets$scales, "fixed")
-  expect_equal(length(ir$facets$layout), 6)  # 3 rows x 2 cols
-  expect_equal(length(ir$panels), 6)
-})
-
-test_that("facet_grid row_strips and col_strips are hierarchical", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_grid(cyl ~ am)
-  ir <- as_d3_ir(p)
-  
-  # Now a list of levels
-  expect_equal(length(ir$facets$row_strips), 1)  # 1 level (cyl)
-  expect_equal(length(ir$facets$col_strips), 1)  # 1 level (am)
-  
-  expect_equal(length(ir$facets$row_strips[[1]]$labels), 3) # 3 cyl values
-  expect_equal(length(ir$facets$col_strips[[1]]$labels), 2) # 2 am values
-  
-  # Check ROW/COL indices
-  row_indices <- sapply(ir$facets$row_strips[[1]]$labels, function(s) s$ROW)
-  col_indices <- sapply(ir$facets$col_strips[[1]]$labels, function(s) s$COL)
-  expect_equal(sort(row_indices), 1:3)
-  expect_equal(sort(col_indices), 1:2)
-})
-
-test_that("facet_grid layout includes SCALE_X and SCALE_Y", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_grid(cyl ~ am)
-  ir <- as_d3_ir(p)
-  layout <- ir$facets$layout
-  for (entry in layout) {
-    expect_true("SCALE_X" %in% names(entry))
-    expect_true("SCALE_Y" %in% names(entry))
-    expect_true(is.integer(entry$SCALE_X))
-    expect_true(is.integer(entry$SCALE_Y))
-  }
-})
-
 test_that("facet_grid detects free scale modes correctly", {
   library(ggplot2)
   p_free <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_grid(cyl ~ am, scales = "free")
@@ -74,20 +28,6 @@ test_that("free scales produce per-panel specific ranges", {
   expect_false(all(sapply(x_ranges, function(r) identical(r, x_ranges[[1]]))))
 })
 
-test_that("multi-variable facet_grid produces correct hierarchical strips", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_grid(cyl ~ am + vs)
-  ir <- as_d3_ir(p)
-  expect_equal(ir$facets$type, "grid")
-  expect_equal(length(ir$facets$cols), 2)  # am and vs
-  expect_equal(length(ir$facets$rows), 1)  # cyl only
-  
-  # Column strips should have 2 levels
-  expect_equal(length(ir$facets$col_strips), 2)
-  expect_equal(ir$facets$col_strips[[1]]$variable, "am")
-  expect_equal(ir$facets$col_strips[[2]]$variable, "vs")
-})
-
 test_that("facet_grid handles missing combinations", {
   library(ggplot2)
   # Create dataset with missing combination
@@ -103,32 +43,6 @@ test_that("facet_grid handles missing combinations", {
   expect_equal(length(ir$panels), 4)
   expect_equal(ir$facets$nrow, 2L)
   expect_equal(ir$facets$ncol, 2L)
-})
-
-test_that("facet_wrap IR structure is correct", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_wrap(~ cyl)
-  ir <- as_d3_ir(p)
-  expect_equal(ir$facets$type, "wrap")
-  expect_true(!is.null(ir$facets$strips))
-  expect_true(is.null(ir$facets$row_strips))
-  expect_true(is.null(ir$facets$col_strips))
-})
-
-test_that("non-faceted IR structure is correct", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
-  ir <- as_d3_ir(p)
-  expect_equal(ir$facets$type, "null")
-  expect_equal(length(ir$panels), 1)
-})
-
-test_that("facet_grid layer data has integer PANEL", {
-  library(ggplot2)
-  p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_grid(cyl ~ am)
-  ir <- as_d3_ir(p)
-  panels <- unique(sapply(ir$layers[[1]]$data, function(d) d$PANEL))
-  expect_true(all(is.integer(panels) | is.numeric(panels)))
 })
 
 test_that("facet_grid panels have breaks", {

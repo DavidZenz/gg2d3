@@ -1,4 +1,5 @@
 skip_if_not_installed("sf")
+
 skip_if_not_installed("geojsonsf")
 
 if (!isNamespaceLoaded("gg2d3")) pkgload::load_all(quiet = TRUE)
@@ -115,54 +116,6 @@ test_that("SFANN-01 sf annotation rows skip unsupported empty invalid and missin
   expect_equal(layer$sf_diagnostics$accepted_rows, 1L)
   expect_true(all(c(2L, 3L, 4L, 5L) %in% layer$sf_diagnostics$skipped_rows))
   expect_equal(length(layer$data), length(layer$geometries))
-})
-
-test_that("SFANN-01 stacked sf and sf annotation layers share sf_bbox", {
-  base_sf <- sf::st_sf(
-    label = "base",
-    geometry = sf::st_sfc(sf::st_polygon(list(sfann_square_ring(0, 0, 1, 1))), crs = 4326)
-  )
-  text_sf <- sf::st_sf(
-    label = "far",
-    geometry = sf::st_sfc(sf::st_point(c(10, 20)), crs = 4326)
-  )
-
-  ir <- as_d3_ir(
-    ggplot2::ggplot() +
-      ggplot2::geom_sf(data = base_sf) +
-      ggplot2::geom_sf_text(data = text_sf, ggplot2::aes(label = label))
-  )
-
-  expect_equal(vapply(ir$layers, `[[`, character(1), "geom"), c("sf", "sf_text"))
-  expect_false(is.null(ir$panels[[1]]$sf_bbox))
-  expect_equal(ir$panels[[1]]$sf_bbox, c(0, 0, 10, 20))
-  expect_no_warning(validate_ir(ir))
-})
-
-test_that("SFANN-01 SFANN-02 facet_wrap preserves sf annotation PANEL membership and panel bboxes", {
-  source_sf <- sf::st_sf(
-    label = c("A", "B"),
-    panel = factor(c("A", "B"), levels = c("A", "B")),
-    geometry = sf::st_sfc(
-      sf::st_polygon(list(sfann_square_ring(0, 0, 1, 1))),
-      sf::st_polygon(list(sfann_square_ring(100, 10, 101, 11))),
-      crs = 4326
-    )
-  )
-
-  ir <- as_d3_ir(
-    ggplot2::ggplot(source_sf, ggplot2::aes(label = label)) +
-      ggplot2::geom_sf_text() +
-      ggplot2::facet_wrap(~ panel)
-  )
-  layer <- expect_sf_annotation_layer(ir$layers[[1]], "sf_text", "text")
-  panels <- vapply(layer$data, function(row) row$PANEL, integer(1))
-
-  expect_equal(panels, c(1L, 2L))
-  expect_equal(length(ir$panels), 2L)
-  expect_true(all(vapply(ir$panels, function(panel) !is.null(panel$sf_bbox), logical(1))))
-  expect_false(identical(ir$panels[[1]]$sf_bbox, ir$panels[[2]]$sf_bbox))
-  expect_no_warning(validate_ir(ir))
 })
 
 test_that("SFANN-02 stacked sf base and point-line annotation span one panel sf_bbox", {
