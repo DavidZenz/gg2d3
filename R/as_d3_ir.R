@@ -348,6 +348,7 @@ as_d3_ir <- function(p, width = 640, height = 400,
   }
 
   ir <- list(
+    ir_version = 1L,
     width = width, height = height, padding = padding,
     coord  = c(list(type = coord_type, flip = is_flip, ratio = coord_ratio), polar_meta, sf_coord_meta),
     title  = b$plot$labels$title %||% "", subtitle = subtitle_text, caption = caption_text,

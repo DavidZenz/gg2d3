@@ -1,30 +1,3 @@
-gg2d3_ir_validate_log_domain <- function(scale_obj, domain, axis_name) {
-  trans <- scale_obj$trans
-  if (is.null(trans)) {
-    return(invisible(TRUE))
-  }
-
-  is_log <- grepl("log", trans$name, ignore.case = TRUE) &&
-    !grepl("pseudo_log|symlog", trans$name, ignore.case = TRUE)
-
-  if (is_log && any(domain <= 0)) {
-    stop(sprintf(
-      paste0(
-        "Log scale on %s-axis has non-positive domain [%.4g, %.4g].\n",
-        "Log scales require strictly positive values.\n",
-        "Consider:\n",
-        "  - scale_%s_continuous(trans = 'pseudo_log') for data including zero\n",
-        "  - Filtering data to positive values\n",
-        "  - Using a linear scale"
-      ),
-      axis_name, domain[1], domain[2], axis_name
-    ), call. = FALSE)
-  }
-
-  invisible(TRUE)
-}
-
-
 gg2d3_ir_scale_transform <- function(scale_obj) {
   if (is.null(scale_obj$trans)) {
     return(NULL)
@@ -50,6 +23,9 @@ gg2d3_ir_scale_transform <- function(scale_obj) {
     result$transform <- "reverse"
   } else if (trans_name == "pseudo_log") {
     result$transform <- "symlog"
+    inverse_env <- environment(scale_obj$trans$inverse)
+    result$sigma <- get0("sigma", envir = inverse_env, inherits = FALSE, ifnotfound = 0.5)
+    result$base <- get0("base", envir = inverse_env, inherits = FALSE, ifnotfound = exp(1))
   } else {
     result$transform <- trans_name
   }
@@ -145,10 +121,15 @@ gg2d3_ir_axis_breaks <- function(panel_params_axis, trans_name) {
   breaks <- panel_params_axis$breaks
   minor_breaks <- panel_params_axis$minor_breaks
 
-  breaks <- breaks[!is.na(breaks)]
+  labels <- tryCatch(panel_params_axis$get_labels(), error = function(e) NULL)
+  keep <- !is.na(breaks)
+  if (is.numeric(breaks)) keep <- keep & is.finite(breaks)
+  labels <- if (length(labels) == length(breaks)) as.character(labels[keep]) else NULL
+  breaks <- breaks[keep]
   minor_breaks <- if (!is.null(minor_breaks)) minor_breaks[!is.na(minor_breaks)] else NULL
 
   list(
+    labels = unname(labels),
     breaks = gg2d3_ir_convert_temporal_values(breaks, trans_name),
     minor_breaks = gg2d3_ir_convert_temporal_values(minor_breaks, trans_name)
   )
@@ -158,7 +139,8 @@ gg2d3_ir_axis_breaks <- function(panel_params_axis, trans_name) {
 gg2d3_ir_scale_info <- function(scale_obj, panel_params_axis, axis_name) {
   if (scale_obj$is_discrete()) {
     domain <- scale_obj$get_limits()
-    return(list(type = "categorical", domain = unname(domain)))
+    return(list(type = "categorical", position_space = "built", domain = unname(domain),
+                labels = gg2d3_ir_axis_breaks(panel_params_axis, NULL)$labels))
   }
 
   expanded_range <- gg2d3_continuous_range(panel_params_axis)
@@ -176,14 +158,15 @@ gg2d3_ir_scale_info <- function(scale_obj, panel_params_axis, axis_name) {
     }
   }
 
-  gg2d3_ir_validate_log_domain(scale_obj, expanded_range, axis_name)
-
-  result <- list(type = "continuous", domain = unname(expanded_range))
+  result <- list(type = "continuous", position_space = "built", domain = unname(expanded_range))
 
   transform_info <- gg2d3_ir_scale_transform(scale_obj)
   if (!is.null(transform_info)) {
     result <- c(result, transform_info)
   }
 
-  gg2d3_ir_temporal_metadata(scale_obj, panel_params_axis, result)
+  result <- gg2d3_ir_temporal_metadata(scale_obj, panel_params_axis, result)
+  result$labels <- gg2d3_ir_axis_breaks(panel_params_axis,
+    if (!is.null(scale_obj$trans)) scale_obj$trans$name else NULL)$labels
+  result
 }

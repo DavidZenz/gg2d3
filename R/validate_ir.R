@@ -25,6 +25,12 @@ validate_ir <- function(ir) {
     stop("IR must be a list", call. = FALSE)
   }
 
+  versioned <- !is.null(ir$ir_version)
+  if (versioned && (!is.numeric(ir$ir_version) || length(ir$ir_version) != 1L ||
+                    is.na(ir$ir_version) || ir$ir_version != 1)) {
+    stop("Unsupported IR version; regenerate with as_d3_ir()", call. = FALSE)
+  }
+
   # Check for required top-level elements
   if (!"scales" %in% names(ir)) {
     stop("IR must contain a 'scales' element", call. = FALSE)
@@ -47,6 +53,36 @@ validate_ir <- function(ir) {
     stop("scales must contain 'y' scale definition", call. = FALSE)
   }
 
+  for (axis in c("x", "y")) {
+    desc <- ir$scales[[axis]]
+    if (!is.list(desc)) stop("IR scale ", axis, " must be a list", call. = FALSE)
+    if (!is.character(desc$type) || length(desc$type) != 1L || is.na(desc$type)) {
+      stop("IR scale ", axis, " must have a scalar type", call. = FALSE)
+    }
+    if (versioned && (!desc$type %in% c("continuous", "categorical") ||
+                      !identical(desc$position_space, "built"))) {
+      stop("IR v1 positional scales require a supported type and position_space='built'", call. = FALSE)
+    }
+    if (!is.null(desc$transform) && (!is.character(desc$transform) || length(desc$transform) != 1L || is.na(desc$transform))) {
+      stop("IR scale ", axis, " transform must be a scalar string", call. = FALSE)
+    }
+    for (parameter in c("base", "sigma")) {
+      value <- desc[[parameter]]
+      if (!is.null(value) && (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value <= 0 ||
+                             (parameter == "base" && value == 1))) {
+        stop("IR scale ", axis, " has invalid ", parameter, call. = FALSE)
+      }
+    }
+    categorical <- desc$type %in% c("categorical", "band", "ordinal", "discrete", "point")
+    if (categorical) {
+      if (!is.atomic(desc$domain) || is.null(desc$domain) || anyDuplicated(desc$domain)) {
+        stop("IR scale ", axis, " categorical domain must be an atomic vector of unique values", call. = FALSE)
+      }
+    } else if (!is.numeric(desc$domain) || length(desc$domain) != 2L || any(!is.finite(desc$domain))) {
+      stop("IR scale ", axis, " continuous domain must contain two finite numbers", call. = FALSE)
+    }
+  }
+
   # Validate layers
   if (!is.list(ir$layers)) {
     stop("'layers' must be a list", call. = FALSE)
@@ -56,19 +92,21 @@ validate_ir <- function(ir) {
   for (i in seq_along(ir$layers)) {
     layer <- ir$layers[[i]]
 
+    if (!is.list(layer)) stop(sprintf("Layer %d must be a list", i), call. = FALSE)
     # Check for required geom element
     if (!"geom" %in% names(layer)) {
       stop(sprintf("Layer %d is missing required 'geom' element", i), call. = FALSE)
     }
 
     # Check that geom is a character string
-    if (!is.character(layer$geom) || length(layer$geom) != 1) {
+    if (!is.character(layer$geom) || length(layer$geom) != 1 || is.na(layer$geom)) {
       stop(sprintf("Layer %d 'geom' must be a character string", i), call. = FALSE)
     }
 
-    # Warn if layer has no data
-    if (is.null(layer$data) || length(layer$data) == 0) {
-      warning(sprintf("Layer %d (geom='%s') has no data", i, layer$geom), call. = FALSE)
+    # Empty row lists are valid; malformed data are not.
+    if (versioned && (!is.list(layer$data) || is.data.frame(layer$data) ||
+                      !all(vapply(layer$data, is.list, logical(1))))) {
+      stop(sprintf("Layer %d data must be a list of rows", i), call. = FALSE)
     }
 
     # Warn if geom type is not recognized
@@ -213,10 +251,32 @@ validate_ir <- function(ir) {
     }
   }
 
+  if (versioned && length(ir$panels)) {
+    panel_ids <- vapply(ir$panels, function(panel) {
+      id <- panel$PANEL
+      if (!is.numeric(id) || length(id) != 1L || !is.finite(id) || id < 1 || id != floor(id)) {
+        stop("IR panel identifiers must be positive integers", call. = FALSE)
+      }
+      as.integer(id)
+    }, integer(1))
+    if (anyDuplicated(panel_ids)) stop("IR panel identifiers must be unique", call. = FALSE)
+    if (length(ir$facets$layout)) {
+      layout_ids <- vapply(ir$facets$layout, function(row) as.integer(row$PANEL), integer(1))
+      if (!setequal(layout_ids, panel_ids) || anyDuplicated(layout_ids)) {
+        stop("IR facet layout must reference each panel exactly once", call. = FALSE)
+      }
+    }
+    for (layer in ir$layers) for (row in layer$data) {
+      if (!is.null(row$PANEL) && (length(row$PANEL) != 1L || is.na(row$PANEL) || !row$PANEL %in% panel_ids)) {
+        stop("IR layer row references an unknown PANEL", call. = FALSE)
+      }
+    }
+  }
+
   # Validate log scale domains
   for (axis in c("x", "y")) {
     scale <- ir$scales[[axis]]
-    if (!is.null(scale$transform) && grepl("log", scale$transform, ignore.case = TRUE) &&
+    if (!identical(scale$position_space, "built") && !is.null(scale$transform) && grepl("log", scale$transform, ignore.case = TRUE) &&
         !grepl("symlog", scale$transform, ignore.case = TRUE)) {
       if (any(scale$domain <= 0)) {
         stop(sprintf(

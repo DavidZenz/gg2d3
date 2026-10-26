@@ -74,8 +74,8 @@
     );
 
     // Check if scales support zoom (need .invert for rescaleX/Y)
-    var canZoomX = typeof xScaleOriginal.invert === 'function';
-    var canZoomY = typeof yScaleOriginal.invert === 'function';
+    var canZoomX = typeof xScaleOriginal.invert === 'function' && window.gg2d3.scales.canInvert(xScaleDesc);
+    var canZoomY = typeof yScaleOriginal.invert === 'function' && window.gg2d3.scales.canInvert(yScaleDesc);
 
     if (!canZoomX && !canZoomY) {
       console.warn('gg2d3.zoom: Both scales are categorical — zoom not applicable');
@@ -212,7 +212,7 @@
         // Apply temporal tick formatting for zoomed axis
         applyZoomTemporalFormat(bottomGen, bottomScaleDesc);
       } else if (bottomTransform && bottomTransform !== 'identity') {
-        bottomGen.tickFormat(cleanFormat);
+        bottomGen.tickFormat(function(v){return window.gg2d3.scales.formatValue(bottomScaleDesc,v);});
       }
       axisBottom.transition(t).call(bottomGen);
       // Reapply theme styling
@@ -230,7 +230,7 @@
       if (isTemp && isTemp(leftTransform)) {
         applyZoomTemporalFormat(leftGen, leftScaleDesc);
       } else if (leftTransform && leftTransform !== 'identity') {
-        leftGen.tickFormat(cleanFormat);
+        leftGen.tickFormat(function(v){return window.gg2d3.scales.formatValue(leftScaleDesc,v);});
       }
       axisLeft.transition(t).call(leftGen);
       // Reapply theme styling
@@ -291,8 +291,8 @@
       flip ? [0, firstPanel.width] : [firstPanel.height, 0]
     );
 
-    var canZoomX = typeof xScaleOriginal.invert === 'function';
-    var canZoomY = typeof yScaleOriginal.invert === 'function';
+    var canZoomX = typeof xScaleOriginal.invert === 'function' && window.gg2d3.scales.canInvert(xScaleDesc);
+    var canZoomY = typeof yScaleOriginal.invert === 'function' && window.gg2d3.scales.canInvert(yScaleDesc);
 
     if (!canZoomX && !canZoomY) return;
 

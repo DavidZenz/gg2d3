@@ -190,7 +190,7 @@ test_that("numeric scales unchanged by temporal support", {
 
   expect_null(ir$scales$x$format)
   expect_null(ir$scales$x$timezone)
-  expect_null(ir$scales$x$labels)
+  expect_equal(length(ir$scales$x$labels), length(ir$scales$x$breaks))
 })
 
 # --- Date scale parity (breaks and labels) ---

@@ -192,7 +192,7 @@
 
       // Invert to data domain for Shiny/callback output
       if ((typeof HTMLWidgets !== 'undefined' && HTMLWidgets.shinyMode) || config.on_brush) {
-        var bounds = invertSelection(pixelRect, xScale, yScale, xScaleDesc, yScaleDesc, config.direction);
+        var bounds = invertSelection(pixelRect, xScale, yScale, xScaleDesc, yScaleDesc, config.direction, flip);
 
         if (typeof HTMLWidgets !== 'undefined' && HTMLWidgets.shinyMode) {
           Shiny.onInputChange(containerEl.id + '_brush', {
@@ -373,45 +373,31 @@
   /**
    * Invert pixel rectangle to data domain (for Shiny output and callbacks).
    */
-  function invertSelection(pixelRect, xScale, yScale, xScaleDesc, yScaleDesc, direction) {
+  function invertSelection(pixelRect, xScale, yScale, xScaleDesc, yScaleDesc, direction, flip) {
     var bounds = {};
-
-    // Handle x dimension
+    function invertAxis(axis, scale, desc, a, b) {
+      if (typeof scale.bandwidth === 'function') {
+        const selected = scale.domain().filter(function(value) {
+          const center = scale(value) + scale.bandwidth() / 2;
+          return center >= Math.min(a,b) && center <= Math.max(a,b);
+        });
+        bounds[axis+'min'] = selected[0]; bounds[axis+'max'] = selected[selected.length-1];
+        bounds[axis+'Categories'] = selected;
+      } else if (typeof scale.invert === 'function') {
+        const lo = window.gg2d3.scales.toDataValue(desc, scale.invert(a));
+        const hi = window.gg2d3.scales.toDataValue(desc, scale.invert(b));
+        bounds[axis+'min'] = lo == null || hi == null ? null : Math.min(lo,hi);
+        bounds[axis+'max'] = lo == null || hi == null ? null : Math.max(lo,hi);
+      }
+    }
     if (direction === 'xy' || direction === 'x') {
-      if (xScaleDesc && xScaleDesc.type === 'band') {
-        var domainX = xScale.domain();
-        var bandwidthX = xScale.bandwidth();
-        var selectedX = domainX.filter(function(d) {
-          var center = xScale(d) + bandwidthX / 2;
-          return center >= pixelRect.px0 && center <= pixelRect.px1;
-        });
-        bounds.xmin = selectedX[0];
-        bounds.xmax = selectedX[selectedX.length - 1];
-        bounds.xCategories = selectedX;
-      } else if (xScale.invert) {
-        bounds.xmin = xScale.invert(pixelRect.px0);
-        bounds.xmax = xScale.invert(pixelRect.px1);
-      }
+      if (flip) invertAxis('y',yScale,yScaleDesc,pixelRect.px0,pixelRect.px1);
+      else invertAxis('x',xScale,xScaleDesc,pixelRect.px0,pixelRect.px1);
     }
-
-    // Handle y dimension
     if (direction === 'xy' || direction === 'y') {
-      if (yScaleDesc && yScaleDesc.type === 'band') {
-        var domainY = yScale.domain();
-        var bandwidthY = yScale.bandwidth();
-        var selectedY = domainY.filter(function(d) {
-          var center = yScale(d) + bandwidthY / 2;
-          return center >= pixelRect.py0 && center <= pixelRect.py1;
-        });
-        bounds.ymin = selectedY[0];
-        bounds.ymax = selectedY[selectedY.length - 1];
-        bounds.yCategories = selectedY;
-      } else if (yScale.invert) {
-        bounds.ymin = yScale.invert(pixelRect.py0);
-        bounds.ymax = yScale.invert(pixelRect.py1);
-      }
+      if (flip) invertAxis('x',xScale,xScaleDesc,pixelRect.py0,pixelRect.py1);
+      else invertAxis('y',yScale,yScaleDesc,pixelRect.py0,pixelRect.py1);
     }
-
     return bounds;
   }
 

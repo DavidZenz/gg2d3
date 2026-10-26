@@ -314,8 +314,12 @@
           // Format temporal values as dates, not raw milliseconds
           displayValue = formatTemporalValue(value, temporalScale);
         } else if (typeof value === 'number') {
-          // Format numbers with up to 4 significant digits
-          displayValue = parseFloat(value.toPrecision(4));
+          const axis = /^(x|xmin|xmax|xend|xintercept)$/.test(aesField) ? 'x' :
+                       (/^(y|ymin|ymax|yend|yintercept)$/.test(aesField) ? 'y' : null);
+          const desc = axis && ir && ir.scales && ir.scales[axis];
+          const original = window.gg2d3.scales && desc
+            ? window.gg2d3.scales.toDataValue(desc, value) : value;
+          displayValue = original == null ? '[inverse unavailable]' : parseFloat(original.toPrecision(4));
         }
         formatted = `<strong>${escapeHtml(field)}:</strong> ${escapeHtml(displayValue)}`;
       }

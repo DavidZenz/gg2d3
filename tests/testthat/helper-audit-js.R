@@ -8,3 +8,8 @@ audit_js_context <- function(modules = character()) {
   for (module in modules) ctx$source(file.path(root, "modules", module))
   ctx
 }
+
+audit_js_value <- function(ctx, expression) {
+  ctx$eval(paste0("var auditResult = (", expression, ");"))
+  ctx$get("auditResult")
+}

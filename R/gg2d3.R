@@ -36,7 +36,7 @@ gg2d3 <- function(x, width = NULL, height = NULL, elementId = NULL) {
     }
     ir <- as_d3_ir(x)
   } else if (is.list(x) && !is.null(x$scales) && !is.null(x$layers)) {
-    ir <- x
+    ir <- normalize_ir(x)
   } else {
     stop("Provide a ggplot object or a valid IR list.")
   }

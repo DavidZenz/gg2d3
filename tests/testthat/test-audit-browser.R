@@ -52,3 +52,42 @@ test_that("audit DOM: updates and resizing retain interactions without duplicate
   jsonlite::write_json(logs(), paths$browser_log, auto_unbox = TRUE)
   assert_no_browser_visual_errors(logs)
 })
+
+test_that("audit DOM: transformed and temporal marks match built positions", {
+  skip_browser_visual_smoke()
+  fixtures <- list(
+    log = list(x = c(0.01, 1, 100), scale = ggplot2::scale_x_log10()),
+    sqrt = list(x = c(1, 4, 9), scale = ggplot2::scale_x_sqrt()),
+    reverse = list(x = c(1, 2, 3), scale = ggplot2::scale_x_reverse()),
+    pseudo = list(x = c(-10, 0, 10), scale = ggplot2::scale_x_continuous(trans = scales::pseudo_log_trans(sigma = 2, base = 10))),
+    date = list(x = as.Date("2024-01-01") + c(0, 5, 10), scale = ggplot2::scale_x_date()),
+    datetime = list(x = as.POSIXct("2024-01-01", tz = "UTC") + c(0, 3600, 7200), scale = ggplot2::scale_x_datetime(timezone = "America/New_York"))
+  )
+  s <- chromote::ChromoteSession$new(width = 1000, height = 700)
+  on.exit(s$close(), add = TRUE)
+  logs <- browser_visual_console_collector(s)
+  for (name in names(fixtures)) for (flip in c(FALSE, TRUE)) {
+    fixture <- fixtures[[name]]
+    p <- ggplot2::ggplot(data.frame(x = fixture$x, y = 1:3), ggplot2::aes(x, y)) +
+      ggplot2::geom_point() + fixture$scale
+    if (flip) p <- p + ggplot2::coord_flip()
+    ir <- as_d3_ir(p)
+    w <- gg2d3(ir, width = 900, height = 500) |> d3_tooltip() |> d3_zoom() |> d3_transitions(duration = 0)
+    paths <- browser_visual_paths(paste0("audit-scale-", name, if (flip) "-flip" else ""))
+    htmlwidgets::saveWidget(w, paths$html, selfcontained = FALSE)
+    s$go_to(browser_visual_file_url(paths$html), delay = 0.1)
+    result <- s$Runtime$evaluate("(()=>{const p=document.querySelector('.panel'),r=p.querySelector('rect');return {width:+r.getAttribute('width'),height:+r.getAttribute('height'),marks:Array.from(p.querySelectorAll('circle.geom-point')).map(n=>({x:+n.getAttribute('cx'),y:+n.getAttribute('cy')}))};})()", returnByValue = TRUE)$result$value
+    expect_length(result$marks, 3)
+    bx <- vapply(ir$layers[[1]]$data, `[[`, numeric(1), "x")
+    by <- vapply(ir$layers[[1]]$data, `[[`, numeric(1), "y")
+    nx <- (bx - ir$scales$x$domain[1]) / diff(ir$scales$x$domain)
+    ny <- (by - ir$scales$y$domain[1]) / diff(ir$scales$y$domain)
+    expected_x <- if (flip) ny * result$width else nx * result$width
+    expected_y <- if (flip) (1 - nx) * result$height else (1 - ny) * result$height
+    expect_lt(max(abs(vapply(result$marks, `[[`, numeric(1), "x") - expected_x)), 1)
+    expect_lt(max(abs(vapply(result$marks, `[[`, numeric(1), "y") - expected_y)), 1)
+    s$screenshot(filename = paths$png)
+    jsonlite::write_json(result, paths$dom_summary, auto_unbox = TRUE)
+  }
+  assert_no_browser_visual_errors(logs)
+})

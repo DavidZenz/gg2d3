@@ -109,22 +109,12 @@ test_that("log2 transformation extracted correctly", {
   expect_equal(ir$scales$x$base, 2)
 })
 
-test_that("log scale with zero data throws informative error", {
-  library(ggplot2)
-
-  p <- ggplot(data.frame(x = 0:10, y = 1:11), aes(x, y)) +
-    geom_point() +
-    scale_x_log10()
-
-  expect_error(
-    as_d3_ir(p),
-    "Log scale on x-axis has non-positive domain"
-  )
-
-  expect_error(
-    as_d3_ir(p),
-    "pseudo_log"
-  )
+test_that("log scale retains ggplot2 handling of zero without rejecting its finite range", {
+  p <- ggplot2::ggplot(data.frame(x = 0:10, y = 1:11), ggplot2::aes(x, y)) +
+    ggplot2::geom_point() + ggplot2::scale_x_log10()
+  expect_warning(ir <- as_d3_ir(p), "infinite values")
+  expect_true(all(is.finite(ir$scales$x$domain)))
+  expect_silent(validate_ir(ir))
 })
 
 test_that("coord_trans produces warning", {

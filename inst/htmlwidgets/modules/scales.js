@@ -82,6 +82,68 @@
     }
   }
 
+  const inverseWarnings = new Set();
+
+  function canInvert(desc) {
+    if (!desc || desc.position_space !== 'built') return true;
+    const supported = !desc.transform || ['identity','log10','log2','log','sqrt','reverse','symlog','date','time','datetime'].includes(desc.transform);
+    if (!supported) toDataValue(desc, 0);
+    return supported;
+  }
+
+  // The scale inverse returns built coordinates; this is the separate
+  // conversion to original data units. Never execute serialized R code.
+  function toDataValue(desc, value) {
+    const v = value instanceof Date ? +value : value;
+    if (!desc || desc.position_space !== 'built' || !desc.transform) return v;
+    switch (desc.transform) {
+      case 'identity': case 'date': case 'time': case 'datetime': return v;
+      case 'log10': return Math.pow(10, v);
+      case 'log2': return Math.pow(2, v);
+      case 'log': return Math.pow(desc.base || Math.E, v);
+      case 'sqrt': return v < 0 ? null : v * v;
+      case 'reverse': return -v;
+      case 'symlog': return 2 * (desc.sigma == null ? 0.5 : desc.sigma) * Math.sinh(v * Math.log(desc.base || Math.E));
+      default:
+        if (!inverseWarnings.has(desc.transform)) {
+          inverseWarnings.add(desc.transform);
+          console.warn('gg2d3: inverse conversion is unavailable for transform "' + desc.transform + '"; original-value interactions are unavailable.');
+        }
+        return null;
+    }
+  }
+
+  function formatValue(desc, value) {
+    if (desc && isTemporalTransform(desc.transform)) {
+      const date = new Date(value);
+      if (desc.timezone && desc.timezone !== 'UTC') {
+        const opts = {timeZone:desc.timezone, year:'numeric', month:'short', day:'numeric'};
+        if (desc.transform !== 'date') Object.assign(opts, {hour:'2-digit',minute:'2-digit'});
+        return new Intl.DateTimeFormat('en-US', opts).format(date);
+      }
+      return d3.utcFormat(translateFormat(desc.format) || (desc.transform === 'date' ? '%Y-%m-%d' : '%Y-%m-%d %H:%M'))(date);
+    }
+    const original = toDataValue(desc, value);
+    return original == null || !Number.isFinite(+original) ? '' : d3.format('.4~g')(original);
+  }
+
+  function applyAxisFormat(axisGen, breaks, desc) {
+    if (!desc) return;
+    if (isTemporalTransform(desc.transform)) {
+      applyTemporalAxisFormat(axisGen, breaks, desc);
+      return;
+    }
+    const categorical = ['categorical','band','ordinal','discrete','point'].includes(desc.type);
+    const positions = categorical ? (breaks || desc.domain) : breaks;
+    if (positions && positions.length) axisGen.tickValues(positions);
+    if (positions && desc.labels && positions.length === desc.labels.length) {
+      const labels = new Map(positions.map(function(b,i){return [String(b),desc.labels[i]];}));
+      axisGen.tickFormat(function(value){return labels.get(String(value)) || '';});
+    } else if (desc.position_space === 'built' && desc.transform && !categorical) {
+      axisGen.tickFormat(function(value){return formatValue(desc,value);});
+    }
+  }
+
   function convertColor(color) {
     if (!color || typeof color !== 'string') return color;
 
@@ -270,6 +332,11 @@
       }
     };
 
+    // ggplot_build() already transformed numeric positions and ranges.
+    if (desc.position_space === 'built' && type === 'continuous' && !isTemporalTransform(transform)) {
+      return d3.scaleLinear().domain(numericDomain).range(rng);
+    }
+
     // Transform takes priority over type for continuous scales
     if (transform && transform !== 'identity') {
       const fromTransform = buildScale(transform);
@@ -312,6 +379,10 @@
    */
   window.gg2d3.scales = {
     createScale: createScale,
+    canInvert: canInvert,
+    toDataValue: toDataValue,
+    formatValue: formatValue,
+    applyAxisFormat: applyAxisFormat,
     convertColor: convertColor,
     translateFormat: translateFormat,
     isTemporalTransform: isTemporalTransform,

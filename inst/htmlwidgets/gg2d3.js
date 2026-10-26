@@ -573,7 +573,7 @@ HTMLWidgets.widget({
               if (xTransform && xTransform !== "identity" && typeof panelXScale.bandwidth !== "function") {
                 leftAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(leftAxisGen, panelXBreaks, xScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(leftAxisGen, panelXBreaks, xScaleDesc);
 
               const xAxis = ag.append("g").attr("class", "axis axis-left").call(leftAxisGen);
               window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
@@ -589,7 +589,7 @@ HTMLWidgets.widget({
               if (xTransform && xTransform !== "identity" && typeof panelXScale.bandwidth !== "function") {
                 xAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(xAxisGen, panelXBreaks, xScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(xAxisGen, panelXBreaks, xScaleDesc);
 
               const xAxis = ag.append("g").attr("class", "axis axis-bottom").call(xAxisGen);
               window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
@@ -617,7 +617,7 @@ HTMLWidgets.widget({
               if (yTransform && yTransform !== "identity" && typeof panelYScale.bandwidth !== "function") {
                 bottomAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(bottomAxisGen, panelYBreaks, yScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(bottomAxisGen, panelYBreaks, yScaleDesc);
 
               const yAxis = ag.append("g").attr("class", "axis axis-bottom").call(bottomAxisGen);
               window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
@@ -633,7 +633,7 @@ HTMLWidgets.widget({
               if (yTransform && yTransform !== "identity" && typeof panelYScale.bandwidth !== "function") {
                 yAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(yAxisGen, panelYBreaks, yScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(yAxisGen, panelYBreaks, yScaleDesc);
 
               const yAxis = ag.append("g").attr("class", "axis axis-left").call(yAxisGen);
               window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
@@ -674,8 +674,8 @@ HTMLWidgets.widget({
             bottomAxisGen.tickFormat(cleanFormat);
           }
           // Temporal axis formatting (overrides tickValues/tickFormat for date/time scales)
-          window.gg2d3.scales.applyTemporalAxisFormat(leftAxisGen, xBreaks, ir.scales && ir.scales.x);
-          window.gg2d3.scales.applyTemporalAxisFormat(bottomAxisGen, yBreaks, ir.scales && ir.scales.y);
+          window.gg2d3.scales.applyAxisFormat(leftAxisGen, xBreaks, ir.scales && ir.scales.x);
+          window.gg2d3.scales.applyAxisFormat(bottomAxisGen, yBreaks, ir.scales && ir.scales.y);
 
           const leftAxis = axesGroup.append("g").attr("class", "axis axis-left").call(leftAxisGen);
           const bottomAxis = axesGroup.append("g").attr("class", "axis axis-bottom").attr("transform", "translate(0," + h + ")").call(bottomAxisGen);
@@ -699,8 +699,8 @@ HTMLWidgets.widget({
             yAxisGen.tickFormat(cleanFormat);
           }
           // Temporal axis formatting (overrides tickValues/tickFormat for date/time scales)
-          window.gg2d3.scales.applyTemporalAxisFormat(xAxisGen, xBreaks, ir.scales && ir.scales.x);
-          window.gg2d3.scales.applyTemporalAxisFormat(yAxisGen, yBreaks, ir.scales && ir.scales.y);
+          window.gg2d3.scales.applyAxisFormat(xAxisGen, xBreaks, ir.scales && ir.scales.x);
+          window.gg2d3.scales.applyAxisFormat(yAxisGen, yBreaks, ir.scales && ir.scales.y);
 
           const xAxis = axesGroup.append("g").attr("class", "axis axis-bottom").attr("transform", "translate(0," + h + ")").call(xAxisGen);
           const yAxis = axesGroup.append("g").attr("class", "axis axis-left").call(yAxisGen);
@@ -749,11 +749,8 @@ HTMLWidgets.widget({
         window.gg2d3.legend.renderLegends(root, ir.guides, layout, theme);
       }
 
-      // Fallback indicator if no marks drawn
-      if (!totalDrawn) {
-        console.warn("gg2d3: no marks drawn — check aes names and data types", ir);
-        root.append("circle").attr("cx", innerW/2).attr("cy", innerH/2).attr("r", 6).attr("fill", "tomato");
-      }
+      // An empty layer/panel is valid and must not create a synthetic mark.
+
     }
 
     // One lifecycle for initial render, changed payloads and resize.
@@ -805,6 +802,9 @@ HTMLWidgets.widget({
           currentIR = null;
           d3.select(el).selectAll('*').remove();
           return;
+        }
+        if (ir.ir_version != null && ir.ir_version !== 1) {
+          throw new Error('gg2d3: Unsupported IR version; regenerate with as_d3_ir()');
         }
         currentPayload = x || {};
         if (el.clientWidth > 0) width = el.clientWidth;

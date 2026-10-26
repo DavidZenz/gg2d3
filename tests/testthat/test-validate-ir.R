@@ -132,7 +132,7 @@ test_that("validate_ir errors on non-character geom", {
   )
 })
 
-test_that("validate_ir warns on layer with no data", {
+test_that("validate_ir accepts an intentionally empty layer", {
   ir_no_data <- list(
     scales = list(
       x = list(type = "continuous", domain = c(0, 10)),
@@ -143,10 +143,7 @@ test_that("validate_ir warns on layer with no data", {
     )
   )
 
-  expect_warning(
-    validate_ir(ir_no_data),
-    "Layer 1 \\(geom='point'\\) has no data"
-  )
+  expect_silent(validate_ir(ir_no_data))
 })
 
 test_that("validate_ir warns on unrecognized geom type", {
