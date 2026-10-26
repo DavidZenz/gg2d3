@@ -86,7 +86,7 @@ The focused `testthat` entrypoint uses the same validation helper and remains
 the canonical test-suite integration:
 
 ```sh
-rtk Rscript --vanilla -e 'testthat::test_file("tests/testthat/test-pkgdown-site.R")'
+rtk Rscript --vanilla tools/test-release.R site
 ```
 
 CI mode is run by the pkgdown workflow after `Build site` and before deploy:
@@ -244,19 +244,19 @@ Maintainers can generate local browser-rendered visual smoke artifacts with the
 opt-in test runner. The skip-friendly command is:
 
 ```bash
-Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-browser-visual-smoke.R")'
+Rscript --vanilla tools/test-release.R visual
 ```
 
 The full artifact command is:
 
 ```bash
-NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-browser-visual-smoke.R")'
+NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla tools/test-release.R visual
 ```
 
 The CI-equivalent local command is:
 
 ```bash
-NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); res <- testthat::test_file("tests/testthat/test-browser-visual-smoke.R"); df <- as.data.frame(res); if (any(df$failed > 0 | df$error)) quit(status = 1)'
+NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true Rscript --vanilla tools/test-release.R visual
 ```
 
 In CI, the dedicated workflow is `.github/workflows/browser-visual-smoke.yaml`.
@@ -311,7 +311,7 @@ and checks named representative regions, live widget payloads, and SVG DOM
 content. These DOM/live-payload checks are the complete documented evidence
 claim; they are not a perceptual-diff or pixel-fidelity guarantee.
 
-The test lives in `tests/testthat/test-pkgdown-visual.R` and reuses the
+The test lives in `tools/release-tests/test-pkgdown-visual.R` and reuses the
 same `helper-browser-visual.R` opt-in infrastructure as the browser visual
 smoke tests.
 
@@ -333,14 +333,13 @@ the browser visual smoke tests — no new env var (D-10). The skip-friendly
 command loads the package without the browser:
 
 ```bash
-Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-pkgdown-visual.R")'
+Rscript --vanilla tools/test-release.R visual
 ```
 
 The full opt-in command that runs the capture and writes artifacts:
 
 ```bash
-NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla -e \
-  'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-pkgdown-visual.R")'
+NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla tools/test-release.R visual
 ```
 
 The generated article must exist before the test starts. With the opt-in flag
@@ -610,3 +609,5 @@ Rerun with NOT_CRAN=true, GG2D3_BROWSER_VISUAL_SMOKE=true and
 GG2D3_BROWSER_VISUAL_CI=true. The suite compares live coordinates within one CSS
 pixel, checks current payloads and interaction callbacks, and captures screenshots,
 DOM summaries and console evidence. No perceptual-diff guarantee is implied.
+
+The compact package suite and focused browser checks are documented in `tests/README.md`. Generated-site and broad screenshot checks now run through `tools/test-release.R`, outside ordinary package tests.

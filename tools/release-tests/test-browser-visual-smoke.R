@@ -5,7 +5,7 @@ if (!isNamespaceLoaded("gg2d3")) pkgload::load_all(quiet = TRUE)
 
 if (!exists("skip_browser_visual_smoke", mode = "function")) {
   helper_candidates <- c(
-    "tests/testthat/helper-browser-visual.R",
+    "tools/release-tests/helper-browser-visual.R",
     "helper-browser-visual.R"
   )
   helper_path <- helper_candidates[file.exists(helper_candidates)][1]
@@ -345,5 +345,5 @@ test_that("BVIS-01 browser visual smoke artifacts are generated for representati
   }
 
   # Full artifact command:
-  # NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-browser-visual-smoke.R")'
+  # NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); testthat::test_file("tools/release-tests/test-browser-visual-smoke.R")'
 })

@@ -47,9 +47,9 @@ jobs:
           Rscript --vanilla -e '
             tryCatch({
               pkgload::load_all(quiet=TRUE)
-              res <- testthat::test_local(filter = "browser|date-scales|crosstalk", stop_on_failure = FALSE)
+              res <- testthat::test_local(filter = "browser", stop_on_failure = FALSE)
               df <- as.data.frame(res)
-              if (any(df$failed > 0) || any(df$error)) quit(status = 1)
+              if (any(df$failed > 0) || any(df$error) || any(df$skipped > 0)) quit(status = 1)
             }, error = function(e) { message("FATAL: ", conditionMessage(e)); quit(status = 1) })
           '
 

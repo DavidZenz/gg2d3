@@ -87,21 +87,14 @@ jobs:
           # Non-fatal: test will skip via skip_browser_visual_smoke() if Chrome unavailable
           exit 0
 
-      - name: Run pkgdown visual capture
+      - name: Run website and release evidence checks
         env:
           NOT_CRAN: "true"
           GG2D3_BROWSER_VISUAL_SMOKE: "true"
           GG2D3_BROWSER_VISUAL_CI: "true"
         shell: bash
         run: |
-          Rscript --vanilla -e '
-            tryCatch({
-              pkgload::load_all(quiet = TRUE)
-              res <- testthat::test_file("tests/testthat/test-pkgdown-visual.R")
-              df <- as.data.frame(res)
-              if (any(df$failed > 0) || any(df$error)) quit(status = 1)
-            }, error = function(e) { message("FATAL: ", conditionMessage(e)); quit(status = 1) })
-          '
+          Rscript --vanilla tools/test-release.R all
 
       - name: Upload pkgdown visual artifacts
         if: always()

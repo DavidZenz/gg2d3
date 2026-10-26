@@ -163,7 +163,7 @@ test-layout.R,IR subtitle and caption default to empty string,replaced,test-layo
 test-layout.R,IR legend position defaults to right,replaced,test-layout.R,Repeated structure/default checks consolidated into primary behavior; upstream ggplot2 variations are compared at the built-data boundary.
 test-layout.R,IR legend position extracted from theme,replaced,test-layout.R,Repeated structure/default checks consolidated into primary behavior; upstream ggplot2 variations are compared at the built-data boundary.
 test-layout.R,IR has no secondary axis by default,replaced,test-layout.R,Repeated structure/default checks consolidated into primary behavior; upstream ggplot2 variations are compared at the built-data boundary.
-test-layout.R,IR detects secondary y axis,retained,test-layout.R,"Distinct conversion, validation or behavioral regression retained."
+test-layout.R,IR detects secondary y axis,replaced,test-layout.R,Same contract retained under a clearer behavioral case name; catch-all skip removed.
 test-layout.R,IR tick labels survive coord_flip,replaced,test-layout.R,Repeated structure/default checks consolidated into primary behavior; upstream ggplot2 variations are compared at the built-data boundary.
 test-legends.R,Discrete colour legend structure,retained,test-legends.R,"Distinct conversion, validation or behavioral regression retained."
 test-legends.R,Discrete fill legend structure,replaced,test-legends.R,Repeated structure/default checks consolidated into primary behavior; upstream ggplot2 variations are compared at the built-data boundary.

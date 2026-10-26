@@ -3,7 +3,7 @@
 #
 # Run locally with:
 #   NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true Rscript --vanilla -e \
-#     'pkgload::load_all(quiet=TRUE); testthat::test_file("tests/testthat/test-pkgdown-visual.R")'
+#     'pkgload::load_all(quiet=TRUE); testthat::test_file("tools/release-tests/test-pkgdown-visual.R")'
 #
 # Artifacts are written to test_output/pkgdown-visual/ (gitignored, Rbuildignored).
 
@@ -20,7 +20,7 @@ if (!exists("%||%", mode = "function")) {
 
 if (!exists("skip_browser_visual_smoke", mode = "function")) {
   helper_candidates <- c(
-    "tests/testthat/helper-browser-visual.R",
+    "tools/release-tests/helper-browser-visual.R",
     "helper-browser-visual.R"
   )
   helper_path <- helper_candidates[file.exists(helper_candidates)][1]
@@ -31,7 +31,7 @@ if (!exists("skip_browser_visual_smoke", mode = "function")) {
 
 if (!exists("pkgdown_site_sf_outcome", mode = "function")) {
   helper_candidates <- c(
-    "tests/testthat/helper-pkgdown-site.R",
+    "tools/release-tests/helper-pkgdown-site.R",
     "helper-pkgdown-site.R"
   )
   helper_path <- helper_candidates[file.exists(helper_candidates)][1]

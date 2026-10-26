@@ -1,0 +1,14 @@
+owner,input_table,executed_rows
+test-geoms.R,Cartesian families,15
+test-geoms.R,statistical families and SE variants,7
+test-api.R,invalid widget helper variants,6
+test-api.R,invalid zoom extents,5
+test-api.R,opacity boundaries across hover/brush,3
+test-validate-ir.R,malformed IR mutations,12
+test-audit-scales.R,positive log ranges,3
+test-audit-scales.R,built transform/inverse matrix,5
+test-audit-facets-guides.R,free categorical facet layouts,2
+test-cartesian-browser.R,rendered Cartesian families,22
+test-audit-browser.R,transform and flip matrix,12
+test-audit-browser.R,free facet layouts,2
+test-sf-browser.R,spatial CRS variants,2

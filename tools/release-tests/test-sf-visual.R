@@ -1,6 +1,6 @@
 # Visual tests for geom_sf D3 rendering (Phase 28)
 # These tests generate HTML output files for manual visual verification.
-# Run: testthat::test_file("tests/testthat/test-sf-visual.R")
+# Run: Rscript tools/test-release.R visual
 #
 # REND-01: NC counties choropleth (filled polygon rendering)
 # REND-02: World borders with multipolygon holes (transparent interiors)

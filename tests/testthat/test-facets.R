@@ -41,25 +41,3 @@ test_that("facet theme elements are correctly extracted", {
   expect_equal(ir$theme$strip$text$angle, 45)
   expect_equal(ir$theme$strip$text$hjust, 1)
 })
-
-facet_sf_square_ring <- function(xmin, ymin, xmax, ymax) {
-  matrix(
-    c(
-      xmin, ymin,
-      xmax, ymin,
-      xmax, ymax,
-      xmin, ymax,
-      xmin, ymin
-    ),
-    ncol = 2,
-    byrow = TRUE
-  )
-}
-
-facet_panel_by_label <- function(ir, label) {
-  layout <- ir$facets$layout
-  panel_id <- layout[[which(vapply(layout, function(entry) {
-    as.character(entry$facet) == label
-  }, logical(1)))]]$PANEL
-  ir$panels[[which(vapply(ir$panels, function(panel) panel$PANEL, integer(1)) == panel_id)]]
-}

@@ -70,32 +70,12 @@ rect_tile_cases <- list(
     scale_x_discrete(limits = c("a", "b")) +
     scale_y_discrete(limits = c("low", "mid")),
 
-  reversed_scale_rect = ggplot(
-    data.frame(xmin = c(1, 3), xmax = c(2, 4), ymin = c(1, 2), ymax = c(2, 3)),
-    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)
-  ) +
-    geom_rect(fill = "#b56576", colour = "#5f0f40") +
-    scale_x_reverse(),
-
   coord_flip_rect = ggplot(
     data.frame(xmin = c(1, 3), xmax = c(2, 4), ymin = c(1, 2), ymax = c(2, 3)),
     aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)
   ) +
     geom_rect(fill = "#6a994e", colour = "#386641") +
-    coord_flip(),
-
-  faceted_rect_tile = ggplot(
-    data.frame(
-      panel = rep(c("left", "right"), each = 2),
-      xmin = c(0, 1, 0, 1),
-      xmax = c(0.7, 1.7, 0.7, 1.7),
-      ymin = c(0, 0, 1, 1),
-      ymax = c(0.8, 0.8, 1.8, 1.8)
-    ),
-    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)
-  ) +
-    geom_rect(fill = "#4d908e", colour = "#1d3557") +
-    facet_wrap(~ panel)
+    coord_flip()
 )
 
 test_that("RECT-01 continuous scale limits censor out-of-limit rect bounds before IR", {

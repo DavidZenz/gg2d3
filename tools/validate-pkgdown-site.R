@@ -24,7 +24,7 @@ find_project_root <- function(path = getwd()) {
   current <- normalizePath(path, mustWork = TRUE)
   repeat {
     if (file.exists(file.path(current, "DESCRIPTION")) &&
-        file.exists(file.path(current, "tests", "testthat", "helper-pkgdown-site.R"))) {
+        file.exists(file.path(current, "tools", "release-tests", "helper-pkgdown-site.R"))) {
       return(current)
     }
     parent <- dirname(current)
@@ -38,7 +38,7 @@ find_project_root <- function(path = getwd()) {
 root <- find_project_root()
 setwd(root)
 
-source(file.path(root, "tests", "testthat", "helper-pkgdown-site.R"))
+source(file.path(root, "tools", "release-tests", "helper-pkgdown-site.R"))
 
 if (identical(mode, "release")) {
   devtools::document()
