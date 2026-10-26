@@ -91,3 +91,44 @@ test_that("audit DOM: transformed and temporal marks match built positions", {
   }
   assert_no_browser_visual_errors(logs)
 })
+
+test_that("audit DOM: free categorical facets retain labels and panel-local interactions", {
+  skip_browser_visual_smoke()
+  df <- data.frame(f = c("A", "A", "B", "B"),
+                   x = c("apple", "banana", "cherry", "date"), y = c(1, 2, 30, 40))
+  s <- chromote::ChromoteSession$new(width = 1000, height = 700)
+  on.exit(s$close(), add = TRUE)
+  logs <- browser_visual_console_collector(s)
+  js <- function(code) {
+    r <- s$Runtime$evaluate(code, returnByValue = TRUE, awaitPromise = TRUE)
+    if (!is.null(r$exceptionDetails)) stop(r$exceptionDetails$text)
+    r$result$value
+  }
+  for (facet in c("wrap", "grid")) {
+    p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) + ggplot2::geom_point()
+    p <- p + if (facet == "wrap") ggplot2::facet_wrap(~f, scales = "free") else ggplot2::facet_grid(~f, scales = "free_x")
+    w <- gg2d3(p, width = 900, height = 500) |> d3_zoom() |> d3_brush() |> d3_transitions(duration = 0)
+    paths <- browser_visual_paths(paste0("audit-facets-", facet))
+    htmlwidgets::saveWidget(w, paths$html, selfcontained = FALSE)
+    s$go_to(browser_visual_file_url(paths$html), delay = 0.1)
+    expect_equal(js("Array.from(document.querySelectorAll('.axes-group[data-panel=\"2\"] .axis-bottom .tick text')).map(n=>n.textContent)"), list("cherry", "date"))
+    expect_equal(js("document.querySelectorAll('.panel-2 circle.geom-point').length"), 2)
+    js("window.Shiny={onInputChange:function(id,bounds){window.auditBounds=bounds;}};HTMLWidgets.shinyMode=true;
+        var p2=document.querySelector('.panel-2'),b=p2.__gg2d3_brush,r=p2.querySelector('rect');
+        b.group.call(b.behavior.move,[[0,0],[+r.getAttribute('width'),+r.getAttribute('height')]]);
+        HTMLWidgets.shinyMode=false;")
+    if (facet == "wrap") {
+      expect_gt(js("auditBounds.ymin"), 20)
+      expect_gt(js("auditBounds.ymax"), 40)
+    }
+    js("var before=Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cy'));
+        var p=document.querySelector('.panel-1');d3.select(p).call(p.__gg2d3_zoom.behavior.transform,d3.zoomIdentity.scale(2));")
+    js("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    actual <- unlist(js("Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cy'))"))
+    expect_equal(actual, unlist(js("before")) * 2, tolerance = 1e-6)
+    expect_equal(js("document.querySelector('.panel-2').__zoom.k"), 2)
+    s$screenshot(filename = paths$png)
+    jsonlite::write_json(list(marks = actual, zoom = 2), paths$dom_summary, auto_unbox = TRUE)
+  }
+  assert_no_browser_visual_errors(logs)
+})

@@ -111,8 +111,10 @@
 
     // Build scales for Shiny data-domain output only
     var flip = !!(ir.coord && ir.coord.flip);
-    var xScaleDesc = ir.scales && ir.scales.x;
-    var yScaleDesc = ir.scales && ir.scales.y;
+    var panelId = Number(panelGroup.attr('data-panel') || 1);
+    var panelData = (ir.panels || []).find(function(p){return p.PANEL === panelId;});
+    var xScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'x');
+    var yScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'y');
 
     var xScale = window.gg2d3.scales.createScale(
       xScaleDesc,
@@ -192,7 +194,8 @@
 
       // Invert to data domain for Shiny/callback output
       if ((typeof HTMLWidgets !== 'undefined' && HTMLWidgets.shinyMode) || config.on_brush) {
-        var bounds = invertSelection(pixelRect, xScale, yScale, xScaleDesc, yScaleDesc, config.direction, flip);
+        var currentScales = panelGroup.node().__gg2d3_scales || {x:xScale,y:yScale};
+        var bounds = invertSelection(pixelRect, currentScales.x, currentScales.y, xScaleDesc, yScaleDesc, config.direction, flip);
 
         if (typeof HTMLWidgets !== 'undefined' && HTMLWidgets.shinyMode) {
           Shiny.onInputChange(containerEl.id + '_brush', {

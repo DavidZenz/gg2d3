@@ -35,25 +35,7 @@ as_d3_ir <- function(p, width = 640, height = 400,
   layers <- lapply(seq_along(b$data), function(i) {
     df <- b$data[[i]]
 
-    # Map discrete x/y values to their labels (only if column exists and has values)
-    if ("x" %in% names(df) && !all(is.na(df$x))) {
-      df$x <- gg2d3_ir_map_discrete(df$x, xscale_obj)
-    }
-    if ("y" %in% names(df) && !all(is.na(df$y))) {
-      df$y <- gg2d3_ir_map_discrete(df$y, yscale_obj)
-    }
-    if ("xmin" %in% names(df) && !all(is.na(df$xmin))) {
-      df$xmin <- gg2d3_ir_map_discrete(df$xmin, xscale_obj)
-    }
-    if ("xmax" %in% names(df) && !all(is.na(df$xmax))) {
-      df$xmax <- gg2d3_ir_map_discrete(df$xmax, xscale_obj)
-    }
-    if ("ymin" %in% names(df) && !all(is.na(df$ymin))) {
-      df$ymin <- gg2d3_ir_map_discrete(df$ymin, yscale_obj)
-    }
-    if ("ymax" %in% names(df) && !all(is.na(df$ymax))) {
-      df$ymax <- gg2d3_ir_map_discrete(df$ymax, yscale_obj)
-    }
+    df <- gg2d3_ir_panel_positions(df, b$layout)
 
     layer_obj <- b$plot$layers[[i]]
     gcl <- class(layer_obj$geom)[1]
@@ -62,11 +44,6 @@ as_d3_ir <- function(p, width = 640, height = 400,
     cols <- intersect(keep_aes, names(df))
     aes <- gg2d3_ir_layer_aes(cols)
 
-    # Convert temporal data columns to milliseconds (ggplot_build strips
-    # Date/POSIXct class, leaving plain numeric days or seconds)
-    x_tn <- if (!is.null(xscale_obj$trans)) xscale_obj$trans$name else NULL
-    y_tn <- if (!is.null(yscale_obj$trans)) yscale_obj$trans$name else NULL
-    df <- gg2d3_ir_apply_temporal_layer_columns(df, x_tn, y_tn)
     var_names <- gg2d3_ir_var_names(b$plot$mapping, layer_obj$mapping)
     source_data <- gg2d3_ir_layer_source_data(b$plot$data, layer_obj)
 
@@ -278,45 +255,12 @@ as_d3_ir <- function(p, width = 640, height = 400,
       }
       guides_ir[[length(guides_ir) + 1]] <- list(
         aesthetic = aes_name, aesthetics = list(aes_name), type = guide_type,
-        title = as.character(title), keys = keys_list, colors = colors_array
+        title = as.character(title), keys = keys_list, colors = colors_array,
+        discrete = scale_obj$is_discrete(),
+        source_variables = sort(unique(unlist(lapply(layers, function(layer) layer$var_names[[aes_name]]))))
       )
     }
-    if (length(guides_ir) > 1) {
-      guide_titles <- sapply(guides_ir, function(g) g$title)
-      duplicates <- duplicated(guide_titles) | duplicated(guide_titles, fromLast = TRUE)
-      if (any(duplicates)) {
-        merged_guides <- list(); processed_titles <- character(0)
-        for (i in seq_along(guides_ir)) {
-          guide <- guides_ir[[i]]; title <- guide$title
-          if (title %in% processed_titles) next
-          matching_indices <- which(guide_titles == title)
-          if (length(matching_indices) > 1) {
-            merged_guide <- guide; merged_aesthetics <- list()
-            for (idx in matching_indices) {
-              merged_aesthetics[[length(merged_aesthetics) + 1]] <- guides_ir[[idx]]$aesthetic
-              if (idx > matching_indices[1]) {
-                other_guide <- guides_ir[[idx]]
-                for (j in seq_along(merged_guide$keys)) {
-                  if (j <= length(other_guide$keys)) {
-                    other_key <- other_guide$keys[[j]]
-                    for (col_name in names(other_key)) {
-                      if (!(col_name %in% names(merged_guide$keys[[j]]))) merged_guide$keys[[j]][[col_name]] <- other_key[[col_name]]
-                    }
-                  }
-                }
-              }
-            }
-            merged_guide$aesthetics <- merged_aesthetics
-            merged_guides[[length(merged_guides) + 1]] <- merged_guide
-            processed_titles <- c(processed_titles, title)
-          } else {
-            merged_guides[[length(merged_guides) + 1]] <- guide
-            processed_titles <- c(processed_titles, title)
-          }
-        }
-        guides_ir <- merged_guides
-      }
-    }
+    guides_ir <- gg2d3_ir_merge_guides(guides_ir)
   }
 
   facet_payload <- gg2d3_ir_facets(

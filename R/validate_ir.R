@@ -53,35 +53,7 @@ validate_ir <- function(ir) {
     stop("scales must contain 'y' scale definition", call. = FALSE)
   }
 
-  for (axis in c("x", "y")) {
-    desc <- ir$scales[[axis]]
-    if (!is.list(desc)) stop("IR scale ", axis, " must be a list", call. = FALSE)
-    if (!is.character(desc$type) || length(desc$type) != 1L || is.na(desc$type)) {
-      stop("IR scale ", axis, " must have a scalar type", call. = FALSE)
-    }
-    if (versioned && (!desc$type %in% c("continuous", "categorical") ||
-                      !identical(desc$position_space, "built"))) {
-      stop("IR v1 positional scales require a supported type and position_space='built'", call. = FALSE)
-    }
-    if (!is.null(desc$transform) && (!is.character(desc$transform) || length(desc$transform) != 1L || is.na(desc$transform))) {
-      stop("IR scale ", axis, " transform must be a scalar string", call. = FALSE)
-    }
-    for (parameter in c("base", "sigma")) {
-      value <- desc[[parameter]]
-      if (!is.null(value) && (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value <= 0 ||
-                             (parameter == "base" && value == 1))) {
-        stop("IR scale ", axis, " has invalid ", parameter, call. = FALSE)
-      }
-    }
-    categorical <- desc$type %in% c("categorical", "band", "ordinal", "discrete", "point")
-    if (categorical) {
-      if (!is.atomic(desc$domain) || is.null(desc$domain) || anyDuplicated(desc$domain)) {
-        stop("IR scale ", axis, " categorical domain must be an atomic vector of unique values", call. = FALSE)
-      }
-    } else if (!is.numeric(desc$domain) || length(desc$domain) != 2L || any(!is.finite(desc$domain))) {
-      stop("IR scale ", axis, " continuous domain must contain two finite numbers", call. = FALSE)
-    }
-  }
+  for (axis in c("x", "y")) gg2d3_validate_scale(ir$scales[[axis]], axis, versioned)
 
   # Validate layers
   if (!is.list(ir$layers)) {
@@ -266,6 +238,13 @@ validate_ir <- function(ir) {
         stop("IR facet layout must reference each panel exactly once", call. = FALSE)
       }
     }
+    for (panel in ir$panels) for (axis in c("x", "y")) {
+      desc <- panel[[paste0(axis, "_scale")]]
+      if (is.null(desc)) desc <- ir$scales[[axis]]
+      range <- panel[[paste0(axis, "_range")]]
+      if (!is.null(range)) desc$domain <- range
+      gg2d3_validate_scale(desc, paste0(axis, " (panel ", panel$PANEL, ")"), TRUE)
+    }
     for (layer in ir$layers) for (row in layer$data) {
       if (!is.null(row$PANEL) && (length(row$PANEL) != 1L || is.na(row$PANEL) || !row$PANEL %in% panel_ids)) {
         stop("IR layer row references an unknown PANEL", call. = FALSE)
@@ -289,4 +268,35 @@ validate_ir <- function(ir) {
 
   # Return IR unchanged (invisibly)
   invisible(ir)
+}
+
+
+gg2d3_validate_scale <- function(desc, axis, versioned) {
+  if (!is.list(desc)) stop("IR scale ", axis, " must be a list", call. = FALSE)
+  if (!is.character(desc$type) || length(desc$type) != 1L || is.na(desc$type)) {
+    stop("IR scale ", axis, " must have a scalar type", call. = FALSE)
+  }
+  if (versioned && (!desc$type %in% c("continuous", "categorical") ||
+                    !identical(desc$position_space, "built"))) {
+    stop("IR v1 positional scales require a supported type and position_space='built'", call. = FALSE)
+  }
+  if (!is.null(desc$transform) && (!is.character(desc$transform) || length(desc$transform) != 1L || is.na(desc$transform))) {
+    stop("IR scale ", axis, " transform must be a scalar string", call. = FALSE)
+  }
+  for (parameter in c("base", "sigma")) {
+    value <- desc[[parameter]]
+    if (!is.null(value) && (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value <= 0 ||
+                           (parameter == "base" && value == 1))) {
+      stop("IR scale ", axis, " has invalid ", parameter, call. = FALSE)
+    }
+  }
+  categorical <- desc$type %in% c("categorical", "band", "ordinal", "discrete", "point")
+  if (categorical) {
+    if (!is.atomic(desc$domain) || is.null(desc$domain) || anyDuplicated(desc$domain)) {
+      stop("IR scale ", axis, " categorical domain must be an atomic vector of unique values", call. = FALSE)
+    }
+  } else if (!is.numeric(desc$domain) || length(desc$domain) != 2L || any(!is.finite(desc$domain))) {
+    stop("IR scale ", axis, " continuous domain must contain two finite numbers", call. = FALSE)
+  }
+  invisible(TRUE)
 }

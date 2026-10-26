@@ -2,7 +2,8 @@ gg2d3_ir_map_discrete <- function(values, scale_obj) {
   if (scale_obj$is_discrete() && is.numeric(values)) {
     labels <- scale_obj$get_limits()
     non_na <- !is.na(values)
-    if (all(values[non_na] == floor(values[non_na]))) {
+    if (all(values[non_na] == floor(values[non_na])) &&
+        all(values[non_na] >= 1 & values[non_na] <= length(labels))) {
       result <- rep(NA_character_, length(values))
       result[non_na] <- labels[values[non_na]]
       return(result)
@@ -262,4 +263,31 @@ gg2d3_ir_non_sf_layer <- function(gname, df, aes, params, var_names) {
     params = params,
     var_names = var_names
   )
+}
+
+
+# A built discrete position is an index into its own panel's trained scale.
+# Read each subset from the original column before assigning mapped values.
+gg2d3_ir_panel_positions <- function(df, layout) {
+  if (!nrow(df)) return(df)
+  panel_ids <- if ("PANEL" %in% names(df)) as.integer(df$PANEL) else rep(1L, nrow(df))
+  for (axis in c("x", "y")) {
+    columns <- intersect(paste0(axis, c("", "min", "max", "end", "intercept")), names(df))
+    for (column in columns) {
+      original <- df[[column]]
+      mapped <- if (inherits(original, "mapped_discrete")) as.numeric(original) else original
+      for (panel_id in unique(panel_ids)) {
+        rows <- which(panel_ids == panel_id)
+        layout_row <- layout$layout[as.integer(layout$layout$PANEL) == panel_id, , drop = FALSE]
+        scale_id <- layout_row[[paste0("SCALE_", toupper(axis))]][1]
+        scale <- layout[[paste0("panel_scales_", axis)]][[scale_id]]
+        values <- gg2d3_ir_map_discrete(original[rows], scale)
+        trans_name <- if (!is.null(scale$trans)) scale$trans$name else NULL
+        if (is.numeric(values)) values <- gg2d3_ir_convert_temporal_values(values, trans_name)
+        mapped[rows] <- values
+      }
+      df[[column]] <- mapped
+    }
+  }
+  df
 }

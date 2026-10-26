@@ -29,6 +29,12 @@ gg2d3_ir_panel_ranges <- function(pp, xscale_obj, yscale_obj, is_flip, x_trans_n
   }
 
   list(
+    x_scale = c(gg2d3_ir_scale_info(xscale_obj, ppx, "x"),
+                list(breaks = unname(x_break_info$breaks), minor_breaks = unname(x_break_info$minor_breaks))),
+    y_scale = c(gg2d3_ir_scale_info(yscale_obj, ppy, "y"),
+                list(breaks = unname(y_break_info$breaks), minor_breaks = unname(y_break_info$minor_breaks))),
+    x_labels = x_break_info$labels,
+    y_labels = y_break_info$labels,
     x_range = panel_x_range,
     y_range = panel_y_range,
     x_breaks = unname(x_break_info$breaks),
@@ -79,12 +85,15 @@ gg2d3_ir_facet_layout_rows <- function(layout_df) {
 
 gg2d3_ir_panel_list <- function(layout_obj, xscale_obj, yscale_obj, is_flip, x_trans_name, y_trans_name) {
   lapply(seq_along(layout_obj$panel_params), function(panel_index) {
+    row <- layout_obj$layout[as.integer(layout_obj$layout$PANEL) == panel_index, , drop = FALSE]
+    panel_x_scale <- layout_obj$panel_scales_x[[row$SCALE_X[1]]]
+    panel_y_scale <- layout_obj$panel_scales_y[[row$SCALE_Y[1]]]
     c(
       list(PANEL = as.integer(panel_index)),
       gg2d3_ir_panel_ranges(
         layout_obj$panel_params[[panel_index]],
-        xscale_obj,
-        yscale_obj,
+        panel_x_scale,
+        panel_y_scale,
         is_flip,
         x_trans_name,
         y_trans_name
@@ -206,6 +215,8 @@ gg2d3_ir_null_facets <- function(scales, is_sf_coord) {
   } else {
     list(list(
       PANEL = 1L,
+      x_scale = scales$x, y_scale = scales$y,
+      x_labels = scales$x$labels, y_labels = scales$y$labels,
       x_range = unname(scales$x$domain),
       y_range = unname(scales$y$domain),
       x_breaks = unname(scales$x$breaks),
@@ -235,7 +246,7 @@ gg2d3_ir_facets <- function(build, scales, xscale_obj, yscale_obj, is_flip, is_s
       gg2d3_ir_null_facets(scales, is_sf_coord)
     }
   }, error = function(e) {
-    gg2d3_ir_null_facets(scales, FALSE)
+    rlang::abort("Could not extract facet layout; refusing to collapse panels", parent = e)
   })
 
   if (is_sf_coord && !is.null(result$panels)) {

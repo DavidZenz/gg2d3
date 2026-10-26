@@ -84,6 +84,16 @@
 
   const inverseWarnings = new Set();
 
+  function panelDescriptor(ir, panel, axis) {
+    const desc = Object.assign({}, ir.scales[axis], panel && panel[axis+'_scale']);
+    if (!panel) return desc;
+    if (panel[axis+'_range'] != null) desc.domain = panel[axis+'_range'];
+    if (panel[axis+'_breaks'] != null) desc.breaks = panel[axis+'_breaks'];
+    if (panel[axis+'_minor_breaks'] != null) desc.minor_breaks = panel[axis+'_minor_breaks'];
+    if (panel[axis+'_labels'] != null) desc.labels = panel[axis+'_labels'];
+    return desc;
+  }
+
   function canInvert(desc) {
     if (!desc || desc.position_space !== 'built') return true;
     const supported = !desc.transform || ['identity','log10','log2','log','sqrt','reverse','symlog','date','time','datetime'].includes(desc.transform);
@@ -379,6 +389,7 @@
    */
   window.gg2d3.scales = {
     createScale: createScale,
+    panelDescriptor: panelDescriptor,
     canInvert: canInvert,
     toDataValue: toDataValue,
     formatValue: formatValue,

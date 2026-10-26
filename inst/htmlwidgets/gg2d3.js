@@ -26,6 +26,7 @@ HTMLWidgets.widget({
       // Create panel group translated to panel position
       const g = parentGroup.append("g")
         .attr("class", "panel panel-" + panelNum)
+        .attr("data-panel", panelNum)
         .attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
 
       // Clip path definition
@@ -43,18 +44,8 @@ HTMLWidgets.widget({
           .attr("stroke-width", panelBg.linewidth || 0);
       }
 
-      // Create scales for this panel using panel-specific ranges
-      // Only override domain for continuous scales; categorical scales keep their label domain
-      const xDesc = ir.scales && ir.scales.x;
-      const yDesc = ir.scales && ir.scales.y;
-      const xScaleDesc = Object.assign({}, xDesc);
-      const yScaleDesc = Object.assign({}, yDesc);
-      if (xDesc && xDesc.type === "continuous" && panelData.x_range) {
-        xScaleDesc.domain = panelData.x_range;
-      }
-      if (yDesc && yDesc.type === "continuous" && panelData.y_range) {
-        yScaleDesc.domain = panelData.y_range;
-      }
+      const xScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'x');
+      const yScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'y');
 
       const xScale = window.gg2d3.scales.createScale(xScaleDesc, flip ? [h, 0] : [0, w]);
       const yScale = window.gg2d3.scales.createScale(yScaleDesc, flip ? [0, w] : [h, 0]);
@@ -63,10 +54,10 @@ HTMLWidgets.widget({
       const gridMajor = theme.get("grid.major");
       const gridMinor = theme.get("grid.minor");
 
-      const xBreaks = panelData.x_breaks || (ir.scales && ir.scales.x && ir.scales.x.breaks);
-      const yBreaks = panelData.y_breaks || (ir.scales && ir.scales.y && ir.scales.y.breaks);
-      const xMinorBreaks = ir.scales && ir.scales.x && ir.scales.x.minor_breaks;
-      const yMinorBreaks = ir.scales && ir.scales.y && ir.scales.y.minor_breaks;
+      const xBreaks = xScaleDesc.breaks;
+      const yBreaks = yScaleDesc.breaks;
+      const xMinorBreaks = xScaleDesc.minor_breaks;
+      const yMinorBreaks = yScaleDesc.minor_breaks;
 
       // Minor grid
       if (gridMinor && gridMinor.type !== "blank") {
@@ -554,19 +545,15 @@ HTMLWidgets.widget({
           // Render x-axis if bottom row OR free_x/free
           if (isBottomRow || isFreeX) {
             // Create per-panel x scale using this panel's domain
-            const xScaleDesc = Object.assign({}, ir.scales.x);
-            if (isFreeX && xScaleDesc.type === "continuous" && panelData.x_range) {
-              xScaleDesc.domain = panelData.x_range;
-            }
+            const xScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'x');
             const panelXScale = window.gg2d3.scales.createScale(xScaleDesc, flip ? [panelH, 0] : [0, panelW]);
 
             if (flip) {
               // x-aesthetic is vertical -> LEFT axis
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
               const leftAxisGen = d3.axisLeft(panelXScale);
 
-              const panelXBreaks = (isFreeX && panelData.x_breaks) ? panelData.x_breaks :
-                                   (ir.scales.x && ir.scales.x.breaks);
+              const panelXBreaks = xScaleDesc.breaks;
               if (panelXBreaks && typeof panelXScale.bandwidth !== "function") {
                 leftAxisGen.tickValues(panelXBreaks);
               }
@@ -578,11 +565,10 @@ HTMLWidgets.widget({
               const xAxis = ag.append("g").attr("class", "axis axis-left").call(leftAxisGen);
               window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
             } else {
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
               const xAxisGen = d3.axisBottom(panelXScale);
 
-              const panelXBreaks = (isFreeX && panelData.x_breaks) ? panelData.x_breaks :
-                                   (ir.scales.x && ir.scales.x.breaks);
+              const panelXBreaks = xScaleDesc.breaks;
               if (panelXBreaks && typeof panelXScale.bandwidth !== "function") {
                 xAxisGen.tickValues(panelXBreaks);
               }
@@ -598,19 +584,15 @@ HTMLWidgets.widget({
 
           // Render y-axis if left column OR free_y/free
           if (isLeftCol || isFreeY) {
-            const yScaleDesc = Object.assign({}, ir.scales.y);
-            if (isFreeY && yScaleDesc.type === "continuous" && panelData.y_range) {
-              yScaleDesc.domain = panelData.y_range;
-            }
+            const yScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'y');
             const panelYScale = window.gg2d3.scales.createScale(yScaleDesc, flip ? [0, panelW] : [panelH, 0]);
 
             if (flip) {
               // y-aesthetic is horizontal -> BOTTOM axis
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
               const bottomAxisGen = d3.axisBottom(panelYScale);
 
-              const panelYBreaks = (isFreeY && panelData.y_breaks) ? panelData.y_breaks :
-                                   (ir.scales.y && ir.scales.y.breaks);
+              const panelYBreaks = yScaleDesc.breaks;
               if (panelYBreaks && typeof panelYScale.bandwidth !== "function") {
                 bottomAxisGen.tickValues(panelYBreaks);
               }
@@ -622,11 +604,10 @@ HTMLWidgets.widget({
               const yAxis = ag.append("g").attr("class", "axis axis-bottom").call(bottomAxisGen);
               window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
             } else {
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
               const yAxisGen = d3.axisLeft(panelYScale);
 
-              const panelYBreaks = (isFreeY && panelData.y_breaks) ? panelData.y_breaks :
-                                   (ir.scales.y && ir.scales.y.breaks);
+              const panelYBreaks = yScaleDesc.breaks;
               if (panelYBreaks && typeof panelYScale.bandwidth !== "function") {
                 yAxisGen.tickValues(panelYBreaks);
               }
@@ -652,6 +633,7 @@ HTMLWidgets.widget({
         // Axes group positioned at panel location
         const axesGroup = root.append("g")
           .attr("class", "axes-group")
+          .attr("data-panel", 1)
           .attr("transform", "translate(" + layout.panel.x + "," + layout.panel.y + ")");
 
         if (flip) {
