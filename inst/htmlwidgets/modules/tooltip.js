@@ -191,7 +191,8 @@
     // formatter API (function(field, value)) is expected to receive.
     let fields;
     if (config.fields) {
-      fields = config.fields.filter(k => !String(k).startsWith('_'));
+      const specifiedFields = Array.isArray(config.fields) ? config.fields : [config.fields];
+      fields = specifiedFields.filter(k => !String(k).startsWith('_'));
     } else {
       const internalKeys = ['PANEL', 'group', 'SCALE_X', 'SCALE_Y'];
       const aesByVarLocal = (ir && ir.aes_by_var) || {};

@@ -17,5 +17,7 @@ d3_transitions(widget, duration = 500, easing = "cubic-in-out")
 The modified widget.
 }
 \description{
-Configure D3 transitions for the widget
+Controls zoom-reset transitions. Changed data use a complete redraw rather
+than animated enter/update/exit joins. A duration of zero or a browser reduced
+motion preference disables animation.
 }

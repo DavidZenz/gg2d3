@@ -23,3 +23,4 @@
 ^[^/]+\.html$
 ^[^/]+\.png$
 ^[^/]+\.pdf$
+^vignettes/d3-drawing-diagnostics\.md$

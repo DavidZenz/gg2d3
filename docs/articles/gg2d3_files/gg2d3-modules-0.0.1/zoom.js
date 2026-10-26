@@ -44,7 +44,7 @@
   /**
    * Attach zoom to a single panel plot.
    */
-  function attachToSinglePanel(svg, panelGroup, config, ir) {
+  function attachToSinglePanel(svg, panelGroup, config, ir, sync) {
     if (panelGroup.empty()) {
       console.warn('gg2d3.zoom: No panel found in SVG');
       return;
@@ -61,8 +61,11 @@
 
     // Create original scales from IR (only continuous scales support zoom)
     var flip = !!(ir.coord && ir.coord.flip);
-    var xScaleDesc = ir.scales && ir.scales.x;
-    var yScaleDesc = ir.scales && ir.scales.y;
+    var panelId = Number(panelGroup.attr('data-panel') || 1);
+    var panelData = (ir.panels || []).find(function(p){return p.PANEL === panelId;});
+    var xScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'x');
+    var yScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'y');
+    var panelAxes = svg.selectAll('.axes-group').filter(function(){return Number(this.getAttribute('data-panel') || 1) === panelId;});
 
     var xScaleOriginal = window.gg2d3.scales.createScale(
       xScaleDesc,
@@ -74,8 +77,8 @@
     );
 
     // Check if scales support zoom (need .invert for rescaleX/Y)
-    var canZoomX = typeof xScaleOriginal.invert === 'function';
-    var canZoomY = typeof yScaleOriginal.invert === 'function';
+    var canZoomX = typeof xScaleOriginal.invert === 'function' && window.gg2d3.scales.canInvert(xScaleDesc);
+    var canZoomY = typeof yScaleOriginal.invert === 'function' && window.gg2d3.scales.canInvert(yScaleDesc);
 
     if (!canZoomX && !canZoomY) {
       console.warn('gg2d3.zoom: Both scales are categorical — zoom not applicable');
@@ -84,6 +87,7 @@
 
     var xScaleCurrent = xScaleOriginal.copy();
     var yScaleCurrent = yScaleOriginal.copy();
+    panelGroup.node().__gg2d3_scales = {x:xScaleCurrent,y:yScaleCurrent};
 
     // Theme info for axis styling
     var theme = window.gg2d3.theme.createTheme(ir.theme);
@@ -130,32 +134,42 @@
       clearBrush(panelGroup);
 
       // Rescale continuous axes based on direction
-      if (canZoomX && (config.direction === 'both' || config.direction === 'x')) {
-        xScaleCurrent = transform.rescaleX(xScaleOriginal);
+      if (canZoomX && (config.direction === 'both' || config.direction === (flip ? 'y' : 'x'))) {
+        xScaleCurrent = flip ? transform.rescaleY(xScaleOriginal) : transform.rescaleX(xScaleOriginal);
       } else {
         xScaleCurrent = xScaleOriginal.copy();
       }
 
-      if (canZoomY && (config.direction === 'both' || config.direction === 'y')) {
-        yScaleCurrent = transform.rescaleY(yScaleOriginal);
+      if (canZoomY && (config.direction === 'both' || config.direction === (flip ? 'x' : 'y'))) {
+        yScaleCurrent = flip ? transform.rescaleX(yScaleOriginal) : transform.rescaleY(yScaleOriginal);
       } else {
         yScaleCurrent = yScaleOriginal.copy();
       }
 
+      panelGroup.node().__gg2d3_scales = {x:xScaleCurrent,y:yScaleCurrent};
       // Reposition data elements (clipped by clip-path)
       const updateOptions = { flip: flip };
       window.gg2d3.geomRegistry.updateGeoms(panelGroup, xScaleCurrent, yScaleCurrent, updateOptions);
 
       // Update axes to reflect zoomed range
-      updateAxes(svg, xScaleCurrent, yScaleCurrent, flip,
+      updateAxes(panelAxes, xScaleCurrent, yScaleCurrent, flip,
                  axisTextX, axisTextY, axisLineX, axisLineY, axisTicksX, axisTicksY,
                  xTransform, yTransform, cleanFormat, xScaleDesc, yScaleDesc);
+      if (sync && !sync.active) {
+        sync.active = true;
+        try {
+          sync.panels.each(function() {
+            if (this !== panelGroup.node() && this.__gg2d3_zoom) {
+              d3.select(this).call(this.__gg2d3_zoom.behavior.transform, transform);
+            }
+          });
+        } finally { sync.active = false; }
+      }
     }
 
-    // Double-click to reset
-    panelGroup.on('dblclick', function() {
+    function resetPanel() {
       const transitions = (ir.interactivity && ir.interactivity.transitions) || {};
-      const duration = transitions.enabled ? transitions.duration : 750;
+      const duration = transitions.enabled === false ? 0 : (transitions.duration == null ? 500 : transitions.duration);
       const easing = transitions.easing || 'cubic-in-out';
 
       // Convert R easing string to D3 easing function
@@ -163,34 +177,21 @@
 
       const t = d3.transition().duration(duration).ease(d3Ease);
 
-      // 1. Transition the zoom transform (this will trigger many 'zoom' events)
-      //    We want to intercept these and ensure they don't fight with our manual transition.
-      //    Actually, d3.zoom's transition is built-in.
-      panelGroup.transition(t)
-        .call(zoom.transform, d3.zoomIdentity);
-
-      // 2. Synchronously transition marks and axes to the identity state
-      window.gg2d3.geomRegistry.updateGeoms(panelGroup, xScaleOriginal, yScaleOriginal, {
-        flip: flip,
-        transition: t
-      });
-
-      updateAxes(svg, xScaleOriginal, yScaleOriginal, flip,
-                 axisTextX, axisTextY, axisLineX, axisLineY, axisTicksX, axisTicksY,
-                 xTransform, yTransform, cleanFormat, xScaleDesc, yScaleDesc,
-                 t);
-    });
+      if (duration === 0) panelGroup.call(zoom.transform, d3.zoomIdentity);
+      else panelGroup.transition(t).call(zoom.transform, d3.zoomIdentity);
+    }
+    panelGroup.node().__gg2d3_zoom = {behavior:zoom, reset:resetPanel};
+    panelGroup.on('dblclick.zoom-reset', resetPanel);
   }
 
   /**
    * Update axes to reflect zoomed scales.
    * Finds the tagged .axes-group and updates .axis-bottom / .axis-left.
    */
-  function updateAxes(svg, xScaleCurrent, yScaleCurrent, flip,
+  function updateAxes(axesGroup, xScaleCurrent, yScaleCurrent, flip,
                       axisTextX, axisTextY, axisLineX, axisLineY, axisTicksX, axisTicksY,
                       xTransform, yTransform, cleanFormat, xScaleDesc, yScaleDesc,
                       transition) {
-    var axesGroup = svg.select('.axes-group');
     if (axesGroup.empty()) return;
 
     const t = transition || d3.transition().duration(0);
@@ -212,7 +213,7 @@
         // Apply temporal tick formatting for zoomed axis
         applyZoomTemporalFormat(bottomGen, bottomScaleDesc);
       } else if (bottomTransform && bottomTransform !== 'identity') {
-        bottomGen.tickFormat(cleanFormat);
+        bottomGen.tickFormat(function(v){return window.gg2d3.scales.formatValue(bottomScaleDesc,v);});
       }
       axisBottom.transition(t).call(bottomGen);
       // Reapply theme styling
@@ -230,7 +231,7 @@
       if (isTemp && isTemp(leftTransform)) {
         applyZoomTemporalFormat(leftGen, leftScaleDesc);
       } else if (leftTransform && leftTransform !== 'identity') {
-        leftGen.tickFormat(cleanFormat);
+        leftGen.tickFormat(function(v){return window.gg2d3.scales.formatValue(leftScaleDesc,v);});
       }
       axisLeft.transition(t).call(leftGen);
       // Reapply theme styling
@@ -260,89 +261,8 @@
    * Attach synchronized zoom to all panels in a faceted plot.
    */
   function attachToFacets(svg, panels, config, ir) {
-    var panelData = [];
-
-    panels.each(function() {
-      var pg = d3.select(this);
-      var bg = pg.select('rect').node();
-      if (!bg) return;
-
-      panelData.push({
-        group: pg,
-        bgRect: bg,
-        width: parseFloat(bg.getAttribute('width')),
-        height: parseFloat(bg.getAttribute('height'))
-      });
-    });
-
-    if (panelData.length === 0) return;
-
-    var firstPanel = panelData[0];
-    var flip = !!(ir.coord && ir.coord.flip);
-    var xScaleDesc = ir.scales && ir.scales.x;
-    var yScaleDesc = ir.scales && ir.scales.y;
-
-    var xScaleOriginal = window.gg2d3.scales.createScale(
-      xScaleDesc,
-      flip ? [firstPanel.height, 0] : [0, firstPanel.width]
-    );
-    var yScaleOriginal = window.gg2d3.scales.createScale(
-      yScaleDesc,
-      flip ? [0, firstPanel.width] : [firstPanel.height, 0]
-    );
-
-    var canZoomX = typeof xScaleOriginal.invert === 'function';
-    var canZoomY = typeof yScaleOriginal.invert === 'function';
-
-    if (!canZoomX && !canZoomY) return;
-
-    var xScaleCurrent = xScaleOriginal.copy();
-    var yScaleCurrent = yScaleOriginal.copy();
-
-    panelData.forEach(function(pd) {
-      var zoom = d3.zoom()
-        .scaleExtent(config.scale_extent)
-        .extent([[0, 0], [pd.width, pd.height]])
-        .filter(function(event) {
-          if (event.type === 'wheel') return true;
-          return event.target === pd.bgRect && !event.ctrlKey && !event.metaKey && event.button === 0;
-        })
-        .on('zoom', function(event) {
-          var transform = event.transform;
-
-          if (canZoomX && (config.direction === 'both' || config.direction === 'x')) {
-            xScaleCurrent = transform.rescaleX(xScaleOriginal);
-          } else {
-            xScaleCurrent = xScaleOriginal.copy();
-          }
-
-          if (canZoomY && (config.direction === 'both' || config.direction === 'y')) {
-            yScaleCurrent = transform.rescaleY(yScaleOriginal);
-          } else {
-            yScaleCurrent = yScaleOriginal.copy();
-          }
-
-          // Clear brush and update all panels
-          panelData.forEach(function(p) {
-            clearBrush(p.group);
-            window.gg2d3.geomRegistry.updateGeoms(p.group, xScaleCurrent, yScaleCurrent, { flip: flip });
-          });
-        });
-
-      pd.group
-        .call(zoom)
-        .on('dblclick.zoom', null);
-
-      d3.select(pd.bgRect).style('cursor', 'grab');
-
-      pd.group.on('dblclick', function() {
-        panelData.forEach(function(p) {
-          p.group.transition()
-            .duration(750)
-            .call(zoom.transform, d3.zoomIdentity);
-        });
-      });
-    });
+    const sync = {panels:panels, active:false};
+    panels.each(function() { attachToSinglePanel(svg, d3.select(this), config, ir, sync); });
   }
 
   /**
@@ -516,6 +436,10 @@
   }
 
   window.gg2d3.zoom = {
-    attach: attach
+    attach: attach,
+    reset: function(el) {
+      const panel = d3.select(el).select('.panel').node();
+      if (panel && panel.__gg2d3_zoom) panel.__gg2d3_zoom.reset();
+    }
   };
 })();

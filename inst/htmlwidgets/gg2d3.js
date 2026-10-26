@@ -735,6 +735,27 @@ HTMLWidgets.widget({
 
     }
 
+    function normalizeIR(ir) {
+      const array = window.gg2d3.scales.asArray;
+      const normalized = Object.assign({}, ir, {scales:Object.assign({},ir.scales),axes:Object.assign({},ir.axes)});
+      ['x','y'].forEach(function(axis) {
+        normalized.scales[axis] = window.gg2d3.scales.normalizeDescriptor(ir.scales[axis]);
+        if (normalized.axes[axis]) normalized.axes[axis] = Object.assign({},normalized.axes[axis],{tickLabels:array(normalized.axes[axis].tickLabels)});
+      });
+      normalized.panels = (ir.panels || []).map(function(panel) {
+        const copy = Object.assign({},panel);
+        ['x','y'].forEach(function(axis) {
+          ['range','breaks','minor_breaks','labels'].forEach(function(field) {
+            const key = axis+'_'+field;
+            if (copy[key] != null) copy[key] = array(copy[key]);
+          });
+          if (copy[axis+'_scale']) copy[axis+'_scale'] = window.gg2d3.scales.normalizeDescriptor(copy[axis+'_scale']);
+        });
+        return copy;
+      });
+      return normalized;
+    }
+
     // One lifecycle for initial render, changed payloads and resize.
     function attachInteractions() {
       const ir = currentIR;
@@ -788,7 +809,9 @@ HTMLWidgets.widget({
         if (ir.ir_version != null && ir.ir_version !== 1) {
           throw new Error('gg2d3: Unsupported IR version; regenerate with as_d3_ir()');
         }
-        currentPayload = x || {};
+        ir = normalizeIR(ir);
+        currentPayload = Object.assign({}, x || {});
+        if (currentPayload.crosstalk_key != null) currentPayload.crosstalk_key = window.gg2d3.scales.asArray(currentPayload.crosstalk_key);
         if (el.clientWidth > 0) width = el.clientWidth;
         if (el.clientHeight > 0) height = el.clientHeight;
         const interact = Object.assign({}, ir.interactivity || {}, currentPayload.interactivity || {});

@@ -20,8 +20,8 @@
 
 **Milestone Goal:** Turn the now-truthful publication surface into release-grade confidence by closing CI/release hygiene risks, deepening visual regression evidence, shipping bounded geometry polish, and continuing architecture cleanup around the highest-risk IR/rendering seams.
 
-**Requirements:** 12 total, 12 mapped
-**Phases:** 4
+**Requirements:** 25 total, 25 mapped
+**Phases:** 10 (including six inserted audit-remediation phases)
 **Starting phase:** 59
 
 ## Phases
@@ -33,12 +33,12 @@
 
 - [x] **Phase 59: Release Hygiene And Local Spatial Recovery** - Resolve or mitigate release-readiness advisories and make local spatial validation repairable. (completed 2026-07-23)
 - [x] **Phase 60: Pkgdown Visual Regression Depth** - Add representative browser visual evidence for pkgdown pages and widget regions beyond marker checks. (completed 2026-09-30)
-- [ ] **Phase 60.1: Reliable Validation Baseline** - Audit remediation.
-- [ ] **Phase 60.2: Tooltip Safety And Formatter Consistency** - Audit remediation.
-- [ ] **Phase 60.3: Rendering And Interaction Lifecycle** - Audit remediation.
-- [ ] **Phase 60.4: Versioned IR And Scale Correctness** - Audit remediation.
-- [ ] **Phase 60.5: Panel Scales And Guide Identity** - Audit remediation.
-- [ ] **Phase 60.6: Audit Release Evidence** - Audit remediation.
+- [x] **Phase 60.1: Reliable Validation Baseline** - Audit remediation.
+- [x] **Phase 60.2: Tooltip Safety And Formatter Consistency** - Audit remediation.
+- [x] **Phase 60.3: Rendering And Interaction Lifecycle** - Audit remediation.
+- [x] **Phase 60.4: Versioned IR And Scale Correctness** - Audit remediation.
+- [x] **Phase 60.5: Panel Scales And Guide Identity** - Audit remediation.
+- [x] **Phase 60.6: Audit Release Evidence** - Audit remediation.
 - [ ] **Phase 61: Bounded Geometry Polish Tranche** - Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly.
 - [ ] **Phase 62: Architecture Cleanup And Release Handoff** - Extract one more high-risk helper boundary, re-audit contracts, and assemble final v1.15 release evidence.
 
@@ -95,6 +95,66 @@ Plans:
 
 - [x] 60-06-PLAN.md — Restore the source-first README pointer and close browser, CI, screenshot, and public-site validation.
 
+### Phase 60.1: Reliable Validation Baseline
+
+**Goal:** CI, spatial preflight, backend error classification and behavioral baseline.
+
+**Depends on**: Phase 60
+**Requirements**: AUD-08, AUD-CI
+**Plans**: 1 plan
+
+- [x] 60.1-01-PLAN.md — Implement and validate the user-approved remediation contract.
+
+### Phase 60.2: Tooltip Safety And Formatter Consistency
+
+**Goal:** Escape defaults, retain trusted formatters and compile callbacks once.
+
+**Depends on**: Phase 60.1
+**Requirements**: AUD-02, AUD-10
+**Plans**: 1 plan
+
+- [x] 60.2-01-PLAN.md — Implement and validate the user-approved remediation contract.
+
+### Phase 60.3: Rendering And Interaction Lifecycle
+
+**Goal:** Redraw changed payloads, container sizing and shared interaction attachment.
+
+**Depends on**: Phase 60.2
+**Requirements**: AUD-01, AUD-06, AUD-07
+**Plans**: 1 plan
+
+- [x] 60.3-01-PLAN.md — Implement and validate the user-approved remediation contract.
+
+### Phase 60.4: Versioned IR And Scale Correctness
+
+**Goal:** IR v1, legacy bridge, built-space scales and inverse consumers.
+
+**Depends on**: Phase 60.3
+**Requirements**: AUD-03, AUD-04, AUD-11
+**Plans**: 1 plan
+
+- [x] 60.4-01-PLAN.md — Implement and validate the user-approved remediation contract.
+
+### Phase 60.5: Panel Scales And Guide Identity
+
+**Goal:** Per-panel categorical domains and semantic guide merging.
+
+**Depends on**: Phase 60.4
+**Requirements**: AUD-05, AUD-09
+**Plans**: 1 plan
+
+- [x] 60.5-01-PLAN.md — Implement and validate the user-approved remediation contract.
+
+### Phase 60.6: Audit Release Evidence
+
+**Goal:** Full tests, browser evidence, package checks and documentation.
+
+**Depends on**: Phase 60.5
+**Requirements**: AUD-DOC
+**Plans**: 1 plan
+
+- [x] 60.6-01-PLAN.md — Implement and validate the user-approved remediation contract.
+
 ### Phase 61: Bounded Geometry Polish Tranche
 
 **Goal**: Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly.
@@ -144,6 +204,12 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 |-------|--------------|----------------|--------|-----------|
 | 59. Release Hygiene And Local Spatial Recovery | REL-01, REL-02 | 3/3 | Complete    | 2026-07-23 |
 | 60. Pkgdown Visual Regression Depth | VIS-01, VIS-02, VIS-03 | 6/6 | Complete    | 2026-09-30 |
+| 60.1. Reliable Validation Baseline | AUD-08, AUD-CI | 1/1 | Complete | 2026-10-26 |
+| 60.2. Tooltip Safety And Formatter Consistency | AUD-02, AUD-10 | 1/1 | Complete | 2026-10-26 |
+| 60.3. Rendering And Interaction Lifecycle | AUD-01, AUD-06, AUD-07 | 1/1 | Complete | 2026-10-26 |
+| 60.4. Versioned IR And Scale Correctness | AUD-03, AUD-04, AUD-11 | 1/1 | Complete | 2026-10-26 |
+| 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
+| 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
 | 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 0/5 | Not started | - |
 | 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
 
@@ -193,4 +259,4 @@ See `.planning/MILESTONES.md` and `.planning/milestones/` for full details.
 </details>
 
 ---
-*Roadmap updated: 2026-06-02 after starting v1.15 Release Confidence And Maintenance*
+*Roadmap updated: 2026-10-26 after completing audit remediation phases 60.1–60.6*

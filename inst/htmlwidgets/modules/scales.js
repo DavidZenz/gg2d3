@@ -57,6 +57,8 @@
    */
   function applyTemporalAxisFormat(axisGen, breaks, scaleDesc) {
     if (!scaleDesc) return;
+    scaleDesc = normalizeDescriptor(scaleDesc);
+    breaks = breaks == null ? null : asArray(breaks);
     var transform = scaleDesc.transform;
     if (!isTemporalTransform(transform)) return;
 
@@ -82,16 +84,42 @@
     }
   }
 
+  // htmlwidgets auto-unboxes atomic vectors of length one.
+  function asArray(value) { return value == null ? [] : (Array.isArray(value) ? value : [value]); }
+  function normalizeDescriptor(desc) {
+    if (!desc) return desc;
+    const result = Object.assign({}, desc);
+    ['domain','breaks','minor_breaks','labels'].forEach(function(key) {
+      if (result[key] != null) result[key] = asArray(result[key]);
+    });
+    return result;
+  }
+
   const inverseWarnings = new Set();
+
+  // Numeric bounds on a discrete ggplot axis are positions between category
+  // centers. Tile centers keep the existing band-width contract.
+  function bandRectBounds(scale, center, lower, upper) {
+    if (center != null && scale(center) !== undefined) return [scale(center), scale(center)+scale.bandwidth()];
+    const domain = scale.domain();
+    function position(value) {
+      if (value == null || !domain.length) return NaN;
+      if (scale(value) !== undefined) return scale(value)+scale.bandwidth()/2;
+      const number = Number(value), range = scale.range();
+      const step = scale.step() * (range[1] >= range[0] ? 1 : -1);
+      return Number.isFinite(number) ? scale(domain[0])+scale.bandwidth()/2+(number-1)*step : NaN;
+    }
+    return [position(lower),position(upper)];
+  }
 
   function panelDescriptor(ir, panel, axis) {
     const desc = Object.assign({}, ir.scales[axis], panel && panel[axis+'_scale']);
-    if (!panel) return desc;
+    if (!panel) return normalizeDescriptor(desc);
     if (panel[axis+'_range'] != null) desc.domain = panel[axis+'_range'];
     if (panel[axis+'_breaks'] != null) desc.breaks = panel[axis+'_breaks'];
     if (panel[axis+'_minor_breaks'] != null) desc.minor_breaks = panel[axis+'_minor_breaks'];
     if (panel[axis+'_labels'] != null) desc.labels = panel[axis+'_labels'];
-    return desc;
+    return normalizeDescriptor(desc);
   }
 
   function canInvert(desc) {
@@ -139,6 +167,8 @@
 
   function applyAxisFormat(axisGen, breaks, desc) {
     if (!desc) return;
+    desc = normalizeDescriptor(desc);
+    breaks = breaks == null ? null : asArray(breaks);
     if (isTemporalTransform(desc.transform)) {
       applyTemporalAxisFormat(axisGen, breaks, desc);
       return;
@@ -206,6 +236,7 @@
    * - Threshold: quantize, quantile, threshold
    */
   function createScale(desc, range) {
+    desc = normalizeDescriptor(desc);
     const rng = Array.isArray(range) ? range : [0, 1];
     if (!desc) return d3.scaleLinear().domain([0, 1]).range(rng);
 
@@ -388,7 +419,10 @@
    * Exported scale factory
    */
   window.gg2d3.scales = {
+    asArray: asArray,
+    normalizeDescriptor: normalizeDescriptor,
     createScale: createScale,
+    bandRectBounds: bandRectBounds,
     panelDescriptor: panelDescriptor,
     canInvert: canInvert,
     toDataValue: toDataValue,

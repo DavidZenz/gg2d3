@@ -439,14 +439,9 @@ test_that("BVIS-PKG-01 pkgdown article browser capture detects rendered widgets 
     json_path <- file.path(out_dir, "pkgdown-main-article-dom-summary.json")
     log_path  <- file.path(out_dir, "pkgdown-main-article-browser-log.json")
 
-    # Full-page screenshot evidence for D-05. The explicit html selector and
-    # captureBeyondViewport option are part of the visual-regression contract.
-    session$screenshot(
-      filename = png_path,
-      selector = "html",
-      options = list(captureBeyondViewport = TRUE),
-      delay = 0.5
-    )
+    # Full-page D-05 evidence uses document content bounds rather than the
+    # viewport-sized CSS box of the html element.
+    capture_browser_full_page(session, png_path)
     testthat::expect_true(file.exists(png_path), label = "screenshot PNG artifact must exist")
 
     png_dimensions <- .pkgdown_visual_png_dimensions(png_path)

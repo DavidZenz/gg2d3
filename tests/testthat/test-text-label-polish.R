@@ -17,18 +17,17 @@ test_that("GEOM-01 ordinary labels declare bounded box IR and renderer support",
     data.frame(x = 1, y = 2, label = "A"),
     aes(x, y, label = label)
   ) +
-    geom_label(
+    do.call(geom_label, c(list(
       fill = "white",
       colour = "black",
       alpha = 0.7,
       size = 4,
-      linewidth = 0.4,
       label.padding = grid::unit(0.2, "lines"),
       hjust = 0,
       vjust = 1,
       angle = 30,
       family = "serif"
-    )
+    ), if (utils::packageVersion("ggplot2") < "4.0.0") list(label.size = 0.4) else list(linewidth = 0.4)))
 
   ir <- as_d3_ir(plot)
   layer <- ir$layers[[1]]

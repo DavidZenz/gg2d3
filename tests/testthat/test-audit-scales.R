@@ -90,4 +90,17 @@ test_that("direct IR is validated and the legacy bridge leaves validation unchan
   expect_error(gg2d3(bad), "unique")
   ir$layers[[1]]$data <- list()
   expect_silent(gg2d3(ir))
+  ir$scales$x$domain <- c(low = 0, high = 1)
+  expect_identical(validate_ir(ir), ir)
+  expect_null(names(gg2d3(ir)$x$ir$scales$x$domain))
+})
+
+test_that("scalar JSON descriptors retain singleton categorical and tick values", {
+  ctx <- audit_js_context("scales.js")
+  ctx$eval("var s=window.gg2d3.scales,desc={type:'categorical',position_space:'built',domain:'A',breaks:'A',labels:'Only A'};
+    var scale=s.createScale(desc,[0,100]),axis=d3.axisBottom(scale);s.applyAxisFormat(axis,'A',desc);")
+  expect_equal(ctx$get("scale.domain()"), "A")
+  expect_true(audit_js_value(ctx, "Number.isFinite(scale('A'))"))
+  expect_equal(ctx$get("axis.tickValues()"), "A")
+  expect_equal(audit_js_value(ctx, "axis.tickFormat()('A')"), "Only A")
 })

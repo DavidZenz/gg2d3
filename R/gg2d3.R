@@ -15,7 +15,14 @@
 #' v1.13 browser validation is R/testthat/chromote based and may skip cleanly
 #' when optional local tooling is unavailable.
 #'
-#' @param x ggplot object or IR list from as_d3_ir()
+#' Changed payloads are redrawn. Configured interactions are reattached after
+#' rendering and resizing; local zoom and brush reset, while compatible legend
+#' filters and external Crosstalk selection are retained. Width and height follow
+#' the actual widget container.
+#'
+#' @param x ggplot object or IR list from as_d3_ir(). New IR is version 1;
+#'   unversioned lists retain legacy scale semantics. Regenerate transformed
+#'   legacy IR with as_d3_ir() for corrected scale behavior.
 #' @param width Optional widget width passed to htmlwidgets.
 #' @param height Optional widget height passed to htmlwidgets.
 #' @param elementId Optional htmlwidgets element id.

@@ -1,5 +1,5 @@
 test_that("the binding redraws all payload changes and reattaches normalized interactions", {
-  ctx <- audit_js_context()
+  ctx <- audit_js_context("scales.js")
   binding <- paste(readLines(system.file("htmlwidgets/gg2d3.js", package = "gg2d3")), collapse = "\n")
   binding <- sub("function draw(ir, elW, elH) {",
                  "function draw(ir, elW, elH) { draws.push({ir:ir,width:elW,height:elH}); return;",

@@ -20,15 +20,16 @@ if (!exists(".test_output_dir", mode = "function")) {
 
 skip_browser_sf_smoke <- function() {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("chromote", "0.5.1")
-  testthat::skip_if_not_installed("sf")
-  testthat::skip_if_not_installed("geojsonsf")
-
+  skip_or_fail <- function(message) {
+    if (identical(Sys.getenv("GG2D3_BROWSER_VISUAL_CI"), "true")) stop(message, call. = FALSE)
+    testthat::skip(message)
+  }
+  for (package in c("chromote", "sf", "geojsonsf")) {
+    if (!requireNamespace(package, quietly = TRUE)) skip_or_fail(paste("Missing browser dependency:", package))
+  }
+  if (utils::packageVersion("chromote") < "0.5.1") skip_or_fail("chromote >= 0.5.1 is required")
   chrome <- tryCatch(chromote::find_chrome(), error = function(e) NULL)
-  testthat::skip_if(
-    is.null(chrome) || !nzchar(chrome),
-    "Chrome/Chromium not available for chromote sf smoke tests"
-  )
+  if (is.null(chrome) || !nzchar(chrome)) skip_or_fail("Chrome/Chromium not available for sf browser tests")
 
   launch <- tryCatch(
     {
@@ -38,10 +39,10 @@ skip_browser_sf_smoke <- function() {
     },
     error = function(e) e
   )
-  testthat::skip_if(
-    !isTRUE(launch),
-    paste("chromote session launch unavailable:", conditionMessage(launch))
-  )
+  if (!isTRUE(launch)) {
+    skip_or_fail(paste("chromote session launch unavailable:",
+                       if (inherits(launch, "condition")) conditionMessage(launch) else as.character(launch)))
+  }
 
   invisible(TRUE)
 }

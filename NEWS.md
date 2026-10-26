@@ -1,5 +1,12 @@
 # gg2d3 (development version)
 
+## Audit remediation
+* Escape default tooltip content and cache supported custom formatters; explicitly supplied formatter output remains trusted HTML.
+* Redraw changed data and metadata, follow container sizing, and restore configured interactions after redraw and resize. Preserve compatible legend filters and external Crosstalk selection; local zoom and brush reset.
+* Add version 1 IR with built-space positional scales, paired tick labels, corrected log validation and shared inverse conversion. Retain an explicit bridge for unversioned IR and reject unknown versions.
+* Preserve panel-specific categorical domains, numeric ranges and interaction scales. Merge discrete guides only when variable identity and semantic keys agree.
+* Report spatial backend errors with their original cause, add an executable spatial preflight, and introduce complete package-check and browser regression gates.
+
 ## v1.14 development notes
 * **Pkgdown publication-surface evidence**: Repaired the documentation evidence contract so source docs, generated `docs/`, GitHub Pages output, and browser visual smoke artifacts have distinct release-readiness roles. This clarifies how the generated site proves current pkgdown content and widget embedding without implying new rendering support.
 

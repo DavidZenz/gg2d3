@@ -24,6 +24,20 @@ The widget size defaults to the viewer/container size. Override with
 \
 [`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``p``, width ``=`` ``800``, height ``=`` ``500``)`
 
+## Rendering updates and IR
+
+Changed plots redraw fully. Configured interactions return after redraw
+and resize, compatible legend filters remain active, and local
+zoom/brush reset. New
+[`as_d3_ir()`](https://davidzenz.github.io/gg2d3/reference/as_d3_ir.md)
+output declares version 1 and panel-specific scale descriptors. Numeric
+positions are already transformed by ggplot2, so D3 maps them linearly
+to pixels; temporal coordinates remain epoch milliseconds. Initial axis
+labels are paired with ggplot2 breaks. Unversioned lists retain legacy
+interpretation; regenerate saved transformed IR for corrected scales.
+Unknown custom inverses are explicit limitations for original-value
+interactions.
+
 ## Supported geoms
 
 gg2d3 supports the core Cartesian geoms below, ordinary

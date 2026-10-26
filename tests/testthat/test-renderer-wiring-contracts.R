@@ -474,7 +474,8 @@ test_that("tooltip events and brush delegate to public sanitizer", {
   for (js in list(events_js, brush_js, tooltip_js)) {
     expect_match(js, "publicData.sanitizeDatum", fixed = TRUE)
   }
-  expect_match(tooltip_js, "config.fields.filter(k => !String(k).startsWith('_'))", fixed = TRUE)
+  expect_equal(audit_js_value(audit_js_context(c("public-data.js", "tooltip.js")),
+    "window.gg2d3.tooltip.format({_geom:'private'}, {fields:'_geom'}, {})"), "")
 })
 
 test_that("polygon and sf private fields are contract-covered", {

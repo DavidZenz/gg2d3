@@ -128,6 +128,7 @@
 
         entries.push({
           key: legendKey,
+          identity: JSON.stringify([guide.type, guide.source_variables || guide.title || '', aesthetics, String(level)]),
           aesthetic: primaryAesthetic,
           level: String(level),
           candidates: candidates
@@ -413,13 +414,16 @@
     if (svg.empty()) return null;
 
     const controller = getOrCreateLegendController(el);
+    const previousIdentity = new Map((controller.lookup || []).map(function(entry){return [entry.key,entry.identity];}));
     controller.options = options || {};
     controller.lookup = buildLegendLookup(controller.options);
+    const nextIdentity = new Map(controller.lookup.map(function(entry){return [entry.key,entry.identity];}));
     const validKeys = new Set(controller.lookup.map(function(entry) { return entry.key; }));
     controller.state.persistent.hidden.forEach(function(key) {
-      if (!validKeys.has(key)) controller.state.persistent.hidden.delete(key);
+      if (!validKeys.has(key) || (previousIdentity.has(key) && previousIdentity.get(key) !== nextIdentity.get(key))) controller.state.persistent.hidden.delete(key);
     });
-    if (!validKeys.has(controller.state.persistent.solo)) controller.state.persistent.solo = null;
+    const solo = controller.state.persistent.solo;
+    if (!validKeys.has(solo) || (previousIdentity.has(solo) && previousIdentity.get(solo) !== nextIdentity.get(solo))) controller.state.persistent.solo = null;
 
     // Prevent duplicate namespaced handlers when renderValue/resize redraws.
     svg.selectAll('.legend-item').on('.legend', null);

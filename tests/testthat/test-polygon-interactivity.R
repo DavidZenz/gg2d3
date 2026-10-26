@@ -67,7 +67,8 @@ test_that("POLY-03 tooltip module strips polygon renderer-private fields", {
   expect_match(tooltip_js, "startsWith\\('_'\\)")
   expect_match(tooltip_js, "key\\.startsWith\\('_'\\)")
   expect_match(tooltip_js, "d = sanitizeTooltipDatum\\(d\\)")
-  expect_match(tooltip_js, "config\\.fields\\.filter\\(k => !String\\(k\\)\\.startsWith\\('_'\\)\\)")
+  expect_equal(audit_js_value(audit_js_context(c("public-data.js", "tooltip.js")),
+    "window.gg2d3.tooltip.format({_geom:'private'}, {fields:'_geom'}, {})"), "")
   expect_false(grepl("_polygonPoints", tooltip_js, fixed = TRUE))
 })
 

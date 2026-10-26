@@ -39,6 +39,17 @@ and `height` (in pixels or CSS units):
 gg2d3(p, width = 800, height = 500)
 ```
 
+## Rendering updates and IR
+
+Changed plots redraw fully. Configured interactions return after redraw and
+resize, compatible legend filters remain active, and local zoom/brush reset.
+New `as_d3_ir()` output declares version 1 and panel-specific scale descriptors.
+Numeric positions are already transformed by ggplot2, so D3 maps them linearly
+to pixels; temporal coordinates remain epoch milliseconds. Initial axis labels
+are paired with ggplot2 breaks. Unversioned lists retain legacy interpretation;
+regenerate saved transformed IR for corrected scales. Unknown custom inverses
+are explicit limitations for original-value interactions.
+
 ## Supported geoms
 
 gg2d3 supports the core Cartesian geoms below, ordinary `geom_polygon()`,

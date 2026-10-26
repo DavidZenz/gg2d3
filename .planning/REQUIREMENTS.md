@@ -29,6 +29,22 @@
 - [ ] **ARCH-02**: Renderer/interactivity contract tests cover any new or changed helper boundaries, selector behavior, and public payload shape.
 - [ ] **ARCH-03**: Private ggplot2 compatibility risks and helper boundaries are re-audited so release notes can distinguish known fragility from new regressions.
 
+## Audit Remediation Requirements (2026-10-26)
+
+- [x] **AUD-01**: Changed payloads update marks and metadata through a complete redraw.
+- [x] **AUD-02**: Default tooltip content and error fallback HTML are escaped.
+- [x] **AUD-03**: Built numeric positions are transformed exactly once, with shared inverse metadata.
+- [x] **AUD-04**: Valid log inputs are accepted across transformed zero.
+- [x] **AUD-05**: Free categorical facets preserve panel-local data, labels and interaction scales.
+- [x] **AUD-06**: Widgets use actual container and resize dimensions.
+- [x] **AUD-07**: One lifecycle attaches configured interactions and preserves compatible linked state.
+- [x] **AUD-08**: Spatial backend failures preserve their cause and are distinct from invalid geometry.
+- [x] **AUD-09**: Only semantically compatible discrete guides merge, aligned by key identity.
+- [x] **AUD-10**: Documented formatter function signatures execute and are compiled once per config.
+- [x] **AUD-11**: Both public IR paths validate version, domain, panel and spatial structure.
+- [x] **AUD-CI**: Package-check matrix and strict browser/spatial gates are configured.
+- [x] **AUD-DOC**: Generated help, README, local pkgdown, browser and package-check evidence close the audit.
+
 ## Future Requirements
 
 Deferred beyond v1.15.
@@ -67,13 +83,26 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ARCH-01 | Phase 62 | Pending |
 | ARCH-02 | Phase 62 | Pending |
 | ARCH-03 | Phase 62 | Pending |
+| AUD-01 | Phase 60.3 | Complete |
+| AUD-02 | Phase 60.2 | Complete |
+| AUD-03 | Phase 60.4 | Complete |
+| AUD-04 | Phase 60.4 | Complete |
+| AUD-05 | Phase 60.5 | Complete |
+| AUD-06 | Phase 60.3 | Complete |
+| AUD-07 | Phase 60.3 | Complete |
+| AUD-08 | Phase 60.1 | Complete |
+| AUD-09 | Phase 60.5 | Complete |
+| AUD-10 | Phase 60.2 | Complete |
+| AUD-11 | Phase 60.4 | Complete |
+| AUD-CI | Phase 60.1 | Complete |
+| AUD-DOC | Phase 60.6 | Complete |
 
 **Coverage:**
 
-- v1.15 requirements: 12 total
-- Mapped to phases: 12
+- v1.15 requirements: 25 total
+- Mapped to phases: 25
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-06-02*
-*Last updated: 2026-06-02 during v1.15 roadmap creation*
+*Last updated: 2026-10-26 after audit remediation closure*

@@ -242,51 +242,55 @@
       return 'translate(' + x + ',' + y + ')' + rotate;
     }
 
+    function bandBounds(d, axis, scale) {
+      return window.gg2d3.scales.bandRectBounds(scale, val(d[axis]), val(d[axis+'min']), val(d[axis+'max']));
+    }
+
     function rectX(d) {
-      if (isXBand) return xScale(bandValue(d, 'x', 'xmin'));
+      if (isXBand) return Math.min.apply(null, bandBounds(d, 'x', xScale));
       return Math.min(xScale(num(d.xmin)), xScale(num(d.xmax)));
     }
 
     function rectY(d) {
-      if (isYBand) return yScale(bandValue(d, 'y', 'ymin'));
+      if (isYBand) return Math.min.apply(null, bandBounds(d, 'y', yScale));
       return Math.min(yScale(num(d.ymin)), yScale(num(d.ymax)));
     }
 
     function rectWidth(d) {
-      if (isXBand) return xScale.bandwidth();
+      if (isXBand) { const b = bandBounds(d, 'x', xScale); return Math.abs(b[1]-b[0]); }
       return Math.abs(xScale(num(d.xmax)) - xScale(num(d.xmin)));
     }
 
     function rectHeight(d) {
-      if (isYBand) return yScale.bandwidth();
+      if (isYBand) { const b = bandBounds(d, 'y', yScale); return Math.abs(b[1]-b[0]); }
       return Math.abs(yScale(num(d.ymax)) - yScale(num(d.ymin)));
     }
 
     function flippedRectX(d) {
-      if (isYBand) return yScale(bandValue(d, 'y', 'ymin'));
+      if (isYBand) return Math.min.apply(null, bandBounds(d, 'y', yScale));
       return Math.min(yScale(num(d.ymin)), yScale(num(d.ymax)));
     }
 
     function flippedRectY(d) {
-      if (isXBand) return xScale(bandValue(d, 'x', 'xmin'));
+      if (isXBand) return Math.min.apply(null, bandBounds(d, 'x', xScale));
       return Math.min(xScale(num(d.xmin)), xScale(num(d.xmax)));
     }
 
     function flippedRectWidth(d) {
-      if (isYBand) return yScale.bandwidth();
+      if (isYBand) { const b = bandBounds(d, 'y', yScale); return Math.abs(b[1]-b[0]); }
       return Math.abs(yScale(num(d.ymax)) - yScale(num(d.ymin)));
     }
 
     function flippedRectHeight(d) {
-      if (isXBand) return xScale.bandwidth();
+      if (isXBand) { const b = bandBounds(d, 'x', xScale); return Math.abs(b[1]-b[0]); }
       return Math.abs(xScale(num(d.xmax)) - xScale(num(d.xmin)));
     }
 
     // geom_point
     container.selectAll('circle.geom-point')
       .transition(t)
-      .attr('cx', d => xScaleFunc(d.x))
-      .attr('cy', d => yScaleFunc(d.y));
+      .attr('cx', d => scalePos(xScaleFunc, flip ? d.y : d.x))
+      .attr('cy', d => scalePos(yScaleFunc, flip ? d.x : d.y));
 
     // geom_bar
     container.selectAll('rect.geom-bar')

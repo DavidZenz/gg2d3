@@ -54,7 +54,8 @@ test_that("tooltip module sanitizes sf renderer internals", {
   expect_match(tooltip_js, "key\\.startsWith\\('_'\\)")
   expect_match(tooltip_js, "d = sanitizeTooltipDatum\\(d\\)")
   expect_match(tooltip_js, "customFn\\(enriched\\)")
-  expect_match(tooltip_js, "config\\.fields\\.filter\\(k => !String\\(k\\)\\.startsWith\\('_'\\)\\)")
+  expect_equal(audit_js_value(audit_js_context(c("public-data.js", "tooltip.js")),
+    "window.gg2d3.tooltip.format({_geom:'private'}, {fields:'_geom'}, {})"), "")
   private_fields <- c("_geom", "_centroid", "_sfFamily", "_pointIndex", "_pointCoord")
   expect_true(all(startsWith(private_fields, "_")))
 })
@@ -137,7 +138,8 @@ test_that("SFXDOC-01 source guards protect sf interaction selectors and payload 
 
   expect_match(tooltip_js, "sanitizeTooltipDatum")
   expect_match(tooltip_js, "key\\.startsWith\\('_'\\)")
-  expect_match(tooltip_js, "config\\.fields\\.filter\\(k => !String\\(k\\)\\.startsWith\\('_'\\)\\)")
+  expect_equal(audit_js_value(audit_js_context(c("public-data.js", "tooltip.js")),
+    "window.gg2d3.tooltip.format({_geom:'private'}, {fields:'_geom'}, {})"), "")
   expect_match(tooltip_js, "customFn\\(enriched\\)")
 
   expect_match(brush_js, "classList\\.contains\\('geom-sf'\\)")

@@ -220,6 +220,11 @@ gg2d3_ir_layer_params <- function(layer_obj, gcl) {
     params$stackdir <- layer_obj$geom_params$stackdir
   } else if (gcl == "GeomLabel") {
     label_params <- list()
+    if (is.null(layer_obj$geom$default_aes$linewidth) && is.null(params$linewidth)) {
+      # ggplot2 3.5 uses label.size instead of a linewidth aesthetic.
+      params$linewidth <- layer_obj$geom_params$label.size
+      if (is.null(params$linewidth)) params$linewidth <- 0.25
+    }
     padding <- layer_obj$geom_params$label.padding
     if (!is.null(padding)) {
       label_params$padding <- tryCatch(

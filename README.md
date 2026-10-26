@@ -115,7 +115,8 @@ annotation placement.
 
 ### Scales & Coordinates
 
-- Continuous and categorical x/y scales with full parity
+- Continuous and categorical x/y scales, including panel-specific free
+  facet domains
 - Advanced scale configuration: `breaks`, `minor_breaks`, `expand`, and
   `oob` (squish/censor) logic
 - Log, sqrt, and reverse scale transforms
@@ -161,12 +162,37 @@ gg2d3(p) |>
 - **Zoom & pan** — scroll to zoom, drag to pan (smooth transitions)
 - **Brush selection** — drag to select data regions (rectangular or
   axis-only)
-- **Animated Transitions** — smooth, object-constant enter/update/exit
-  animations
+- **Transitions** — configurable zoom-reset animation, respecting
+  reduced motion; changed data redraw completely
 - **Custom Handlers** — execute custom JavaScript on mark interaction
 - **Shiny Sync** — automatic synchronization of plot interactions with
   Shiny inputs
 - **Linked views** — Crosstalk integration for cross-widget brushing
+
+## Rendering and compatibility
+
+New IR uses `ir_version = 1`: numeric positions and domains are already
+in ggplot2 built space, while Date/POSIXct coordinates use epoch
+milliseconds. Log, sqrt, reverse, and parameterized pseudo-log positions
+are mapped once; initial ticks retain ggplot2 labels. Unknown custom
+inverse transforms can render built positions, but original-value
+interactions report an explicit limitation. Unversioned IR retains
+legacy interpretation; regenerate saved transformed IR with `as_d3_ir()`
+to use the corrected scale contract. Malformed IR and unknown versions
+fail before rendering.
+
+Changed plots redraw completely. Tooltips, hover, handlers, zoom, brush,
+and Crosstalk are reattached after redraw and resize. Local zoom/brush
+state resets; compatible legend filters and external Crosstalk
+selections are retained. Default tooltip content is escaped. Custom
+formatter output is trusted HTML; use `function(field, value) { ... }`
+for per-field formatting or `function(d) { ... }` for whole-row content.
+Legacy raw bodies receive `d`.
+
+The compatibility floor is R 4.1 and ggplot2 3.5.0. Package-check CI
+covers Linux, macOS, and Windows, with a separate browser gate requiring
+a healthy spatial backend. This coverage does not imply parity with
+every ggplot2 feature.
 
 ## Troubleshooting
 

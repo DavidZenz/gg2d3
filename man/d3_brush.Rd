@@ -48,6 +48,10 @@ selection from rendered \code{data-cx} and \code{data-cy} coordinates. Brush cal
 receive sanitized source-row payloads and do not expose renderer-private
 fields; true geometry-overlap brushing is outside the current map
 anti-features boundary.
+
+Numeric Shiny brush bounds use original data units for supported inverse
+transforms; temporal bounds use epoch milliseconds. Callback rows retain
+built aesthetic values. Resize and redraw clear local brush state.
 }
 \examples{
 \dontrun{

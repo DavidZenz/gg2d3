@@ -28,7 +28,9 @@ pkgdown_site_generated_crosstalk_asset_markers <- list(
     "data-gg2d3-crosstalk-group"
   ),
   binding = c(
-    "window.gg2d3.crosstalk.bind(el, x.crosstalk_key, x.crosstalk_group)"
+    "function attachInteractions()",
+    "currentPayload.crosstalk_key",
+    "currentPayload.crosstalk_group"
   )
 )
 

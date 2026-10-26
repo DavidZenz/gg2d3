@@ -59,21 +59,35 @@ The intermediate representation contains:
 
 ## Current Feature Support
 
-**Geoms:** point, line/path, bar/col, rect/tile, text
+Core Cartesian points, lines/paths, bars, rects/tiles, text/labels, polygons,
+areas/ribbons, intervals, statistical geoms and reference geoms are registered
+under `inst/htmlwidgets/modules/geoms/`. Facets, interactive legends, temporal
+scales, coordinate flip/fixed/polar, and sf polygon/point/line families and
+projected annotations have focused coverage. See README/vignettes for limits.
 
-**Supported:**
-- Continuous & categorical scales
-- Axes with titles
-- Color/fill aesthetics
-- Theme translation (backgrounds, grids, axes)
-- Stacked bars
-- Basic coord_flip
+## IR And Lifecycle Contract
 
-## Known Limitations
+- New IR declares `ir_version = 1` and `position_space = "built"` on positional
+  scales. Numeric data and ranges are already transformed; map them linearly.
+  Date/POSIXct use epoch milliseconds. Retain inverse metadata for labels/bounds.
+- Panels carry their own scale descriptors, breaks and labels. Resolve rows via
+  PANEL/SCALE_X/SCALE_Y; never map all categories through the first panel.
+- Unversioned direct IR retains legacy interpretation. Validate both input paths
+  and keep normalization separate from `validate_ir()`'s unchanged return value.
+- Changed payloads redraw fully. The widget binding owns interaction attachment;
+  R helpers only configure `widget$x$interactivity`. Redraw/resize reset local
+  zoom/brush and retain compatible legend filters and external linked selection.
+- Default tooltip content must be escaped. Explicit formatter HTML is trusted.
 
-Documented in `vignettes/d3-drawing-diagnostics.md`:
-- No legends or facets
-- geom_path sorts by x (breaks intentional ordering)
-- Bar charts assume domain includes zero
-- coord_flip puts axes on wrong sides
-- Limited text options (no rotation/alignment)
+## Validation And Known Limitations
+
+Run `Rscript tools/spatial-preflight.R` before spatial release checks. Backend
+errors must retain their cause rather than classifying every geometry invalid.
+Use `GG2D3_BROWSER_VISUAL_SMOKE=true` and `GG2D3_BROWSER_VISUAL_CI=true` with
+`NOT_CRAN=true` for strict browser checks. Artifacts belong under `test_output/`.
+The CI floor is R 4.1 / ggplot2 3.5.0; release R is checked on three OSes.
+
+`geom_path()` preserves row order; legends and facets are supported. Remaining
+limits include compound polygon holes/topology repair, repelled/rich text,
+projection-aware sf zoom, arbitrary custom inverse transforms, and animated
+incremental data joins. Preserve Phase 61's separate polygon-hole scope.

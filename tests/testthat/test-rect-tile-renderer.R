@@ -98,14 +98,16 @@ test_that("RECT-02 rect renderer uses registry fill, stroke, linewidth, and opac
   expect_match(rect_js, "opacity")
 })
 
-test_that("RECT-02 rect renderer uses band centers for categorical tile positioning", {
-  rect_js <- read_repo_file("inst/htmlwidgets/modules/geoms/rect.js")
-
-  expect_match(rect_js, "function bandValue")
-  expect_match(rect_js, "isXBand\\) return xScale\\(bandValue\\(d, aes\\.x, aes\\.xmin\\)\\)")
-  expect_match(rect_js, "isYBand\\) return yScale\\(bandValue\\(d, aes\\.y, aes\\.ymin\\)\\)")
-  expect_match(rect_js, "if \\(isXBand\\) return xScale\\.bandwidth\\(\\)")
-  expect_match(rect_js, "if \\(isYBand\\) return yScale\\.bandwidth\\(\\)")
+test_that("RECT-02 categorical tiles and numeric rect bounds project finitely", {
+  ctx <- audit_js_context("scales.js")
+  ctx$eval("var scale=d3.scaleBand().domain(['A','B','C']).range([0,300]).padding(.1);var bounds=window.gg2d3.scales.bandRectBounds;")
+  ctx$eval("var tile=bounds(scale,'B',1.5,2.5),rect=bounds(scale,null,.6,1.4);")
+  expect_equal(ctx$get("tile[0]"), audit_js_value(ctx,"scale('B')"))
+  expect_equal(ctx$get("tile[1]-tile[0]"), audit_js_value(ctx,"scale.bandwidth()"))
+  expect_equal(ctx$get("rect[1]-rect[0]"), audit_js_value(ctx,".8*scale.step()"))
+  expect_true(audit_js_value(ctx,"rect.every(Number.isFinite)"))
+  ctx$eval("scale.range([300,0]);rect=bounds(scale,null,.6,1.4);")
+  expect_equal(abs(ctx$get("rect[1]-rect[0]")), audit_js_value(ctx,".8*scale.step()"))
 })
 
 test_that("RECT-01 rect update path targets rect.geom-rect and updates geometry", {
@@ -137,8 +139,7 @@ test_that("RECT-02 rect update path is band and flip safe", {
   expect_true(has_explicit_flip_branch)
   expect_match(registry_js, "function rectX")
   expect_match(registry_js, "function flippedRectX")
-  expect_match(registry_js, "xScale\\(bandValue\\(d, 'x', 'xmin'\\)\\)")
-  expect_match(registry_js, "yScale\\(bandValue\\(d, 'y', 'ymin'\\)\\)")
+  expect_match(registry_js, "bandRectBounds")
   expect_match(rect_update, "rect\\.geom-rect")
   expect_match(rect_update, "flippedRectWidth")
   expect_match(rect_update, "rectHeight")

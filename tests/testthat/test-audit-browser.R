@@ -3,7 +3,7 @@ test_that("audit DOM: updates and resizing retain interactions without duplicate
   p <- ggplot2::ggplot(data.frame(x = c(1, 3), y = c(2, 4), g = c("A", "B")),
                       ggplot2::aes(x, y, colour = g)) + ggplot2::geom_point() +
     ggplot2::xlim(0, 10) + ggplot2::ylim(0, 10) + ggplot2::ggtitle("Before")
-  w <- gg2d3(p, width = 900, height = 500) |> d3_tooltip() |> d3_hover() |>
+  w <- gg2d3(p, width = 900, height = 500) |> d3_tooltip(fields = "x") |> d3_hover() |>
     d3_zoom() |> d3_brush(on_brush = "window.auditBrush = selectedData;") |>
     d3_handlers(click = "window.auditClicks=(window.auditClicks||0)+1;window.auditClick=d;") |>
     d3_transitions(duration = 0)
@@ -44,12 +44,51 @@ test_that("audit DOM: updates and resizing retain interactions without duplicate
   expect_equal(js("auditClick.x"), 9)
   js("auditEl.querySelector('circle.geom-point').dispatchEvent(new MouseEvent('mouseover',{bubbles:true,clientX:100,clientY:100}));")
   expect_equal(js("document.querySelector('.gg2d3-tooltip').style.display"), "block")
+  js("gg2d3.tooltip.show(new MouseEvent('mousemove',{clientX:100,clientY:100}),{label:'<img src=x onerror=\"window.auditUnsafe=true\">'},{fields:['label']},{});")
+  expect_true(js("document.querySelector('.gg2d3-tooltip').querySelector('img')===null"))
+  expect_true(js("document.querySelector('.gg2d3-tooltip').textContent.includes('<img') && !window.auditUnsafe"))
   expect_true(js("Number(auditEl.querySelector('circle.geom-point').getAttribute('cx'))>auditOldX"))
   js("var p=auditEl.querySelector('.panel'),b=p.__gg2d3_brush;b.group.call(b.behavior.move,[[0,0],[800,450]]);")
   expect_true(js("Array.isArray(auditBrush) && auditBrush.length>0"))
   s$screenshot(filename = paths$png)
   jsonlite::write_json(list(width = 800, height = 450, marks = 3, clicks = js("auditClicks")), paths$dom_summary, auto_unbox = TRUE)
   jsonlite::write_json(logs(), paths$browser_log, auto_unbox = TRUE)
+  js("auditPayload.ir.guides[0].source_variables=['different'];auditInstance.renderValue(auditPayload);")
+  expect_false(js("gg2d3.events.getLegendState(auditEl).persistent.hidden.includes('colour::B')"))
+  assert_no_browser_visual_errors(logs)
+})
+
+test_that("audit DOM: external Crosstalk selection survives redraw and resize", {
+  skip_browser_visual_smoke()
+  skip_if_not_installed("crosstalk")
+  df <- data.frame(x = 1:3, y = 2:4)
+  shared <- crosstalk::SharedData$new(df, key = c("a", "b", "c"), group = "audit-linked")
+  p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  p$data <- shared
+  w <- htmlwidgets::onRender(gg2d3(p), "function(el,x){window.auditEl=el;window.auditPayload=x;window.auditInstance=HTMLWidgets.find('#'+el.id);}")
+  paths <- browser_visual_paths("audit-linked-lifecycle")
+  htmlwidgets::saveWidget(w, paths$html, selfcontained = FALSE)
+  s <- chromote::ChromoteSession$new()
+  on.exit(s$close(), add = TRUE)
+  logs <- browser_visual_console_collector(s)
+  s$go_to(browser_visual_file_url(paths$html), delay = 0.1)
+  js <- function(code) {
+    r <- s$Runtime$evaluate(code, returnByValue = TRUE, awaitPromise = TRUE)
+    if (!is.null(r$exceptionDetails)) stop(r$exceptionDetails$text)
+    r$result$value
+  }
+  js("var external=new crosstalk.SelectionHandle('audit-linked');external.set(['b']);var originalHandle=auditEl._gg2d3_crosstalk.sel;
+    auditPayload.ir.layers[0].data[1].x=2.5;auditInstance.renderValue(auditPayload);auditInstance.resize(800,450);")
+  expect_true(js("originalHandle===auditEl._gg2d3_crosstalk.sel"))
+  expect_true(js("gg2d3.events.getLegendState(auditEl).linked.crosstalk.includes('b')"))
+  expect_equal(js("Number(auditEl.querySelector('[data-crosstalk-key=\"b\"]').style.opacity)"), 1)
+  expect_equal(js("Number(auditEl.querySelector('[data-crosstalk-key=\"a\"]').style.opacity)"), 0.15)
+  expect_equal(js("auditEl.querySelector('[data-crosstalk-key=\"b\"]').__data__.x"), 2.5)
+  js("delete auditPayload.crosstalk_key;delete auditPayload.crosstalk_group;auditInstance.renderValue(auditPayload);")
+  expect_true(js("!auditEl._gg2d3_crosstalk"))
+  expect_equal(js("external.value"), list("b"))
+  s$screenshot(filename = paths$png)
+  jsonlite::write_json(list(selection = js("external.value")), paths$dom_summary, auto_unbox = TRUE)
   assert_no_browser_visual_errors(logs)
 })
 
@@ -94,8 +133,8 @@ test_that("audit DOM: transformed and temporal marks match built positions", {
 
 test_that("audit DOM: free categorical facets retain labels and panel-local interactions", {
   skip_browser_visual_smoke()
-  df <- data.frame(f = c("A", "A", "B", "B"),
-                   x = c("apple", "banana", "cherry", "date"), y = c(1, 2, 30, 40))
+  df <- data.frame(f = c("A", "B", "B"),
+                   x = c("apple", "cherry", "date"), y = c(1, 30, 40))
   s <- chromote::ChromoteSession$new(width = 1000, height = 700)
   on.exit(s$close(), add = TRUE)
   logs <- browser_visual_console_collector(s)
@@ -121,11 +160,12 @@ test_that("audit DOM: free categorical facets retain labels and panel-local inte
       expect_gt(js("auditBounds.ymin"), 20)
       expect_gt(js("auditBounds.ymax"), 40)
     }
-    js("var before=Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cy'));
+    js("var beforeX=Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cx'));var before=Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cy'));
         var p=document.querySelector('.panel-1');d3.select(p).call(p.__gg2d3_zoom.behavior.transform,d3.zoomIdentity.scale(2));")
     js("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
     actual <- unlist(js("Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cy'))"))
     expect_equal(actual, unlist(js("before")) * 2, tolerance = 1e-6)
+    expect_equal(unlist(js("Array.from(document.querySelectorAll('circle.geom-point')).map(n=>+n.getAttribute('cx'))")), unlist(js("beforeX")), tolerance = 1e-6)
     expect_equal(js("document.querySelector('.panel-2').__zoom.k"), 2)
     s$screenshot(filename = paths$png)
     jsonlite::write_json(list(marks = actual, zoom = 2), paths$dom_summary, auto_unbox = TRUE)

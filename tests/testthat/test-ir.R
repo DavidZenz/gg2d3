@@ -123,7 +123,7 @@ test_that("coord_trans produces warning", {
   # coord_trans with log transformation
   p <- ggplot(mtcars, aes(wt, mpg)) +
     geom_point() +
-    coord_trans(x = "log10")
+    suppressWarnings(coord_trans(x = "log10"))
 
   expect_warning(
     as_d3_ir(p),
@@ -132,7 +132,7 @@ test_that("coord_trans produces warning", {
 
   expect_warning(
     as_d3_ir(p),
-    "Phase 3"
+    "Coordinate-transform parity"
   )
 })
 

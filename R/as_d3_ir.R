@@ -1,5 +1,11 @@
 #' Build a D3-ready IR (intermediate representation) from a ggplot
 #'
+#' Numeric positions and domains in version 1 IR are ggplot2-built coordinates:
+#' they have already undergone scale transformations. Temporal coordinates use
+#' epoch milliseconds. Transform metadata is retained for labels and inverse
+#' interactions. Facet panels carry their own scale descriptors.
+#'
+#' @return A version 1 IR list, suitable for gg2d3().
 #' @param p A ggplot object.
 #' @param width Widget width in pixels.
 #' @param height Widget height in pixels.
@@ -12,13 +18,13 @@ as_d3_ir <- function(p, width = 640, height = 400,
   b <- ggplot2::ggplot_build(p)
   is_flip <- inherits(b$plot$coordinates, "CoordFlip")
 
-  # Detect transformed coordinates (not yet supported - Phase 3)
+  # Coordinate transformations remain outside the scale-transform contract.
   if (inherits(b$plot$coordinates, "CoordTrans") ||
       inherits(b$plot$coordinates, "CoordTransform")) {
     warning(
       "coord_trans() is not yet supported by gg2d3. ",
       "Scale transformations (e.g., scale_x_log10()) provide equivalent visual output ",
-      "for most cases. coord_trans() support is planned for Phase 3.",
+      "for supported geoms. Coordinate-transform parity is not claimed.",
       call. = FALSE
     )
   }
@@ -48,6 +54,9 @@ as_d3_ir <- function(p, width = 640, height = 400,
     source_data <- gg2d3_ir_layer_source_data(b$plot$data, layer_obj)
 
     g_params <- gg2d3_ir_layer_params(layer_obj, gcl)
+    if (gcl == "GeomLabel" && !"linewidth" %in% names(df) && !is.null(g_params$linewidth)) {
+      df$linewidth <- rep(g_params$linewidth, nrow(df))
+    }
 
     if (gname == "sf") {
       payload <- sf_layer_ir_payload(df, aes, g_params, var_names, source_data = source_data)

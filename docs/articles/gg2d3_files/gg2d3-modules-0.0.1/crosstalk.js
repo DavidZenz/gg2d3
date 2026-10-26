@@ -213,7 +213,21 @@
    * @param {Array} crosstalkKey - Array mapping data row indices to crosstalk keys
    * @param {string} crosstalkGroup - Crosstalk group name for linked widgets
    */
+  function detach(el) {
+    const meta = el._gg2d3_crosstalk;
+    if (meta && meta.sel && typeof meta.sel.close === 'function') meta.sel.close();
+    delete selectionHandles[el.id];
+    delete el._gg2d3_crosstalk;
+    el.removeAttribute('data-gg2d3-crosstalk-group');
+    if (window.gg2d3.events) {
+      window.gg2d3.events.onLegendChanged(el, 'crosstalk-sync', null);
+      window.gg2d3.events.setCrosstalkSelection(el, []);
+    }
+  }
+
   function init(el, crosstalkKey, crosstalkGroup) {
+    const previous = el._gg2d3_crosstalk;
+    const sameGroup = previous && previous.handleGroup === crosstalkGroup;
     if (!bind(el, crosstalkKey, crosstalkGroup)) {
       return;
     }
@@ -224,6 +238,10 @@
       return;
     }
 
+    if (sameGroup && previous.sel) {
+      applyCrosstalkSelection(el, previous.sel.value || []);
+      return;
+    }
     if (el._gg2d3_crosstalk.sel && typeof el._gg2d3_crosstalk.sel.close === 'function') {
       el._gg2d3_crosstalk.sel.close();
     }
@@ -253,14 +271,13 @@
     // Store references for later use
     el._gg2d3_crosstalk = Object.assign(el._gg2d3_crosstalk || {}, {
       sel: sel,
+      handleGroup: crosstalkGroup,
       crosstalkKey: crosstalkKey,
       crosstalkGroup: crosstalkGroup,
       syncLock: false
     });
 
-    if (window.gg2d3.events && window.gg2d3.events.applyLegendState) {
-      window.gg2d3.events.applyLegendState(el);
-    }
+    applyCrosstalkSelection(el, sel.value || []);
 
     if (window.gg2d3.events && window.gg2d3.events.onLegendChanged) {
       window.gg2d3.events.onLegendChanged(el, 'crosstalk-sync', function(payload) {
@@ -427,6 +444,8 @@
       return;
     }
 
+    if (el._gg2d3_shiny_handlers) return;
+    el._gg2d3_shiny_handlers = true;
     const elementId = el.id;
 
     // Register custom message handler: reset zoom
@@ -448,6 +467,7 @@
    * Export crosstalk module API
    */
   window.gg2d3.crosstalk = {
+    detach: detach,
     isAvailable: isAvailable,
     bind: bind,
     init: init,

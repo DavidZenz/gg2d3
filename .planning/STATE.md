@@ -5,16 +5,16 @@ milestone_name: Release Confidence And Maintenance
 current_phase: 61
 current_phase_name: Bounded Geometry Polish Tranche
 status: planning
-stopped_at: Phase 61 context gathered
-last_updated: "2026-10-01T09:24:29.836Z"
-last_activity: 2026-09-30
-last_activity_desc: Phase 60 complete, transitioned to Phase 61
+stopped_at: Audit remediation complete; Phase 61 ready to resume
+last_updated: "2026-10-26"
+last_activity: 2026-10-26
+last_activity_desc: Phases 60.1–60.6 complete with full local validation
 progress:
-  total_phases: 4
-  completed_phases: 2
-  total_plans: 9
-  completed_plans: 9
-  percent: 50
+  total_phases: 10
+  completed_phases: 8
+  total_plans: 23
+  completed_plans: 15
+  percent: 65
 ---
 
 # Project State
@@ -24,22 +24,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-02)
 
 **Core value:** Any ggplot2 plot should render identically in D3 -- same visual output, but now interactive and web-native.
-**Current focus:** Phase 60 — pkgdown-visual-regression-depth
+**Current focus:** Phase 61 — Bounded Geometry Polish Tranche; audit remediation is complete.
 
 ## Current Position
 
 Phase: 61 — Bounded Geometry Polish Tranche
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-09-30 — Phase 60 complete, transitioned to Phase 61
+Plan: Existing five polygon-focused plans preserved; execution not started
+Status: Ready to resume Phase 61
+Last activity: 2026-10-26 — Audit remediation complete; see reviews/2026-10-26-package-audit-remediation.md
 
-Progress: [██████████] 100%
+Progress: 15/23 plans complete (65%)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 9 in v1.15
+- Total plans completed: 15 in v1.15
 - Average duration: —
 - Total execution time: —
 
@@ -49,7 +49,8 @@ Progress: [██████████] 100%
 |-------|-------|-------|----------|
 | 59 | 3 | - | - |
 | 60 | 6 | - | - |
-| 61 | 0/3 | - | - |
+| 60.1–60.6 | 6/6 | - | - |
+| 61 | 0/5 | - | - |
 | 62 | 0/3 | - | - |
 
 *Updated after each plan completion*
@@ -80,7 +81,7 @@ Recent decisions affecting current work:
 - Phase 58 added a validation-backed pkgdown site workflow artifact, a publication-root inspector, maintainer `gh`/manual fallback documentation, evaluated linked Crosstalk examples, sf tooltip source-field preservation, and final release-readiness evidence.
 - v1.15 combines release hygiene, visual regression depth, bounded geometry polish, and architecture cleanup as one release-confidence and maintenance milestone.
 - [Phase ?]: SVG child count threshold set to 3L for blank widget detection (adjustable constant)
-- [Phase ?]: Viewport screenshot (no selector) used for pkgdown visual; full-page omitted (too tall)
+- [Phase 60.6]: Full-page pkgdown screenshots use CDP document content bounds; named-region DOM and payload checks remain required.
 - [Phase ?]: sf outcome classified_skip locally (GDAL unavailable); test correctly accepts PKGDOWN_SF_OPTIONAL_SKIP
 - [Phase ?]: GG2D3_BROWSER_VISUAL_CI scoped to capture step env only (not job-level) to prevent unrelated step escalation
 - [Phase ?]: Locate Chrome step exits 0 (non-fatal) in pkgdown.yaml so missing browser degrades to test skip, not workflow failure
@@ -94,13 +95,18 @@ Recent decisions affecting current work:
 - [Phase ?]: Local Chromote unavailability remains an environment classification; CI run 30992820343 supplies successful DOM and artifact evidence without treating older local artifacts as fresh proof.
 - [Phase ?]: The maintainer diagnostics document remains internal and the generated public site/navbar omit its article while the README pointer remains source documentation.
 
+- [Phases 60.1–60.6]: Versioned built-space IR, complete redraw lifecycle, escaped tooltip defaults, panel-local scales, semantic guide identity and required CI/browser gates close all 11 audit findings.
+- [Phase 60.6]: Full suite: 3,649 passing assertions; source check with built vignettes: 0 errors, 0 warnings, 1 documented NOTE; local pkgdown sf/Crosstalk both rendered.
+
 ### Pending Todos
 
 None active.
 
 ### Blockers/Concerns
 
-- Local `sf` is installed but not loadable because its GDAL dynamic library is unavailable; Phase 56 generated evidence records the classified local skip path.
+- The system spatial library has a missing Abseil dependency. A healthy s2 build in `/tmp/gg2d3-audit-library` enabled the full spatial, browser and package checks without changing the system installation.
+- The new remote OS/R matrix has not been dispatched. Local compatibility evidence uses ggplot2 3.5.0 on R 4.6.1; R 4.1 is configured in CI.
+- R CMD check retains one documented NOTE for `ggplot2:::plot_theme`; there are no errors or warnings.
 - GitHub Actions reports a non-blocking Node.js 20 deprecation advisory for `actions/upload-artifact@v4`.
 
 ## Deferred Items
@@ -115,11 +121,11 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-10-01T09:24:29.824Z
-Stopped at: Phase 61 context gathered
+Last session: 2026-10-26
+Stopped at: Audit remediation complete; Phase 61 ready to resume
 Resume file: .planning/phases/61-bounded-geometry-polish-tranche/61-CONTEXT.md
 
-**Next Step:** `$gsd-discuss-phase 59`
+**Next Step:** Resume existing Phase 61 polygon plans; Phase 62 remains the release handoff. No publishing or merge was performed.
 
 **Completed Milestone:** v1.13 Regression & Release Polish -- 2026-05-31
 **Completed Milestone:** v1.14 Pkgdown Site Verification -- 2026-06-01

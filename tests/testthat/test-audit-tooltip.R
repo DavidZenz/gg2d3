@@ -21,6 +21,7 @@ test_that("formatter APIs run and compile only once for a configuration", {
   expect_match(ctx$eval("format({x:1},config,{})"), "x: 1.0", fixed = TRUE)
   ctx$eval("format({x:2},config,{})")
   expect_equal(ctx$get("compilations"), 1)
+  expect_match(ctx$eval("format({x:1},{fields:'x'},{})"), "<strong>x:</strong>", fixed = TRUE)
   expect_equal(ctx$eval("format({x:2},{formatter:'function(d){return \"<b>\"+d.x+\"</b>\";}'},{})"), "<b>2</b>")
   expect_equal(ctx$eval("format({x:3},{formatter:'return String(d.x);'},{})"), "3")
   expect_match(ctx$eval("format({x:4},{formatter:'(field, value) => field + value'},{})"), "x4", fixed = TRUE)

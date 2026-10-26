@@ -603,3 +603,18 @@ write_browser_visual_index <- function(rows, metadata = browser_visual_report_me
 
   invisible(list(html = index_html, json = index_json))
 }
+
+
+# The html element can have a viewport-sized CSS box while its content scrolls.
+# Explicit CDP content bounds capture the complete article on current Chrome.
+capture_browser_full_page <- function(session, filename) {
+  metrics <- session$Page$getLayoutMetrics()
+  size <- metrics$cssContentSize %||% metrics$contentSize
+  capture <- session$Page$captureScreenshot(
+    format = "png", fromSurface = TRUE, captureBeyondViewport = TRUE,
+    clip = list(x = 0, y = 0, width = ceiling(size$width),
+                height = ceiling(size$height), scale = 1)
+  )
+  writeBin(jsonlite::base64_dec(capture$data), filename)
+  invisible(filename)
+}

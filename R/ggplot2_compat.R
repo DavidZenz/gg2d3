@@ -12,7 +12,7 @@ gg2d3_calc_element <- function(element_name, theme, default = NULL) {
   }
 
   element <- tryCatch(
-    ggplot2:::calc_element(element_name, theme), # no exported equivalent; quarantined in compat helper
+    ggplot2::calc_element(element_name, theme),
     error = function(e) NULL
   )
 

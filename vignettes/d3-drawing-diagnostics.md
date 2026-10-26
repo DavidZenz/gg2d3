@@ -585,3 +585,28 @@ translation breaks after a ggplot2 update, this is the likely cause.
 
 Geoms from ggplot2 extension packages (ggridges, ggrepel, ggforce, etc.) are
 not supported. Only geoms from core ggplot2 are recognized by the renderer.
+
+
+## Audit remediation validation (2026-10-26)
+
+New IR v1 maps numeric ggplot2-built coordinates linearly and retains paired
+break/label and inverse-transform metadata. Legacy unversioned IR keeps its
+previous interpretation; regenerate saved transformed IR. Free categorical
+facets use per-panel domains in marks, axes, grids, zoom, and brush. Changed
+plots redraw fully and clear local zoom/brush, while configured interactions,
+compatible legend filters, and external Crosstalk selection are restored.
+
+The package-check matrix tests release R on Linux/macOS/Windows and the R 4.1 /
+ggplot2 3.5.0 floor. Run `Rscript tools/spatial-preflight.R` before spatial gates;
+namespace loading alone cannot detect a broken s2 backend. CI browser checks
+require Chrome and a healthy spatial backend. Never interpret a backend error
+as proof of invalid input geometry or disable s2 merely to obtain green tests.
+An isolated R library may be prepended with `.libPaths()` for local validation;
+record its location and versions in evidence, without changing system packages.
+
+`test-audit-browser.R` writes `audit-lifecycle`, `audit-scale-*`, and
+`audit-facets-*` artifacts beneath `test_output/browser-visual-smoke/`.
+Rerun with NOT_CRAN=true, GG2D3_BROWSER_VISUAL_SMOKE=true and
+GG2D3_BROWSER_VISUAL_CI=true. The suite compares live coordinates within one CSS
+pixel, checks current payloads and interaction callbacks, and captures screenshots,
+DOM summaries and console evidence. No perceptual-diff guarantee is implied.

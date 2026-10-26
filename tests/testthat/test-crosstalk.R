@@ -80,7 +80,7 @@ test_that("Crosstalk dependencies attached", {
 
 test_that("brush selections publish crosstalk keys", {
   brush_js <- paste(
-    readLines(test_path("../../inst/htmlwidgets/modules/brush.js"), warn = FALSE),
+    readLines(system.file("htmlwidgets/modules/brush.js", package = "gg2d3"), warn = FALSE),
     collapse = "\n"
   )
 
@@ -90,23 +90,23 @@ test_that("brush selections publish crosstalk keys", {
   expect_match(brush_js, "clearCrosstalkSelection\\(containerEl\\)")
 })
 
-test_that("renderer initializes crosstalk through module availability guard", {
-  binding_js <- paste(
-    readLines(test_path("../../inst/htmlwidgets/gg2d3.js"), warn = FALSE),
-    collapse = "\n"
-  )
-  crosstalk_js <- paste(
-    readLines(test_path("../../inst/htmlwidgets/modules/crosstalk.js"), warn = FALSE),
-    collapse = "\n"
-  )
-
-  expect_match(binding_js, "window\\.gg2d3\\.crosstalk\\.isAvailable\\(\\)")
-  expect_match(binding_js, "window\\.gg2d3\\.crosstalk\\.bind\\(el, x\\.crosstalk_key, x\\.crosstalk_group\\)")
-  expect_match(crosstalk_js, "function getCrosstalkLib\\(\\)")
-  expect_match(crosstalk_js, "function applyLocalGroupSelection\\(crosstalkGroup, selectedKeys\\)")
-  expect_match(crosstalk_js, "globalThis\\.crosstalk")
-  expect_match(crosstalk_js, "new crosstalkLib\\.SelectionHandle\\(crosstalkGroup\\)")
-  expect_match(crosstalk_js, "data-gg2d3-crosstalk-group")
+test_that("renderer binds Crosstalk keys and checks transport availability", {
+  ctx <- audit_js_context("scales.js")
+  binding <- paste(readLines(system.file("htmlwidgets/gg2d3.js", package = "gg2d3")), collapse = "\n")
+  binding <- sub("function draw(ir, elW, elH) {", "function draw(ir, elW, elH) { return;", binding, fixed = TRUE)
+  ctx$eval("var definition, bound=[], initialized=0, available=false;
+    var HTMLWidgets={widget:function(d){definition=d;}};
+    window.gg2d3.crosstalk={bind:function(el,keys,group){bound.push({keys:keys,group:group});},
+      isAvailable:function(){return available;},init:function(){initialized++;},initShinyHandlers:function(){}};")
+  ctx$eval(binding)
+  ctx$eval("var widget=definition.factory({},640,400),payload={ir:{scales:{},layers:[]},crosstalk_key:['a','b'],crosstalk_group:'linked'};
+    widget.renderValue(payload);widget.resize(800,500);")
+  expect_equal(ctx$get("bound.length"), 2)
+  expect_equal(ctx$get("bound[1].keys"), c("a", "b"))
+  expect_equal(ctx$get("bound[1].group"), "linked")
+  expect_equal(ctx$get("initialized"), 0)
+  ctx$eval("available=true;widget.renderValue(payload);")
+  expect_equal(ctx$get("initialized"), 1)
 })
 
 test_that("Regular plots have no crosstalk dependencies", {
@@ -115,11 +115,8 @@ test_that("Regular plots have no crosstalk dependencies", {
   p <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
   w <- gg2d3(p)
 
-  # If dependencies exist, crosstalk should not be among them
-  if (!is.null(w$dependencies)) {
-    dep_names <- sapply(w$dependencies, function(d) d$name)
-    expect_false("crosstalk" %in% dep_names)
-  }
+  dep_names <- vapply(w$dependencies, function(d) d$name, character(1))
+  expect_false("crosstalk" %in% dep_names)
 })
 
 test_that("SharedData detection handles missing crosstalk package gracefully", {

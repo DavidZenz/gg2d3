@@ -249,7 +249,9 @@ gg2d3_ir_facets <- function(build, scales, xscale_obj, yscale_obj, is_flip, is_s
     rlang::abort("Could not extract facet layout; refusing to collapse panels", parent = e)
   })
 
-  if (is_sf_coord && !is.null(result$panels)) {
+  # Annotation-only sf plots may keep CoordCartesian, but their renderer still
+  # needs the accepted geometries' panel-local projection bounds.
+  if ((is_sf_coord || length(sf_panel_geometries) > 0L) && !is.null(result$panels)) {
     result$panels <- attach_sf_panel_bboxes(result$panels, sf_panel_geometries)
   }
 

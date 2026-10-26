@@ -20,6 +20,12 @@ as_d3_ir(
 
 \item{padding}{Named list of top, right, bottom, and left plot padding in pixels.}
 }
+\value{
+A version 1 IR list, suitable for gg2d3().
+}
 \description{
-Build a D3-ready IR (intermediate representation) from a ggplot
+Numeric positions and domains in version 1 IR are ggplot2-built coordinates:
+they have already undergone scale transformations. Temporal coordinates use
+epoch milliseconds. Transform metadata is retained for labels and inverse
+interactions. Facet panels carry their own scale descriptors.
 }

@@ -14,9 +14,8 @@ Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)
 Imports:
-    ggplot2,
+    ggplot2 (>= 3.5.0),
     htmlwidgets,
-    jsonlite,
     grid,
     rlang
 Suggests:
@@ -25,6 +24,7 @@ Suggests:
     devtools,
     geojsonsf (>= 2.0.0),
     htmltools,
+    jsonlite,
     knitr,
     maps,
     mgcv,
@@ -34,7 +34,7 @@ Suggests:
     rprojroot,
     scales,
     sf (>= 1.0.0),
-    testthat (>= 3.0.0),
+    testthat (>= 3.1.7),
     V8
 VignetteBuilder: knitr
 Config/testthat/edition: 3

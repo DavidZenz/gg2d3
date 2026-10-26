@@ -12,6 +12,10 @@
 #' fields; true geometry-overlap brushing is outside the current map
 #' anti-features boundary.
 #'
+#' Numeric Shiny brush bounds use original data units for supported inverse
+#' transforms; temporal bounds use epoch milliseconds. Callback rows retain
+#' built aesthetic values. Resize and redraw clear local brush state.
+#'
 #' @param widget A gg2d3 widget object created by \code{gg2d3()}
 #' @param direction Character string specifying brush direction.
 #'   One of:

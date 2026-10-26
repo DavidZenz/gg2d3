@@ -52,7 +52,8 @@ test_that("SFANN-03 events and tooltip expose public annotation payloads only", 
 
   expect_match(tooltip_js, "sanitizeTooltipDatum")
   expect_match(tooltip_js, "key\\.startsWith\\('_'\\)")
-  expect_match(tooltip_js, "config\\.fields\\.filter\\(k => !String\\(k\\)\\.startsWith\\('_'\\)\\)")
+  expect_equal(audit_js_value(audit_js_context(c("public-data.js", "tooltip.js")),
+    "window.gg2d3.tooltip.format({_geom:'private'}, {fields:'_geom'}, {})"), "")
 })
 
 test_that("SFANN-03 private sf annotation fields remain sanitizer-compatible", {
