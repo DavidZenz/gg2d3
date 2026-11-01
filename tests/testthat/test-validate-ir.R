@@ -30,3 +30,23 @@ test_that("legacy scale validation and optional metadata diagnostics remain expl
   ir$guides <- list(list(type = "colorbar", keys = list(list(value = 1)), colors = "red"))
   expect_warning(validate_ir(ir), "insufficient colors")
 })
+
+
+test_that("versioned panel definitions cannot omit or misidentify referenced panels", {
+  ir <- as_d3_ir(ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point())
+  for (panels in list(NULL, list(), 1, data.frame(PANEL = 1), list("bad"))) {
+    invalid <- ir; invalid$panels <- panels
+    expect_error(gg2d3(invalid), "panel definitions")
+  }
+  invalid <- ir; invalid$layers[[1]]$data[[1]]$PANEL <- 999L
+  expect_error(gg2d3(invalid), "unknown PANEL")
+  invalid <- ir; invalid$panels[[1]]$PANEL <- NA_integer_
+  expect_error(gg2d3(invalid), "panel identifiers")
+  faceted <- as_d3_ir(ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point() + ggplot2::facet_wrap(~cyl))
+  faceted$layers[[1]]$data[[1]]$PANEL <- NULL
+  expect_error(gg2d3(faceted), "missing PANEL")
+  invalid <- ir; invalid$scales$x$continuous_range <- c(1, Inf)
+  expect_error(gg2d3(invalid), "continuous_range")
+  legacy <- list(scales=list(x=list(type="continuous",domain=c(0,1)),y=list(type="continuous",domain=c(0,1))),layers=list())
+  expect_identical(validate_ir(legacy), legacy)
+})

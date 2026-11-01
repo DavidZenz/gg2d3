@@ -89,7 +89,10 @@ HTMLWidgets.widget({
       (ir.layers || []).forEach(function(layer) {
         const layerData = layer.data || [];
         const indexedLayerData = layerData.map(function(d, i) {
-          return Object.assign({}, d, { _sourceIndex: i });
+          const indexed = Object.assign({}, d, { _sourceIndex: i });
+          if (layer.var_names != null) indexed._layerVarNames = layer.var_names;
+          if (currentPayload.crosstalk_identity === "source") indexed._crosstalkKey = d._crosstalkKey == null ? null : d._crosstalkKey;
+          return indexed;
         });
         let filteredLayer;
 
@@ -689,6 +692,42 @@ HTMLWidgets.widget({
           window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
           window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
         }
+      }
+
+      // Secondary breaks and labels are trained by ggplot2 in built coordinates.
+      const secondaryPanels = isFaceted ? layout.panels : [{PANEL:1, x:layout.panel.x, y:layout.panel.y, w:layout.panel.w, h:layout.panel.h}];
+      secondaryPanels.forEach(function(box) {
+        const data = (ir.panels || []).find(function(p) { return p.PANEL === box.PANEL; }) || {};
+        const xDesc = window.gg2d3.scales.panelDescriptor(ir, data, flip ? 'y' : 'x');
+        const yDesc = window.gg2d3.scales.panelDescriptor(ir, data, flip ? 'x' : 'y');
+        const axes = root.append('g').attr('class','axes-group secondary-axes').attr('data-panel',box.PANEL)
+          .attr('transform','translate('+box.x+','+box.y+')');
+        function addSecondary(meta, position, desc, range) {
+          if (!meta || !meta.enabled) return;
+          const values = window.gg2d3.scales.asArray(meta.breaks);
+          const labels = window.gg2d3.scales.asArray(meta.labels);
+          const format = new Map(values.map(function(value,i) { return [String(value), labels[i]]; }));
+          const scale = window.gg2d3.scales.createScale(desc, range);
+          const axis = (position === 'top' ? d3.axisTop(scale) : d3.axisRight(scale))
+            .tickValues(values).tickFormat(function(value) { return format.get(String(+value)) || format.get(String(value)) || ''; });
+          const group = axes.append('g').attr('class','axis axis-'+position);
+          if (position === 'right') group.attr('transform','translate('+box.w+',0)');
+          group.node().__gg2d3_secondary = {breaks:values, labels:labels};
+          group.call(axis);
+          window.gg2d3.theme.applyAxisStyle(group, position === 'top' ? axisTextX : axisTextY,
+            position === 'top' ? axisLineX : axisLineY, position === 'top' ? axisTicksX : axisTicksY);
+        }
+        addSecondary(data.x2 || (ir.axes && ir.axes.x2), 'top', xDesc, [0, box.w]);
+        addSecondary(data.y2 || (ir.axes && ir.axes.y2), 'right', yDesc, [box.h, 0]);
+      });
+      if (ir.axes && ir.axes.x2 && ir.axes.x2.label) {
+        root.append('text').attr('class','axis-title-secondary-x').attr('x',layout.panel.x+layout.panel.w/2)
+          .attr('y',layout.panel.y-35).attr('text-anchor','middle').text(ir.axes.x2.label);
+      }
+      if (ir.axes && ir.axes.y2 && ir.axes.y2.label) {
+        const sx = layout.panel.x+layout.panel.w+45, sy = layout.panel.y+layout.panel.h/2;
+        root.append('text').attr('class','axis-title-secondary-y').attr('x',sx).attr('y',sy)
+          .attr('text-anchor','middle').attr('transform','rotate(90,'+sx+','+sy+')').text(ir.axes.y2.label);
       }
 
       // Axis titles

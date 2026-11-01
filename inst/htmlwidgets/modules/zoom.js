@@ -204,6 +204,20 @@
 
     var isTemp = window.gg2d3.scales && window.gg2d3.scales.isTemporalTransform;
 
+    // Secondary labels remain tied to ggplot2-trained breaks while zooming.
+    [['top', bottomScale], ['right', leftScale]].forEach(function(entry) {
+      axesGroup.selectAll('.axis-' + entry[0]).each(function() {
+        const meta = this.__gg2d3_secondary;
+        if (!meta || typeof entry[1].invert !== 'function') return;
+        const domain = entry[1].domain().map(Number), lo = Math.min.apply(null, domain), hi = Math.max.apply(null, domain);
+        const ticks = meta.breaks.filter(function(value) { return +value >= lo && +value <= hi; });
+        const labels = new Map(meta.breaks.map(function(value, i) { return [String(+value), meta.labels[i]]; }));
+        const axis = (entry[0] === 'top' ? d3.axisTop(entry[1]) : d3.axisRight(entry[1]))
+          .tickValues(ticks).tickFormat(function(value) { return labels.get(String(+value)) || ''; });
+        d3.select(this).call(axis);
+      });
+    });
+
     // Bottom axis
     var axisBottom = axesGroup.select('.axis-bottom');
     if (!axisBottom.empty() && typeof bottomScale.invert === 'function') {
@@ -295,6 +309,15 @@
       d3.select(this)
         .attr('cx', xScaleFunc(d.x))
         .attr('cy', yScaleFunc(d.y));
+    });
+
+    clippedGroup.selectAll('path.geom-point').each(function(d) {
+      if (!d) return;
+      var x = xScaleFunc(flip ? d.y : d.x), y = yScaleFunc(flip ? d.x : d.y);
+      if (typeof xScaleFunc.bandwidth === 'function') x += xScaleFunc.bandwidth() / 2;
+      if (typeof yScaleFunc.bandwidth === 'function') y += yScaleFunc.bandwidth() / 2;
+      d3.select(this).attr('data-cx', x).attr('data-cy', y)
+        .attr('transform', 'translate(' + x + ',' + y + ')' + (window.gg2d3.legend.symbolRotation(d.shape) ? ' rotate(' + window.gg2d3.legend.symbolRotation(d.shape) + ')' : ''));
     });
 
     // geom_bar

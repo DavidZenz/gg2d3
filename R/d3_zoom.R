@@ -9,6 +9,9 @@
 #' support geom_sf layers yet; zoom has been suppressed."
 #' This keeps sf map anti-features explicit until projection-aware zoom exists.
 #'
+#' Secondary axes retain ggplot2-trained ticks while zooming; new secondary
+#' tick values are not generated dynamically.
+#'
 #' @param widget A gg2d3 widget object created by \code{gg2d3()}
 #' @param scale_extent Numeric vector of length 2 specifying the minimum and
 #'   maximum zoom scale factors. Default is \code{c(1, 8)}, allowing up to 8x zoom.

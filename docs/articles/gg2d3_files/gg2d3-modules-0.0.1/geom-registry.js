@@ -292,33 +292,27 @@
       .attr('cx', d => scalePos(xScaleFunc, flip ? d.y : d.x))
       .attr('cy', d => scalePos(yScaleFunc, flip ? d.x : d.y));
 
-    // geom_bar
-    container.selectAll('rect.geom-bar')
+    container.selectAll('path.geom-point')
       .transition(t)
-      .each(function(d) {
-        const elem = d3.select(this);
-        if (flip) {
-          const y0 = yScaleFunc(d.y);
-          const y1 = yScaleFunc(d.yend);
-          const x0 = xScaleFunc(d.xmin);
-          const x1 = xScaleFunc(d.xmax);
-          elem
-            .attr('x', Math.min(y0, y1))
-            .attr('y', Math.min(x0, x1))
-            .attr('width', Math.abs(y1 - y0))
-            .attr('height', Math.abs(x1 - x0));
-        } else {
-          const bx0 = xScaleFunc(d.xmin);
-          const bx1 = xScaleFunc(d.xmax);
-          const by0 = yScaleFunc(d.y);
-          const by1 = yScaleFunc(d.yend);
-          elem
-            .attr('x', Math.min(bx0, bx1))
-            .attr('y', Math.min(by0, by1))
-            .attr('width', Math.abs(bx1 - bx0))
-            .attr('height', Math.abs(by1 - by0));
-        }
+      .attr('data-cx', d => scalePos(xScaleFunc, flip ? d.y : d.x))
+      .attr('data-cy', d => scalePos(yScaleFunc, flip ? d.x : d.y))
+      .attr('transform', function(d) {
+        const x = scalePos(xScaleFunc, flip ? d.y : d.x), y = scalePos(yScaleFunc, flip ? d.x : d.y);
+        return `translate(${x},${y})${window.gg2d3.legend.symbolRotation(d.shape) ? ` rotate(${window.gg2d3.legend.symbolRotation(d.shape)})` : ''}`;
       });
+
+    // Bar x bounds come from ggplot's built xmin/xmax, including dodging.
+    container.selectAll('rect.geom-bar').transition(t).each(function(d) {
+      const b = isXBand ? window.gg2d3.scales.bandRectBounds(xScale, null, num(d.xmin), num(d.xmax)) :
+        [xScale(num(d.xmin)), xScale(num(d.xmax))];
+      const y0 = yScale(num(d.ymin)), y1 = yScale(num(d.ymax));
+      const categoryStart = Math.min(b[0], b[1]), categorySize = Math.abs(b[1] - b[0]);
+      const valueStart = Math.min(y0, y1), valueSize = Math.abs(y1 - y0);
+      d3.select(this).attr('x', flip ? valueStart : categoryStart)
+        .attr('y', flip ? categoryStart : valueStart)
+        .attr('width', flip ? valueSize : categorySize)
+        .attr('height', flip ? categorySize : valueSize);
+    });
 
     // geom_rect / geom_tile
     container.selectAll('rect.geom-rect')
@@ -426,17 +420,18 @@
       .attr('cx', d => xScaleFunc(d.x))
       .attr('cy', d => yScaleFunc(d.y));
 
-    // geom_hline
-    container.selectAll('line.geom-hline')
-      .transition(t)
-      .attr('y1', d => yScaleFunc(d.yintercept))
-      .attr('y2', d => yScaleFunc(d.yintercept));
-
-    // geom_vline
-    container.selectAll('line.geom-vline')
-      .transition(t)
-      .attr('x1', d => xScaleFunc(d.xintercept))
-      .attr('x2', d => xScaleFunc(d.xintercept));
+    // Reference intercepts are logical coordinates; flip swaps physical axes.
+    const hlines = container.selectAll('line.geom-hline').transition(t);
+    hlines.attr(flip ? 'x1' : 'y1', d => yScale(d.yintercept))
+      .attr(flip ? 'x2' : 'y2', d => yScale(d.yintercept));
+    const vlines = container.selectAll('line.geom-vline').transition(t);
+    vlines.attr(flip ? 'y1' : 'x1', d => xScale(d.xintercept))
+      .attr(flip ? 'y2' : 'x2', d => xScale(d.xintercept));
+    container.selectAll('line.geom-abline').transition(t)
+      .attr('x1', function() { const p = this.__gg2d3_abline_points; return p ? (flip ? yScale(p[0].y) : xScale(p[0].x)) : null; })
+      .attr('y1', function() { const p = this.__gg2d3_abline_points; return p ? (flip ? xScale(p[0].x) : yScale(p[0].y)) : null; })
+      .attr('x2', function() { const p = this.__gg2d3_abline_points; return p ? (flip ? yScale(p[1].y) : xScale(p[1].x)) : null; })
+      .attr('y2', function() { const p = this.__gg2d3_abline_points; return p ? (flip ? xScale(p[1].x) : yScale(p[1].y)) : null; });
 
     // geom_dotplot
     container.selectAll('circle.geom-dotplot')

@@ -197,6 +197,11 @@ validate_ir <- function(ir) {
     }
   }
 
+  if (versioned && (!is.list(ir$panels) || is.data.frame(ir$panels) ||
+                    !length(ir$panels) || !all(vapply(ir$panels, is.list, logical(1))))) {
+    stop("IR v1 requires a non-empty list of panel definitions", call. = FALSE)
+  }
+
   # Validate panels array
   if (!is.null(ir$panels) && length(ir$panels) > 0) {
     for (i in seq_along(ir$panels)) {
@@ -246,6 +251,9 @@ validate_ir <- function(ir) {
       gg2d3_validate_scale(desc, paste0(axis, " (panel ", panel$PANEL, ")"), TRUE)
     }
     for (layer in ir$layers) for (row in layer$data) {
+      if (!is.null(ir$facets$type) && ir$facets$type %in% c("wrap", "grid") && is.null(row$PANEL)) {
+        stop("IR faceted layer row is missing PANEL", call. = FALSE)
+      }
       if (!is.null(row$PANEL) && (length(row$PANEL) != 1L || is.na(row$PANEL) || !row$PANEL %in% panel_ids)) {
         stop("IR layer row references an unknown PANEL", call. = FALSE)
       }
@@ -289,6 +297,11 @@ gg2d3_validate_scale <- function(desc, axis, versioned) {
                            (parameter == "base" && value == 1))) {
       stop("IR scale ", axis, " has invalid ", parameter, call. = FALSE)
     }
+  }
+  if (!is.null(desc$continuous_range) &&
+      (!is.numeric(desc$continuous_range) || length(desc$continuous_range) != 2L ||
+       any(!is.finite(desc$continuous_range)) || desc$continuous_range[1] >= desc$continuous_range[2])) {
+    stop("IR scale ", axis, " continuous_range must contain two increasing finite numbers", call. = FALSE)
   }
   categorical <- desc$type %in% c("categorical", "band", "ordinal", "discrete", "point")
   if (categorical) {

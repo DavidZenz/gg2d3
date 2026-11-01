@@ -40,6 +40,7 @@ gg2d3 <- function(x, width = NULL, height = NULL, elementId = NULL) {
       crosstalk_group <- x$data$groupName()
       # Replace SharedData with its underlying data frame for ggplot_build()
       x$data <- x$data$origData()
+      x <- gg2d3_add_crosstalk_identity(x, crosstalk_key)
     }
     ir <- as_d3_ir(x)
   } else if (is.list(x) && !is.null(x$scales) && !is.null(x$layers)) {
@@ -53,6 +54,7 @@ gg2d3 <- function(x, width = NULL, height = NULL, elementId = NULL) {
   if (!is.null(crosstalk_key)) {
     widget_data$crosstalk_key <- crosstalk_key
     widget_data$crosstalk_group <- crosstalk_group
+    widget_data$crosstalk_identity <- "source"
   }
 
   # IMPORTANT: do NOT jsonlite::toJSON() here. htmlwidgets will serialize it.
@@ -68,4 +70,38 @@ gg2d3 <- function(x, width = NULL, height = NULL, elementId = NULL) {
   }
 
   return(widget)
+}
+
+# Preserve keys as an extra, private built aesthetic so ggplot2 carries them
+# through row reordering and facet assignment. Statistical aggregation has no
+# unambiguous source-row identity and is intentionally left unkeyed.
+gg2d3_add_crosstalk_identity <- function(plot, keys) {
+  source <- plot$data
+  if (!is.data.frame(source) || nrow(source) != length(keys)) return(plot)
+  column <- "_gg2d3_source_key"
+  while (column %in% names(source)) column <- paste0(column, "_")
+  source[[column]] <- seq_along(keys)
+  attr(plot, "gg2d3_source_keys") <- as.character(keys)
+  plot$data <- source
+  plot$layers <- lapply(plot$layers, function(layer) {
+    layer_data <- layer$data
+    row_preserving <- inherits(layer$stat, "StatIdentity") ||
+      inherits(layer$stat, "StatSfCoordinates") || inherits(layer$stat, "StatSf")
+    if (!row_preserving) return(layer)
+    if (is.function(layer_data)) {
+      # Evaluate a layer data function once, just as ggplot_build normally does.
+      layer_data <- layer_data(source)
+      copy <- ggplot2::ggproto(NULL, layer)
+      copy$data <- layer_data
+      if (!is.data.frame(layer_data) || !column %in% names(layer_data)) return(copy)
+    } else {
+      if (!is.null(layer_data) && !inherits(layer_data, "waiver")) return(layer)
+      copy <- ggplot2::ggproto(NULL, layer)
+    }
+    mapping <- if (is.null(layer$mapping)) ggplot2::aes() else layer$mapping
+    mapping$.gg2d3_key <- rlang::new_quosure(rlang::sym(column), env = rlang::empty_env())
+    copy$mapping <- mapping
+    copy
+  })
+  plot
 }

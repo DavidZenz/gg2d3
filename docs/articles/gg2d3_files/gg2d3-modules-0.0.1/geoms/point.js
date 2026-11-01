@@ -1,7 +1,7 @@
 /**
  * gg2d3 Point Geom Renderer
  *
- * Renders geom_point as SVG circles.
+ * Renders geom_point as SVG circles or paths.
  * Handles:
  * - Continuous and categorical scales
  * - Size aesthetic with mm->px conversion
@@ -92,53 +92,50 @@
       return isBand ? scale(v) + scale.bandwidth() / 2 : scale(v);
     }
 
-    // Render circles
-    // When flip: cx uses yScale(yVal) [horizontal], cy uses xScale(xVal) [vertical]
-    const sel = g.append("g").selectAll("circle").data(pts);
-    sel.enter().append("circle")
+    function shapeCode(d) {
+      const value = val(get(d, "shape"));
+      return value == null || value === "NA" ? (params.shape == null ? 19 : +params.shape) : +value;
+    }
+    function isCircle(d) { return [16, 19, 20, 21].includes(shapeCode(d)); }
+    function xPos(d) {
+      return flip ? scalePos(yScale, isYBand ? val(get(d, aes.y)) : num(get(d, aes.y)), isYBand) :
+        scalePos(xScale, isXBand ? val(get(d, aes.x)) : num(get(d, aes.x)), isXBand);
+    }
+    function yPos(d) {
+      return flip ? scalePos(xScale, isXBand ? val(get(d, aes.x)) : num(get(d, aes.x)), isXBand) :
+        scalePos(yScale, isYBand ? val(get(d, aes.y)) : num(get(d, aes.y)), isYBand);
+    }
+    function radius(d) {
+      const size = val(get(d, "size"));
+      return Math.max(0, mmToPxRadius(size == null ? defaultSize : +size));
+    }
+    function style(d) {
+      const fill = val(get(d, "fill"));
+      return window.gg2d3.legend.pointStyle(shapeCode(d), strokeColor(d),
+        fill == null || fill === "NA" ? null : fillColor(d));
+    }
+
+    // Preserve circle nodes for circular shapes; use actual SVG glyph paths for others.
+    const sel = g.append("g").selectAll(".geom-point").data(pts);
+    sel.enter().append(function(d) {
+      return document.createElementNS("http://www.w3.org/2000/svg", isCircle(d) ? "circle" : "path");
+    })
       .attr("class", "geom-point")
-      .attr("cx", d => {
-        if (flip) {
-          const yVal = isYBand ? val(get(d, aes.y)) : num(get(d, aes.y));
-          return scalePos(yScale, yVal, isYBand);
-        }
-        const xVal = isXBand ? val(get(d, aes.x)) : num(get(d, aes.x));
-        return scalePos(xScale, xVal, isXBand);
-      })
-      .attr("cy", d => {
-        if (flip) {
-          const xVal = isXBand ? val(get(d, aes.x)) : num(get(d, aes.x));
-          return scalePos(xScale, xVal, isXBand);
-        }
-        const yVal = isYBand ? val(get(d, aes.y)) : num(get(d, aes.y));
-        return scalePos(yScale, yVal, isYBand);
-      })
-      .attr("r", d => {
-        if (aes.size) {
-          const size_mm = +(val(get(d, aes.size))) || defaultSize;
-          return Math.max(0.5, mmToPxRadius(size_mm));
-        }
-        return mmToPxRadius(defaultSize);
-      })
-      .attr("fill", d => {
-        // ggplot2 behavior: if fill is NA, use colour for solid points
-        const fillVal = val(get(d, "fill"));
-        if (fillVal == null || fillVal === "NA") {
-          return strokeColor(d);  // Use colour for fill
-        }
-        return fillColor(d);
-      })
-      .attr("stroke", d => {
-        // For solid points (fill=NA), no visible stroke unless explicitly set
-        const fillVal = val(get(d, "fill"));
-        if (fillVal == null || fillVal === "NA") {
-          return "none";
-        }
-        return strokeColor(d);
-      })
+      .attr("data-shape", shapeCode)
+      .attr("cx", d => isCircle(d) ? xPos(d) : null)
+      .attr("cy", d => isCircle(d) ? yPos(d) : null)
+      .attr("r", d => isCircle(d) ? radius(d) : null)
+      .attr("data-cx", d => isCircle(d) ? null : xPos(d))
+      .attr("data-cy", d => isCircle(d) ? null : yPos(d))
+      .attr("transform", d => isCircle(d) ? null :
+        `translate(${xPos(d)},${yPos(d)})${window.gg2d3.legend.symbolRotation(shapeCode(d)) ? ` rotate(${window.gg2d3.legend.symbolRotation(shapeCode(d))})` : ""}`)
+      .attr("d", d => isCircle(d) ? null : d3.symbol()
+        .type(window.gg2d3.legend.symbolType(shapeCode(d))).size(Math.PI * radius(d) * radius(d))())
+      .attr("fill", d => style(d).fill)
+      .attr("stroke", d => style(d).stroke)
       .attr("stroke-width", d => {
-        const strokeVal = val(get(d, "stroke"));
-        return strokeVal != null ? strokeVal : 0.5;
+        const stroke = val(get(d, "stroke"));
+        return stroke == null ? 0.5 : stroke;
       })
       .attr("opacity", d => opacity(d))
       .attr("data-legend-key", d => {

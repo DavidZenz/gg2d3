@@ -165,7 +165,7 @@ prepare_sf_geometry_ir <- function(df,
   accepted_data <- sf_attach_source_fields(
     accepted_data,
     source_data,
-    source_rows[accepted]
+    if ("_crosstalkIndex" %in% names(df)) df$`_crosstalkIndex`[accepted] else source_rows[accepted]
   )
   attr(accepted_data, "sf_column") <- geom_col_name
 

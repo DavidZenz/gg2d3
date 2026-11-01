@@ -12,9 +12,9 @@ page.
 [`library`](https://rdrr.io/r/base/library.html)`(`[`ggplot2`](https://ggplot2.tidyverse.org)`)`\
 [`library`](https://rdrr.io/r/base/library.html)`(`[`gg2d3`](https://github.com/DavidZenz/gg2d3)`)`\
 \
-`p`` ``<-`` `[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mtcars``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``wt``, ``mpg``, color ``=`` `[`factor`](https://rdrr.io/r/base/factor.html)`(``cyl``)``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`ggtitle`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"Motor Trend Cars"``)`\
+`p`` ``<-`` `[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mtcars``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``wt``, ``mpg``, color ``=`` `[`factor`](https://rdrr.io/r/base/factor.html)`(``cyl``)``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`ggtitle`](https://rdrr.io/pkg/ggplot2/man/labs.html)`(``"Motor Trend Cars"``)`\
 \
 [`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``p``)`
 
@@ -41,16 +41,17 @@ interactions.
 ## Supported geoms
 
 gg2d3 supports the core Cartesian geoms below, ordinary
-[`geom_polygon()`](https://ggplot2.tidyverse.org/reference/geom_polygon.html),
+[`geom_polygon()`](https://rdrr.io/pkg/ggplot2/man/geom_polygon.html),
 polygon-family, point-family, and line-family
-[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html), plus
+[`geom_sf()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html), plus
 projected-anchor
-[`geom_sf_text()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
-and
-[`geom_sf_label()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+[`geom_sf_text()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) and
+[`geom_sf_label()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html)
 annotations. All aesthetics that ggplot2 maps (color, fill, size, shape,
-alpha, linewidth) are carried through to D3. Detailed geometry caveats
-are described in the public support sections below.
+alpha, linewidth) are carried through to D3. Point shapes 0–6, 8, and
+15–25 are supported (some symbols are approximated); other codes fall
+back to circles with a browser warning. Detailed geometry caveats are
+described in the public support sections below.
 
 ## v1.13 validation and caveat summary
 
@@ -67,79 +68,76 @@ without claiming full
 modularization.
 
 Geometry caveats are also explicit. Ordinary
-[`geom_label()`](https://ggplot2.tidyverse.org/reference/geom_text.html)
-support covers bounded SVG label boxes and small placement fields.
-Ordinary
-[`geom_polygon()`](https://ggplot2.tidyverse.org/reference/geom_polygon.html)
+[`geom_label()`](https://rdrr.io/pkg/ggplot2/man/geom_text.html) support
+covers bounded SVG label boxes and small placement fields. Ordinary
+[`geom_polygon()`](https://rdrr.io/pkg/ggplot2/man/geom_polygon.html)
 support remains a grouped closed-path renderer, not topology or hole
-repair.
-[`geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
-and
-[`geom_tile()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
-use ggplot2-built transformed bounds and filter non-finite transformed
-SVG bounds before drawing. Collision avoidance, rich text,
-path-following text, broad GIS-style topology repair, committed pixel
-thresholds, and generated renderer reference docs remain future work.
+repair. [`geom_rect()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html)
+and [`geom_tile()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html) use
+ggplot2-built transformed bounds and filter non-finite transformed SVG
+bounds before drawing. Collision avoidance, rich text, path-following
+text, broad GIS-style topology repair, committed pixel thresholds, and
+generated renderer reference docs remain future work.
 
 ### Points, lines, and paths
 
 \
 `# Scatter plot`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``iris``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``size ``=`` ``3``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``iris``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``size ``=`` ``3``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Line chart (connects points in x order)`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``economics``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
-`  `[`geom_line`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``economics``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
+`  `[`geom_line`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Path (connects points in data order)`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(`[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``x ``=`` `[`cos`](https://rdrr.io/r/base/Trig.html)`(`[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``2`` ``*`` ``pi``, length.out ``=`` ``60``)``)``,`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(`[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``x ``=`` `[`cos`](https://rdrr.io/r/base/Trig.html)`(`[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``2`` ``*`` ``pi``, length.out ``=`` ``60``)``)``,`\
 `                    y ``=`` `[`sin`](https://rdrr.io/r/base/Trig.html)`(`[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``2`` ``*`` ``pi``, length.out ``=`` ``60``)``)``)``,`\
-`        `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``x``, ``y``)``)`` ``+`\
-`  `[`geom_path`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)`` ``+`\
-`  `[`coord_fixed`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)`(``)``)`` ``|>`\
+`        `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``x``, ``y``)``)`` ``+`\
+`  `[`geom_path`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)`` ``+`\
+`  `[`coord_fixed`](https://rdrr.io/pkg/ggplot2/man/coord_fixed.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### Bars and columns
 
 \
 `# geom_bar (counts)`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``class``, fill ``=`` ``class``)``)`` ``+`\
-`  `[`geom_bar`](https://ggplot2.tidyverse.org/reference/geom_bar.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``class``, fill ``=`` ``class``)``)`` ``+`\
+`  `[`geom_bar`](https://rdrr.io/pkg/ggplot2/man/geom_bar.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# geom_col (values) with stacking`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``class``, fill ``=`` ``drv``)``)`` ``+`\
-`  `[`geom_bar`](https://ggplot2.tidyverse.org/reference/geom_bar.html)`(``position ``=`` ``"stack"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``class``, fill ``=`` ``drv``)``)`` ``+`\
+`  `[`geom_bar`](https://rdrr.io/pkg/ggplot2/man/geom_bar.html)`(``position ``=`` ``"stack"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### Rectangles, tiles, and text
 
 \
 `# Heatmap with geom_tile`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``faithfuld``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``waiting``, ``eruptions``, fill ``=`` ``density``)``)`` ``+`\
-`  `[`geom_tile`](https://ggplot2.tidyverse.org/reference/geom_tile.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``faithfuld``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``waiting``, ``eruptions``, fill ``=`` ``density``)``)`` ``+`\
+`  `[`geom_tile`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Text labels`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mtcars``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``wt``, ``mpg``, label ``=`` `[`rownames`](https://rdrr.io/r/base/colnames.html)`(``mtcars``)``)``)`` ``+`\
-`  `[`geom_text`](https://ggplot2.tidyverse.org/reference/geom_text.html)`(``size ``=`` ``3``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mtcars``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``wt``, ``mpg``, label ``=`` `[`rownames`](https://rdrr.io/r/base/colnames.html)`(``mtcars``)``)``)`` ``+`\
+`  `[`geom_text`](https://rdrr.io/pkg/ggplot2/man/geom_text.html)`(``size ``=`` ``3``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### Ordinary polygons
 
 Ordinary
-[`geom_polygon()`](https://ggplot2.tidyverse.org/reference/geom_polygon.html)
+[`geom_polygon()`](https://rdrr.io/pkg/ggplot2/man/geom_polygon.html)
 renders each group as a grouped closed SVG path while preserving
 ggplot2’s built row order. Fill, stroke, alpha, linewidth, linetype,
 facets, zoom/update behavior, and the existing tooltip, hover, brush,
@@ -152,9 +150,9 @@ handler, and linked-view hooks are supported at the polygon path level.
 `  y ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.2``, ``1``, ``0.8``, ``0.1``, ``0.4``, ``1.2``, ``0.9``)`\
 `)`\
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``poly``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``x``, ``y``, group ``=`` ``id``, fill ``=`` ``id``)``)`` ``+`\
-`  `[`geom_polygon`](https://ggplot2.tidyverse.org/reference/geom_polygon.html)`(``color ``=`` ``"white"``, linewidth ``=`` ``0.4``, alpha ``=`` ``0.8``)`` ``+`\
-`  `[`coord_fixed`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``poly``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``x``, ``y``, group ``=`` ``id``, fill ``=`` ``id``)``)`` ``+`\
+`  `[`geom_polygon`](https://rdrr.io/pkg/ggplot2/man/geom_polygon.html)`(``color ``=`` ``"white"``, linewidth ``=`` ``0.4``, alpha ``=`` ``0.8``)`` ``+`\
+`  `[`coord_fixed`](https://rdrr.io/pkg/ggplot2/man/coord_fixed.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 This is a grouped-path contract, not a GIS topology engine:
@@ -164,26 +162,26 @@ topology/hole repair outside clean ggplot2 built groups is deferred.
 
 \
 `# Area chart`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``economics``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
-`  `[`geom_area`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html)`(``fill ``=`` ``"steelblue"``, alpha ``=`` ``0.5``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``economics``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
+`  `[`geom_area`](https://rdrr.io/pkg/ggplot2/man/geom_ribbon.html)`(``fill ``=`` ``"steelblue"``, alpha ``=`` ``0.5``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Ribbon (confidence band)`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``economics``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
-`  `[`geom_ribbon`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html)`(`[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``ymin ``=`` ``unemploy`` ``-`` ``500``, ymax ``=`` ``unemploy`` ``+`` ``500``)``,`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``economics``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
+`  `[`geom_ribbon`](https://rdrr.io/pkg/ggplot2/man/geom_ribbon.html)`(`[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``ymin ``=`` ``unemploy`` ``-`` ``500``, ymax ``=`` ``unemploy`` ``+`` ``500``)``,`\
 `              alpha ``=`` ``0.3``)`` ``+`\
-`  `[`geom_line`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)``)`` ``|>`\
+`  `[`geom_line`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### Segments and reference lines
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mtcars``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``wt``, ``mpg``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`geom_hline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``yintercept ``=`` ``20``, linetype ``=`` ``"dashed"``, color ``=`` ``"red"``)`` ``+`\
-`  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``3``, linetype ``=`` ``"dotted"``, color ``=`` ``"blue"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mtcars``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``wt``, ``mpg``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`geom_hline`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html)`(``yintercept ``=`` ``20``, linetype ``=`` ``"dashed"``, color ``=`` ``"red"``)`` ``+`\
+`  `[`geom_vline`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html)`(``xintercept ``=`` ``3``, linetype ``=`` ``"dotted"``, color ``=`` ``"blue"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 `geom_segment` and `geom_abline` are also supported.
@@ -195,30 +193,30 @@ rendered by D3. No JavaScript statistics are needed.
 
 \
 `# Boxplot`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``class``, ``hwy``)``)`` ``+`\
-`  `[`geom_boxplot`](https://ggplot2.tidyverse.org/reference/geom_boxplot.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``class``, ``hwy``)``)`` ``+`\
+`  `[`geom_boxplot`](https://rdrr.io/pkg/ggplot2/man/geom_boxplot.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Violin`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``class``, ``hwy``, fill ``=`` ``class``)``)`` ``+`\
-`  `[`geom_violin`](https://ggplot2.tidyverse.org/reference/geom_violin.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``class``, ``hwy``, fill ``=`` ``class``)``)`` ``+`\
+`  `[`geom_violin`](https://rdrr.io/pkg/ggplot2/man/geom_violin.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Density`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``diamonds``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``price``, fill ``=`` ``cut``)``)`` ``+`\
-`  `[`geom_density`](https://ggplot2.tidyverse.org/reference/geom_density.html)`(``alpha ``=`` ``0.5``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``diamonds``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``price``, fill ``=`` ``cut``)``)`` ``+`\
+`  `[`geom_density`](https://rdrr.io/pkg/ggplot2/man/geom_density.html)`(``alpha ``=`` ``0.5``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 \
 `# Smooth (loess or lm)`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`geom_smooth`](https://ggplot2.tidyverse.org/reference/geom_smooth.html)`(``method ``=`` ``"loess"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`geom_smooth`](https://rdrr.io/pkg/ggplot2/man/geom_smooth.html)`(``method ``=`` ``"loess"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`\
 `` #> `geom_smooth()` using formula = 'y ~ x' ``
 
@@ -229,12 +227,11 @@ point-family (`POINT`, `MULTIPOINT`), and line-family (`LINESTRING`,
 `MULTILINESTRING`) geometries. Polygon-family choropleths and overlays
 render as D3 `path` marks; point-family rows render as `.geom-sf-point`
 marks; and line-family rows render as `.geom-sf-line` paths.
-[`geom_sf_text()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
-and
-[`geom_sf_label()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
-render labels at projected anchors aligned with those accepted sf
-families. This example uses the `nc` shapefile bundled with `sf` and
-renders county boundaries as D3 `path` marks.
+[`geom_sf_text()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) and
+[`geom_sf_label()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) render
+labels at projected anchors aligned with those accepted sf families.
+This example uses the `nc` shapefile bundled with `sf` and renders
+county boundaries as D3 `path` marks.
 
 \
 `has_sf`` ``<-`` `[`requireNamespace`](https://rdrr.io/r/base/ns-load.html)`(``"sf"``, quietly ``=`` ``TRUE``)`\
@@ -255,25 +252,24 @@ renders county boundaries as D3 `path` marks.
 `  ``sf_pkg`` ``<-`` `[`asNamespace`](https://rdrr.io/r/base/ns-internal.html)`(``"sf"``)`\
 `  ``nc`` ``<-`` ``sf_pkg``$``st_read``(`[`system.file`](https://rdrr.io/r/base/system.file.html)`(``"shape/nc.shp"``, package ``=`` ``"sf"``)``, quiet ``=`` ``TRUE``)`\
 \
-`  ``(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``nc``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``fill ``=`` ``AREA``)``)`` ``+`\
-`    `[`geom_sf`](https://ggplot2.tidyverse.org/reference/ggsf.html)`(``color ``=`` ``"white"``, linewidth ``=`` ``0.2``)`` ``+`\
-`    `[`scale_fill_gradient`](https://ggplot2.tidyverse.org/reference/scale_gradient.html)`(``low ``=`` ``"#eff3ff"``, high ``=`` ``"#08519c"``)`` ``+`\
-`    `[`labs`](https://ggplot2.tidyverse.org/reference/labs.html)`(``fill ``=`` ``"Area"``)``)`` ``|>`\
+`  ``(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``nc``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``fill ``=`` ``AREA``)``)`` ``+`\
+`    `[`geom_sf`](https://rdrr.io/pkg/ggplot2/man/ggsf.html)`(``color ``=`` ``"white"``, linewidth ``=`` ``0.2``)`` ``+`\
+`    `[`scale_fill_gradient`](https://rdrr.io/pkg/ggplot2/man/scale_gradient.html)`(``low ``=`` ``"#eff3ff"``, high ``=`` ``"#08519c"``)`` ``+`\
+`    `[`labs`](https://rdrr.io/pkg/ggplot2/man/labs.html)`(``fill ``=`` ``"Area"``)``)`` ``|>`\
 `    `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`` ``|>`\
 `    `[`d3_tooltip`](https://davidzenz.github.io/gg2d3/reference/d3_tooltip.md)`(``fields ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"NAME"``, ``"AREA"``)``)`` ``|>`\
 `    `[`d3_hover`](https://davidzenz.github.io/gg2d3/reference/d3_hover.md)`(``opacity ``=`` ``0.35``, stroke ``=`` ``"#111827"``, stroke_width ``=`` ``1.5``)`` ``|>`\
 `    `[`d3_brush`](https://davidzenz.github.io/gg2d3/reference/d3_brush.md)`(``fill ``=`` ``"#f59e0b"``, opacity ``=`` ``0.2``)`\
 `}`
 
-The [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
-support contract is intentionally explicit:
+The [`geom_sf()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) support
+contract is intentionally explicit:
 
 - Accepted families are polygon-family (`POLYGON`, `MULTIPOLYGON`),
   point-family (`POINT`, `MULTIPOINT`), and line-family (`LINESTRING`,
   `MULTILINESTRING`), including projected-anchor
-  [`geom_sf_text()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
-  and
-  [`geom_sf_label()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+  [`geom_sf_text()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) and
+  [`geom_sf_label()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html)
   annotations for those families.
 - known CRS inputs are normalized to WGS84 in R before serialization.
 - Missing CRS emits
@@ -298,9 +294,9 @@ support contract is intentionally explicit:
 Log, sqrt, and reverse transforms work as expected:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``diamonds``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``carat``, ``price``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``alpha ``=`` ``0.1``)`` ``+`\
-`  `[`scale_y_log10`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``diamonds``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``carat``, ``price``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``alpha ``=`` ``0.1``)`` ``+`\
+`  `[`scale_y_log10`](https://rdrr.io/pkg/ggplot2/man/scale_continuous.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### Date and datetime scales
@@ -315,10 +311,10 @@ temporal D3 scales. Axis tick labels use the format from ggplot2’s
 `  value ``=`` `[`cumsum`](https://rdrr.io/r/base/cumsum.html)`(`[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(``12``)``)`\
 `)`\
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``df``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``date``, ``value``)``)`` ``+`\
-`  `[`geom_line`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`scale_x_date`](https://ggplot2.tidyverse.org/reference/scale_date.html)`(``date_labels ``=`` ``"%b %Y"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``df``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``date``, ``value``)``)`` ``+`\
+`  `[`geom_line`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`scale_x_date`](https://rdrr.io/pkg/ggplot2/man/scale_date.html)`(``date_labels ``=`` ``"%b %Y"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 POSIXct (datetime) works the same way:
@@ -329,9 +325,9 @@ POSIXct (datetime) works the same way:
 `  temp ``=`` ``15`` ``+`` ``5`` ``*`` `[`sin`](https://rdrr.io/r/base/Trig.html)`(`[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``2`` ``*`` ``pi``, length.out ``=`` ``24``)``)`` ``+`` `[`rnorm`](https://rdrr.io/r/stats/Normal.html)`(``24``, sd ``=`` ``0.5``)`\
 `)`\
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``df``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``time``, ``temp``)``)`` ``+`\
-`  `[`geom_line`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)`` ``+`\
-`  `[`scale_x_datetime`](https://ggplot2.tidyverse.org/reference/scale_date.html)`(``date_labels ``=`` ``"%H:%M"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``df``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``time``, ``temp``)``)`` ``+`\
+`  `[`geom_line`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)`` ``+`\
+`  `[`scale_x_datetime`](https://rdrr.io/pkg/ggplot2/man/scale_date.html)`(``date_labels ``=`` ``"%H:%M"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 Timezone information from `scale_x_datetime(timezone = ...)` is
@@ -339,18 +335,18 @@ preserved in tooltips.
 
 ### Secondary axes
 
-Secondary axes are fully rendered — ticks, labels, and the axis title
-from
-[`sec_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html)
-all appear on the opposite side of the panel.
+Secondary axes use ggplot2-trained tick positions and labels, including
+their axis titles, on the opposite side of the panel. During zoom, these
+precomputed ticks move with the scale; new tick values are not generated
+dynamically.
 
 \
 `# Secondary axis showing unemployment in millions`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``economics``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
-`  `[`geom_line`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)`` ``+`\
-`  `[`scale_y_continuous`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)`(`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``economics``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``date``, ``unemploy``)``)`` ``+`\
+`  `[`geom_line`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)`` ``+`\
+`  `[`scale_y_continuous`](https://rdrr.io/pkg/ggplot2/man/scale_continuous.html)`(`\
 `    name ``=`` ``"Unemployment (thousands)"``,`\
-`    sec.axis ``=`` `[`sec_axis`](https://ggplot2.tidyverse.org/reference/sec_axis.html)`(``~`` ``.`` ``/`` ``1000``, name ``=`` ``"Millions"``)`\
+`    sec.axis ``=`` `[`sec_axis`](https://rdrr.io/pkg/ggplot2/man/sec_axis.html)`(``~`` ``.`` ``/`` ``1000``, name ``=`` ``"Millions"``)`\
 `  ``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
@@ -363,23 +359,23 @@ ggplot2’s own output.
 
 \
 `# Viridis continuous → colorbar legend`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``faithfuld``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``waiting``, ``eruptions``, fill ``=`` ``density``)``)`` ``+`\
-`  `[`geom_tile`](https://ggplot2.tidyverse.org/reference/geom_tile.html)`(``)`` ``+`\
-`  `[`scale_fill_viridis_c`](https://ggplot2.tidyverse.org/reference/scale_viridis.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``faithfuld``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``waiting``, ``eruptions``, fill ``=`` ``density``)``)`` ``+`\
+`  `[`geom_tile`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html)`(``)`` ``+`\
+`  `[`scale_fill_viridis_c`](https://rdrr.io/pkg/ggplot2/man/scale_viridis.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 `# Brewer discrete`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``, color ``=`` ``class``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`scale_color_brewer`](https://ggplot2.tidyverse.org/reference/scale_brewer.html)`(``palette ``=`` ``"Set2"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``, color ``=`` ``class``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`scale_color_brewer`](https://rdrr.io/pkg/ggplot2/man/scale_brewer.html)`(``palette ``=`` ``"Set2"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
 `# Manual`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mtcars``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``wt``, ``mpg``, color ``=`` `[`factor`](https://rdrr.io/r/base/factor.html)`(``cyl``)``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``size ``=`` ``3``)`` ``+`\
-`  `[`scale_color_manual`](https://ggplot2.tidyverse.org/reference/scale_manual.html)`(``values ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"4"`` ``=`` ``"#1b9e77"``, ``"6"`` ``=`` ``"#d95f02"``, ``"8"`` ``=`` ``"#7570b3"``)``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mtcars``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``wt``, ``mpg``, color ``=`` `[`factor`](https://rdrr.io/r/base/factor.html)`(``cyl``)``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``size ``=`` ``3``)`` ``+`\
+`  `[`scale_color_manual`](https://rdrr.io/pkg/ggplot2/man/scale_manual.html)`(``values ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"4"`` ``=`` ``"#1b9e77"``, ``"6"`` ``=`` ``"#d95f02"``, ``"8"`` ``=`` ``"#7570b3"``)``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ## Coordinates
@@ -389,9 +385,9 @@ ggplot2’s own output.
 Swaps x and y axes. All geoms and scales adapt automatically:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``class``, ``hwy``)``)`` ``+`\
-`  `[`geom_boxplot`](https://ggplot2.tidyverse.org/reference/geom_boxplot.html)`(``)`` ``+`\
-`  `[`coord_flip`](https://ggplot2.tidyverse.org/reference/coord_flip.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``class``, ``hwy``)``)`` ``+`\
+`  `[`geom_boxplot`](https://rdrr.io/pkg/ggplot2/man/geom_boxplot.html)`(``)`` ``+`\
+`  `[`coord_flip`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### coord_fixed
@@ -399,9 +395,9 @@ Swaps x and y axes. All geoms and scales adapt automatically:
 Enforces a fixed aspect ratio between x and y units:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mtcars``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``wt``, ``mpg``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`coord_fixed`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)`(``ratio ``=`` ``1``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mtcars``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``wt``, ``mpg``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`coord_fixed`](https://rdrr.io/pkg/ggplot2/man/coord_fixed.html)`(``ratio ``=`` ``1``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ## Faceting
@@ -411,17 +407,17 @@ Enforces a fixed aspect ratio between x and y units:
 Wraps panels into rows by one or more variables:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~``class``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`facet_wrap`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)`(``~``class``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 With free scales:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~``class``, scales ``=`` ``"free"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`facet_wrap`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)`(``~``class``, scales ``=`` ``"free"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ### facet_grid
@@ -429,17 +425,17 @@ With free scales:
 Lays out panels in a grid defined by row and column variables:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`facet_grid`](https://ggplot2.tidyverse.org/reference/facet_grid.html)`(``drv`` ``~`` ``cyl``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`facet_grid`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)`(``drv`` ``~`` ``cyl``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 Free scales work per-row (`"free_y"`) or per-column (`"free_x"`):
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`facet_grid`](https://ggplot2.tidyverse.org/reference/facet_grid.html)`(``drv`` ``~`` ``cyl``, scales ``=`` ``"free"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`facet_grid`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)`(``drv`` ``~`` ``cyl``, scales ``=`` ``"free"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 ## Legends
@@ -457,9 +453,9 @@ legend types are supported:
 Legends can be positioned with `theme(legend.position = ...)`:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``iris``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`theme`](https://ggplot2.tidyverse.org/reference/theme.html)`(``legend.position ``=`` ``"bottom"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``iris``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`theme`](https://rdrr.io/pkg/ggplot2/man/theme.html)`(``legend.position ``=`` ``"bottom"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 Use `theme(legend.position = "none")` to hide legends entirely.
@@ -472,11 +468,11 @@ a single legend automatically.
 gg2d3 translates ggplot2 theme elements to SVG styling:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mtcars``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``wt``, ``mpg``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`theme_minimal`](https://ggplot2.tidyverse.org/reference/ggtheme.html)`(``)`` ``+`\
-`  `[`ggtitle`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"Minimal theme"``)`` ``+`\
-`  `[`labs`](https://ggplot2.tidyverse.org/reference/labs.html)`(``subtitle ``=`` ``"Rendered with D3"``, caption ``=`` ``"Source: mtcars"``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mtcars``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``wt``, ``mpg``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`theme_minimal`](https://rdrr.io/pkg/ggplot2/man/ggtheme.html)`(``)`` ``+`\
+`  `[`ggtitle`](https://rdrr.io/pkg/ggplot2/man/labs.html)`(``"Minimal theme"``)`` ``+`\
+`  `[`labs`](https://rdrr.io/pkg/ggplot2/man/labs.html)`(``subtitle ``=`` ``"Rendered with D3"``, caption ``=`` ``"Source: mtcars"``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 Theme elements that are translated include:
@@ -494,8 +490,8 @@ Each function takes a widget and returns a widget, so they chain
 naturally:
 
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``iris``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``size ``=`` ``3``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``iris``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``size ``=`` ``3``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`` ``|>`\
 `  `[`d3_tooltip`](https://davidzenz.github.io/gg2d3/reference/d3_tooltip.md)`(``)`` ``|>`\
 `  `[`d3_hover`](https://davidzenz.github.io/gg2d3/reference/d3_hover.md)`(``)`` ``|>`\
@@ -614,19 +610,19 @@ observations in all linked widgets.
 `    group ``=`` ``"pkgdown_crosstalk_iris"`\
 `  ``)`\
 \
-`  ``p1`` ``<-`` `[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``iris``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
-`    `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``size ``=`` ``2``)`\
+`  ``p1`` ``<-`` `[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``iris``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``Sepal.Length``, ``Sepal.Width``, color ``=`` ``Species``)``)`` ``+`\
+`    `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``size ``=`` ``2``)`\
 `  ``p1``$``data`` ``<-`` ``shared`\
 \
-`  ``p2`` ``<-`` `[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``iris``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``Petal.Length``, ``Petal.Width``, color ``=`` ``Species``)``)`` ``+`\
-`    `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``size ``=`` ``2``)`\
+`  ``p2`` ``<-`` `[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``iris``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``Petal.Length``, ``Petal.Width``, color ``=`` ``Species``)``)`` ``+`\
+`    `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``size ``=`` ``2``)`\
 `  ``p2``$``data`` ``<-`` ``shared`\
 \
 `  ``w1`` ``<-`` `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``p1``)`` ``|>`` `[`d3_tooltip`](https://davidzenz.github.io/gg2d3/reference/d3_tooltip.md)`(``)`` ``|>`` `[`d3_brush`](https://davidzenz.github.io/gg2d3/reference/d3_brush.md)`(``)`\
 `  ``w2`` ``<-`` `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``p2``)`` ``|>`` `[`d3_tooltip`](https://davidzenz.github.io/gg2d3/reference/d3_tooltip.md)`(``)`` ``|>`` `[`d3_brush`](https://davidzenz.github.io/gg2d3/reference/d3_brush.md)`(``)`\
 \
-`  ``htmltools``::`[`tagList`](https://rstudio.github.io/htmltools/reference/tagList.html)`(`\
-`    ``htmltools``::`[`div`](https://rstudio.github.io/htmltools/reference/builder.html)`(`\
+`  ``htmltools``::`[`tagList`](https://rdrr.io/pkg/htmltools/man/tagList.html)`(`\
+`    ``htmltools``::`[`div`](https://rdrr.io/pkg/htmltools/man/builder.html)`(`\
 `      style ``=`` `[`paste`](https://rdrr.io/r/base/paste.html)`(`\
 `        ``"display: grid;"``,`\
 `        ``"grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));"``,`\
@@ -648,18 +644,18 @@ A realistic example combining multiple features:
 `# warning = FALSE: loess emits "neighborhood too small" / "pseudoinverse"`\
 `# notes when fit per (class × year) — some classes have <4 points per`\
 `# facet. The fit still renders; the messages are expected for this demo.`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``mpg``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``displ``, ``hwy``, color ``=`` ``class``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``size ``=`` ``2``)`` ``+`\
-`  `[`geom_smooth`](https://ggplot2.tidyverse.org/reference/geom_smooth.html)`(``method ``=`` ``"loess"``, se ``=`` ``TRUE``)`` ``+`\
-`  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~``year``)`` ``+`\
-`  `[`scale_color_brewer`](https://ggplot2.tidyverse.org/reference/scale_brewer.html)`(``palette ``=`` ``"Set2"``)`` ``+`\
-`  `[`labs`](https://ggplot2.tidyverse.org/reference/labs.html)`(`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``mpg``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``displ``, ``hwy``, color ``=`` ``class``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``size ``=`` ``2``)`` ``+`\
+`  `[`geom_smooth`](https://rdrr.io/pkg/ggplot2/man/geom_smooth.html)`(``method ``=`` ``"loess"``, se ``=`` ``TRUE``)`` ``+`\
+`  `[`facet_wrap`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)`(``~``year``)`` ``+`\
+`  `[`scale_color_brewer`](https://rdrr.io/pkg/ggplot2/man/scale_brewer.html)`(``palette ``=`` ``"Set2"``)`` ``+`\
+`  `[`labs`](https://rdrr.io/pkg/ggplot2/man/labs.html)`(`\
 `    title ``=`` ``"Engine displacement vs highway MPG"``,`\
 `    subtitle ``=`` ``"By vehicle class and model year"``,`\
 `    x ``=`` ``"Displacement (L)"``,`\
 `    y ``=`` ``"Highway MPG"`\
 `  ``)`` ``+`\
-`  `[`theme_minimal`](https://ggplot2.tidyverse.org/reference/ggtheme.html)`(``)``)`` ``|>`\
+`  `[`theme_minimal`](https://rdrr.io/pkg/ggplot2/man/ggtheme.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`` ``|>`\
 `  `[`d3_tooltip`](https://davidzenz.github.io/gg2d3/reference/d3_tooltip.md)`(``)`` ``|>`\
 `  `[`d3_hover`](https://davidzenz.github.io/gg2d3/reference/d3_hover.md)`(``)`` ``|>`\
@@ -678,7 +674,7 @@ outside normal rendering scope:
     emits a browser-console warning instead of rendering marks for that
     layer.
 3.  **R-level errors during build** — if
-    [`ggplot_build()`](https://ggplot2.tidyverse.org/reference/ggplot_build.html)
+    [`ggplot_build()`](https://rdrr.io/pkg/ggplot2/man/ggplot_build.html)
     itself errors (e.g., incompatible stat/geom combinations), the error
     is surfaced as an R condition before any D3 rendering is attempted.
 
@@ -686,9 +682,9 @@ outside normal rendering scope:
 `# Non-finite values: filtered with a single warning per layer;`\
 `# remaining points render with visible gaps`\
 `df`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``x ``=`` ``1``:``10``, y ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``:``4``, ``NA``, ``6``:``9``, ``NaN``)``)`\
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``df``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``x``, ``y``)``)`` ``+`\
-`  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
-`  `[`geom_line`](https://ggplot2.tidyverse.org/reference/geom_path.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``df``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``x``, ``y``)``)`` ``+`\
+`  `[`geom_point`](https://rdrr.io/pkg/ggplot2/man/geom_point.html)`(``)`` ``+`\
+`  `[`geom_line`](https://rdrr.io/pkg/ggplot2/man/geom_path.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \
@@ -703,9 +699,9 @@ outside normal rendering scope:
 `  y ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``1``, ``0.8``, ``0.1``, ``0.2``, ``1``, ``0.9``)`\
 `)`\
 \
-`(`[`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``poly_edges``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``x``, ``y``, group ``=`` ``group``, fill ``=`` ``group``)``)`` ``+`\
-`  `[`geom_polygon`](https://ggplot2.tidyverse.org/reference/geom_polygon.html)`(``color ``=`` ``"grey35"``, linewidth ``=`` ``0.4``, alpha ``=`` ``0.75``)`` ``+`\
-`  `[`coord_fixed`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)`(``)``)`` ``|>`\
+`(`[`ggplot`](https://rdrr.io/pkg/ggplot2/man/ggplot.html)`(``poly_edges``, `[`aes`](https://rdrr.io/pkg/ggplot2/man/aes.html)`(``x``, ``y``, group ``=`` ``group``, fill ``=`` ``group``)``)`` ``+`\
+`  `[`geom_polygon`](https://rdrr.io/pkg/ggplot2/man/geom_polygon.html)`(``color ``=`` ``"grey35"``, linewidth ``=`` ``0.4``, alpha ``=`` ``0.75``)`` ``+`\
+`  `[`coord_fixed`](https://rdrr.io/pkg/ggplot2/man/coord_fixed.html)`(``)``)`` ``|>`\
 `  `[`gg2d3`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)`(``)`
 
 \

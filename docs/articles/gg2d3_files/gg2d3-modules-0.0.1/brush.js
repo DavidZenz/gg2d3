@@ -28,6 +28,7 @@
    */
   var FALLBACK_INTERACTIVE_SELECTORS = [
     'circle.geom-point',
+    'path.geom-point',
     'rect.geom-bar',
     'rect.geom-rect',
     'path.geom-line',
@@ -485,11 +486,13 @@
       clippedGroup.selectAll(selector).each(function() {
         if (!isElementInPixelRect(this, pixelRect)) return;
 
-        var key = this.getAttribute('data-crosstalk-key');
-        if (key === null || key === '' || seen[key]) return;
-
-        seen[key] = true;
-        selectedKeys.push(key);
+        var ct = window.gg2d3.crosstalk;
+        var keys = ct && ct.keysForElement ? ct.keysForElement(this) : [this.getAttribute('data-crosstalk-key')];
+        keys.forEach(function(key) {
+          if (key === null || key === '' || seen[key]) return;
+          seen[key] = true;
+          selectedKeys.push(key);
+        });
       });
     });
 

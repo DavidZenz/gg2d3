@@ -12,7 +12,7 @@ normalize_ir <- function(ir) {
     warning("Unversioned transformed IR retains legacy scale semantics; regenerate with as_d3_ir() for corrected built-space scales.", call. = FALSE)
   }
   normalize_scale <- function(scale) {
-    for (key in c("domain", "breaks", "minor_breaks", "labels", "base", "sigma")) {
+    for (key in c("domain", "continuous_range", "breaks", "minor_breaks", "labels", "base", "sigma")) {
       if (!is.null(scale[[key]])) scale[[key]] <- unname(scale[[key]])
     }
     scale

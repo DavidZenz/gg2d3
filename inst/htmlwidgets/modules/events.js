@@ -22,6 +22,7 @@
    */
   const FALLBACK_INTERACTIVE_SELECTORS = [
     'circle.geom-point',         // geom_point
+    'path.geom-point',
     'rect.geom-bar',             // geom_bar
     'rect.geom-rect',            // geom_rect / geom_tile
     'path.geom-line',            // geom_line
@@ -532,7 +533,8 @@
         const legendKey = resolvedKey || elem.attr('data-legend-key');
         const legendLevel = elem.attr('data-legend-level') || '';
         const legendAesthetic = elem.attr('data-legend-aesthetic') || '';
-        const crosstalkKey = elem.attr('data-crosstalk-key');
+        const crosstalkKeysForMark = window.gg2d3.crosstalk && window.gg2d3.crosstalk.keysForElement
+          ? window.gg2d3.crosstalk.keysForElement(this) : [elem.attr('data-crosstalk-key')];
         const visible = isLegendKeyVisible(state, legendKey);
         const hoverMatch = hoverActive && legendKey === hoverKey;
         const hoverDim = hoverActive && !!legendKey && !hoverMatch;
@@ -562,7 +564,7 @@
         }
 
         if (hasCrosstalkSelection) {
-          const inLinkedSelection = !!(crosstalkKey && crosstalkKeys.has(String(crosstalkKey)));
+          const inLinkedSelection = crosstalkKeysForMark.some(key => key != null && crosstalkKeys.has(String(key)));
           effectiveOpacity = Math.min(effectiveOpacity, inLinkedSelection ? effectiveOpacity : 0.15);
         }
 

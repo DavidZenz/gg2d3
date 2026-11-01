@@ -139,7 +139,16 @@ gg2d3_ir_axis_breaks <- function(panel_params_axis, trans_name) {
 gg2d3_ir_scale_info <- function(scale_obj, panel_params_axis, axis_name) {
   if (scale_obj$is_discrete()) {
     domain <- scale_obj$get_limits()
+    # The trained categories do not encode the coordinate system's expansion
+    # or limits. ggplot2 positions category i at numeric coordinate i in this
+    # panel range; send both so SVG positions follow the built panel exactly.
+    panel_range <- gg2d3_continuous_range(panel_params_axis)
+    if (!is.numeric(panel_range) || length(panel_range) != 2L ||
+        any(!is.finite(panel_range)) || diff(panel_range) == 0) {
+      panel_range <- NULL
+    }
     return(list(type = "categorical", position_space = "built", domain = unname(domain),
+                continuous_range = unname(panel_range),
                 labels = gg2d3_ir_axis_breaks(panel_params_axis, NULL)$labels))
   }
 

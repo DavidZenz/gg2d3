@@ -35,11 +35,17 @@ as_d3_ir <- function(p, width = 640, height = 400,
   xscale_obj <- b$layout$panel_scales_x[[1]]
   yscale_obj <- b$layout$panel_scales_y[[1]]
 
+  source_keys <- attr(p, "gg2d3_source_keys", exact = TRUE)
   sf_coord_geometries <- list()
   sf_panel_geometries <- list()
 
   layers <- lapply(seq_along(b$data), function(i) {
     df <- b$data[[i]]
+    if (!is.null(source_keys) && ".gg2d3_key" %in% names(df)) {
+      df$`_crosstalkIndex` <- as.integer(df$.gg2d3_key)
+      df$`_crosstalkKey` <- unname(as.character(source_keys[df$`_crosstalkIndex`]))
+      df$.gg2d3_key <- NULL
+    }
 
     df <- gg2d3_ir_panel_positions(df, b$layout)
 
@@ -50,8 +56,9 @@ as_d3_ir <- function(p, width = 640, height = 400,
     cols <- intersect(keep_aes, names(df))
     aes <- gg2d3_ir_layer_aes(cols)
 
-    var_names <- gg2d3_ir_var_names(b$plot$mapping, layer_obj$mapping)
+    var_names <- gg2d3_ir_var_names(if (isTRUE(layer_obj$inherit.aes)) b$plot$mapping else NULL, layer_obj$mapping)
     source_data <- gg2d3_ir_layer_source_data(b$plot$data, layer_obj)
+    if (!is.null(source_keys) && "_crosstalkIndex" %in% names(df)) source_data <- b$plot$data
 
     g_params <- gg2d3_ir_layer_params(layer_obj, gcl)
     if (gcl == "GeomLabel" && !"linewidth" %in% names(df) && !is.null(g_params$linewidth)) {
@@ -256,6 +263,20 @@ as_d3_ir <- function(p, width = 640, height = 400,
         if ("alpha" %in% names(guide_data)) key$alpha <- guide_data$alpha[i]
         keys_list[[i]] <- key
       }
+      # Carry constant point styling into shape keys, without overriding mapped aesthetics.
+      if (identical(aes_name, "shape")) {
+        point_layers <- Filter(function(layer) identical(layer$geom, "point") &&
+          !is.null(layer$var_names$shape), layers)
+        if (length(point_layers)) {
+          point_layer <- point_layers[[1]]
+          for (i in seq_along(keys_list)) for (field in c("size", "stroke", "colour", "fill", "alpha")) {
+            value <- point_layer$params[[field]]
+            if (!is.null(value) && is.null(point_layer$var_names[[field]]) && is.null(keys_list[[i]][[field]])) {
+              keys_list[[i]][[field]] <- value
+            }
+          }
+        }
+      }
       colors_array <- NULL
       if (guide_type == "colorbar") {
         scale_domain <- tryCatch(scale_obj$get_limits(), error = function(e) c(0, 1))
@@ -287,6 +308,22 @@ as_d3_ir <- function(p, width = 640, height = 400,
   facets_ir <- facet_payload$facets
   panels_ir <- facet_payload$panels
 
+  # ggplot2's panel views use physical axes after coord_flip().
+  top_enabled <- if (is_flip) has_sec_y else has_sec_x
+  right_enabled <- if (is_flip) has_sec_x else has_sec_y
+  top_transform <- if (is_flip) y_trans_name else x_trans_name
+  right_transform <- if (is_flip) x_trans_name else y_trans_name
+  for (i in seq_along(panels_ir)) {
+    pp <- b$layout$panel_params[[i]]
+    if (top_enabled) panels_ir[[i]]$x2 <- gg2d3_ir_secondary_axis(pp$x.sec, top_transform)
+    if (right_enabled) panels_ir[[i]]$y2 <- gg2d3_ir_secondary_axis(pp$y.sec, right_transform)
+  }
+  secondary_x <- if (top_enabled) panels_ir[[1]]$x2 else NULL
+  secondary_y <- if (right_enabled) panels_ir[[1]]$y2 else NULL
+  if ((top_enabled && is.null(secondary_x)) || (right_enabled && is.null(secondary_y))) {
+    warning("A secondary axis could not be extracted and will not be rendered.", call. = FALSE)
+  }
+
   # Build reverse map: variable name -> aesthetic key (first layer wins on collision).
   # Lets tooltip lookups resolve user-supplied variable names (e.g. "wt") back
   # to the aesthetic key under which the value is actually stored ("x").
@@ -305,7 +342,7 @@ as_d3_ir <- function(p, width = 640, height = 400,
     width = width, height = height, padding = padding,
     coord  = c(list(type = coord_type, flip = is_flip, ratio = coord_ratio), polar_meta, sf_coord_meta),
     title  = b$plot$labels$title %||% "", subtitle = subtitle_text, caption = caption_text,
-    axes   = list(x = list(orientation = "bottom", label = x_label, tickLabels = x_tick_labels), y = list(orientation = "left",  label = y_label, tickLabels = y_tick_labels), x2 = if (has_sec_x) list(enabled = TRUE) else NULL, y2 = if (has_sec_y) list(enabled = TRUE) else NULL),
+    axes   = list(x = list(orientation = "bottom", label = x_label, tickLabels = x_tick_labels), y = list(orientation = "left",  label = y_label, tickLabels = y_tick_labels), x2 = secondary_x, y2 = secondary_y),
     facets = facets_ir, panels = panels_ir, scales = scales, layers = layers, guides = guides_ir, legend = list(enabled = TRUE, position = legend_position), theme = theme_ir,
     aes_by_var = aes_by_var
   )

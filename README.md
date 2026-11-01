@@ -184,10 +184,19 @@ fail before rendering.
 Changed plots redraw completely. Tooltips, hover, handlers, zoom, brush,
 and Crosstalk are reattached after redraw and resize. Local zoom/brush
 state resets; compatible legend filters and external Crosstalk
-selections are retained. Default tooltip content is escaped. Custom
-formatter output is trusted HTML; use `function(field, value) { ... }`
-for per-field formatting or `function(d) { ... }` for whole-row content.
-Legacy raw bodies receive `d`.
+selections are retained. Multi-row paths carry all member source keys
+and highlight when any member is selected; brush and legend selections
+broadcast the member keys. Aggregated or independently sourced marks
+stay unlinked when source identity is unavailable. Point shapes 0–6, 8,
+and 15–25 are supported (some are approximated); other codes fall back
+to circles with a browser warning. When multiple point layers with
+different fixed styles share a shape guide, its key uses the first
+mapped point layer’s style. Secondary axes use ggplot2-trained labels;
+zoom moves those ticks without generating new ones. Default tooltip
+content is escaped. Custom formatter output is trusted HTML; use
+`function(field, value) { ... }` for per-field formatting or
+`function(d) { ... }` for whole-row content. Legacy raw bodies receive
+`d`.
 
 The compatibility floor is R 4.1 and ggplot2 3.5.0. Package-check CI
 covers Linux, macOS, and Windows, with a separate browser gate requiring

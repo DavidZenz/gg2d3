@@ -59,6 +59,16 @@
       return xVal != null && yVal != null;
     });
 
+    function categoryBounds(d) {
+      const lower = num(get(d, 'xmin')), upper = num(get(d, 'xmax'));
+      if (Number.isFinite(lower) && Number.isFinite(upper)) {
+        return isBand ? window.gg2d3.scales.bandRectBounds(xScale, null, lower, upper) :
+          [xScale(lower), xScale(upper)];
+      }
+      const x = isBand ? xScale(val(get(d, aes.x))) : xScale(num(get(d, aes.x))) - bw / 2;
+      return [x, x + bw];
+    }
+
     // Check if data has ymin/ymax (for stacked bars)
     const hasStack = bars.length > 0 && get(bars[0], "ymin") != null && get(bars[0], "ymax") != null;
 
@@ -182,7 +192,7 @@
       // Horizontal bars: xScale=category (vertical), yScale=value (horizontal)
       sel.enter().append("rect")
         .attr("class", "geom-bar")
-        .attr("y", d => (isBand ? xScale(val(get(d, aes.x))) : xScale(num(get(d, aes.x))) - bw / 2))
+        .attr("y", d => Math.min.apply(null, categoryBounds(d)))
         .attr("x", d => {
           if (hasStack) {
             const yMinPos = yScale(num(get(d, "ymin")));
@@ -193,7 +203,7 @@
             return Math.min(yPos, baseline);
           }
         })
-        .attr("height", bw)
+        .attr("height", d => { const b = categoryBounds(d); return Math.abs(b[1] - b[0]); })
         .attr("width", d => {
           if (hasStack) {
             const yMinPos = yScale(num(get(d, "ymin")));
@@ -230,16 +240,16 @@
       // Normal vertical bars
       sel.enter().append("rect")
         .attr("class", "geom-bar")
-        .attr("x", d => (isBand ? xScale(val(get(d, aes.x))) : xScale(num(get(d, aes.x))) - bw / 2))
+        .attr("x", d => Math.min.apply(null, categoryBounds(d)))
         .attr("y", d => {
           if (hasStack) {
-            return yScale(num(get(d, "ymax")));
+            return Math.min(yScale(num(get(d, "ymin"))), yScale(num(get(d, "ymax"))));
           } else {
             const yPos = yScale(num(get(d, aes.y)));
             return Math.min(yPos, baseline);
           }
         })
-        .attr("width", bw)
+        .attr("width", d => { const b = categoryBounds(d); return Math.abs(b[1] - b[0]); })
         .attr("height", d => {
           if (hasStack) {
             const yMinPos = yScale(num(get(d, "ymin")));

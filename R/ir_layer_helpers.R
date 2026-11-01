@@ -24,7 +24,7 @@ gg2d3_ir_layer_keep_aes <- function() {
     "lower", "middle", "upper", "outliers", "notchupper", "notchlower",
     "width", "violinwidth", "density", "scaled", "count", "ncount", "ndensity",
     "weight", "stackpos", "binwidth", "countidx",
-    "row_id", ".sf_family"
+    "row_id", ".sf_family", "_crosstalkKey"
   )
 }
 

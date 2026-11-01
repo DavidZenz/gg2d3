@@ -21,6 +21,7 @@
    */
   const FALLBACK_INTERACTIVE_SELECTORS = [
     'circle.geom-point',
+    'path.geom-point',
     'rect.geom-bar',
     'rect.geom-rect',
     'path.geom-line',
@@ -135,14 +136,12 @@
       INTERACTIVE_SELECTORS.forEach(function(selector) {
         clippedGroup.selectAll(selector).each(function() {
           const elem = d3.select(this);
-          const crosstalkKey = elem.attr('data-crosstalk-key');
-          if (!crosstalkKey) return;
-
+          const keys = keysForElement(this);
           const legendKey = elem.attr('data-legend-key');
-          allKeys.add(crosstalkKey);
-          if (isLegendKeyVisible(legendState, legendKey)) {
-            visibleKeys.add(crosstalkKey);
-          }
+          keys.forEach(function(key) {
+            allKeys.add(key);
+            if (isLegendKeyVisible(legendState, legendKey)) visibleKeys.add(key);
+          });
         });
       });
     });
@@ -166,25 +165,49 @@
     }
   }
 
-  function crosstalkKeyIndex(d, fallbackIndex) {
-    if (d && d._sourceIndex !== null && d._sourceIndex !== undefined) {
-      const sourceIndex = Number(d._sourceIndex);
-      if (Number.isFinite(sourceIndex) && sourceIndex >= 0) return sourceIndex;
+  // Paths represent multiple rows. Preserve every source key and consider the
+  // path selected when any member is selected. Aggregated marks with no known
+  // source key remain unbound instead of borrowing an unrelated row index.
+  function keysForDatum(d, keyArray, fallbackIndex) {
+    const keys = [];
+    let hasExplicitIdentity = false;
+    function collect(value) {
+      if (!value || typeof value !== 'object') return;
+      if (Array.isArray(value)) { value.forEach(collect); return; }
+      if (Object.prototype.hasOwnProperty.call(value, '_crosstalkKey')) {
+        hasExplicitIdentity = true;
+        if (value._crosstalkKey != null) keys.push(String(value._crosstalkKey));
+      }
+      if (Array.isArray(value._polygonPoints)) value._polygonPoints.forEach(collect);
+      if (value.d && typeof value.d === 'object') collect(value.d);
     }
-    return fallbackIndex;
+    collect(d);
+    if (!hasExplicitIdentity && !keys.length) {
+      const first = Array.isArray(d) && d.length ? (d[0].d || d[0]) : d;
+      const index = first && first._sourceIndex != null ? Number(first._sourceIndex) : fallbackIndex;
+      if (Number.isFinite(index) && keyArray && keyArray[index] !== undefined) keys.push(String(keyArray[index]));
+    }
+    return Array.from(new Set(keys));
+  }
+
+  function keysForElement(element) {
+    const encoded = element.getAttribute('data-crosstalk-keys');
+    if (encoded) {
+      try { const keys = JSON.parse(encoded); if (Array.isArray(keys)) return keys.map(String); } catch (_) {}
+    }
+    const key = element.getAttribute('data-crosstalk-key');
+    return key == null ? [] : [String(key)];
   }
 
   function bindCrosstalkKeys(svg, keyArray) {
     svg.selectAll('.panel').each(function() {
-      const panel = d3.select(this);
-      const clippedGroup = panel.select('g[clip-path]');
+      const clippedGroup = d3.select(this).select('g[clip-path]');
       if (clippedGroup.empty()) return;
-
       INTERACTIVE_SELECTORS.forEach(function(selector) {
         clippedGroup.selectAll(selector).each(function(d, i) {
-          const rowIndex = crosstalkKeyIndex(d, i);
-          const key = keyArray && keyArray[rowIndex] !== undefined ? keyArray[rowIndex] : null;
-          d3.select(this).attr('data-crosstalk-key', key == null ? null : String(key));
+          const keys = keysForDatum(d, keyArray, i);
+          d3.select(this).attr('data-crosstalk-key', keys.length ? keys[0] : null)
+            .attr('data-crosstalk-keys', keys.length ? JSON.stringify(keys) : null);
         });
       });
     });
@@ -311,8 +334,7 @@
         clippedGroup.selectAll(selector).each(function() {
           const elem = d3.select(this);
 
-          const dataKey = elem.attr('data-crosstalk-key');
-          const isSelected = keySet.has(dataKey);
+          const isSelected = keysForElement(this).some(key => keySet.has(key));
 
           elem.style('opacity', isSelected ? 1.0 : 0.15);
         });
@@ -475,6 +497,7 @@
     clearSelection: clearSelection,
     connectBrush: connectBrush,
     selectByKeys: selectByKeys,
+    keysForElement: keysForElement,
     initShinyHandlers: initShinyHandlers
   };
 })();

@@ -100,8 +100,14 @@
   // Numeric bounds on a discrete ggplot axis are positions between category
   // centers. Tile centers keep the existing band-width contract.
   function bandRectBounds(scale, center, lower, upper) {
-    if (center != null && scale(center) !== undefined) return [scale(center), scale(center)+scale.bandwidth()];
     const domain = scale.domain();
+    if (domain.length && Number.isFinite(lower) && Number.isFinite(upper)) {
+      const range = scale.range();
+      const step = scale.step() * (range[1] >= range[0] ? 1 : -1);
+      const firstCenter = scale(domain[0]) + scale.bandwidth() / 2;
+      return [firstCenter + (lower - 1) * step, firstCenter + (upper - 1) * step];
+    }
+    if (center != null && scale(center) !== undefined) return [scale(center), scale(center)+scale.bandwidth()];
     function position(value) {
       if (value == null || !domain.length) return NaN;
       if (scale(value) !== undefined) return scale(value)+scale.bandwidth()/2;
@@ -174,10 +180,16 @@
       return;
     }
     const categorical = ['categorical','band','ordinal','discrete','point'].includes(desc.type);
-    const positions = categorical ? (breaks || desc.domain) : breaks;
-    if (positions && positions.length) axisGen.tickValues(positions);
-    if (positions && desc.labels && positions.length === desc.labels.length) {
-      const labels = new Map(positions.map(function(b,i){return [String(b),desc.labels[i]];}));
+    const allPositions = categorical ? (breaks || desc.domain) : breaks;
+    const range = desc.continuous_range && asArray(desc.continuous_range);
+    const positions = categorical && range && range.length === 2 && allPositions
+      ? allPositions.filter(function(value) {
+          const index = desc.domain.indexOf(value) + 1;
+          return index > 0 && index >= Math.min(range[0], range[1]) && index <= Math.max(range[0], range[1]);
+        }) : allPositions;
+    if (positions) axisGen.tickValues(positions);
+    if (allPositions && desc.labels && allPositions.length === desc.labels.length) {
+      const labels = new Map(allPositions.map(function(b,i){return [String(b),desc.labels[i]];}));
       axisGen.tickFormat(function(value){return labels.get(String(value)) || '';});
     } else if (desc.position_space === 'built' && desc.transform && !categorical) {
       axisGen.tickFormat(function(value){return formatValue(desc,value);});
@@ -330,6 +342,30 @@
         case "categorical":
         case "ordinal":
         case "discrete": {
+          // ggplot2 discrete positions are integers in an expanded continuous
+          // panel range, not a uniformly padded partition of the panel.
+          const builtRange = asArray(desc.continuous_range).map(Number);
+          if (desc.position_space === 'built' && domainArr.length &&
+              builtRange.length === 2 && builtRange.every(Number.isFinite) &&
+              builtRange[0] !== builtRange[1]) {
+            const band = d3.scaleBand().domain(domainArr).paddingInner(0.1).paddingOuter(0);
+            const setNativeRange = band.range.bind(band);
+            let physicalRange;
+            band.range = function(value) {
+              if (!arguments.length) return physicalRange.slice();
+              physicalRange = Array.from(value);
+              const unit = (physicalRange[1] - physicalRange[0]) / (builtRange[1] - builtRange[0]);
+              // The half-band is 0.45 category units (ggplot's default bar
+              // width); adding bandwidth/2 yields the exact category center.
+              setNativeRange([
+                physicalRange[0] + (0.55 - builtRange[0]) * unit,
+                physicalRange[0] + (domainArr.length + 0.45 - builtRange[0]) * unit
+              ]);
+              return band;
+            };
+            band.copy = function() { return createScale(desc, physicalRange); };
+            return band.range(rng);
+          }
           const band = d3.scaleBand().domain(domainArr).range(rng);
           if (desc.paddingInner != null || desc.paddingOuter != null) {
             if (desc.paddingInner != null && Number.isFinite(+desc.paddingInner)) band.paddingInner(+desc.paddingInner);

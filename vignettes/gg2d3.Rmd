@@ -57,7 +57,9 @@ polygon-family, point-family, and line-family `geom_sf()`, plus projected-anchor
 `geom_sf_text()` and `geom_sf_label()` annotations.
 All aesthetics that ggplot2 maps (color, fill, size, shape, alpha, linewidth)
 are carried through to D3.
-Detailed geometry caveats are described in the public support sections below.
+Point shapes 0–6, 8, and 15–25 are supported (some symbols are approximated);
+other codes fall back to circles with a browser warning. Detailed geometry
+caveats are described in the public support sections below.
 
 ## v1.13 validation and caveat summary
 
@@ -320,8 +322,9 @@ tooltips.
 
 ### Secondary axes
 
-Secondary axes are fully rendered — ticks, labels, and the axis title from
-`sec_axis()` all appear on the opposite side of the panel.
+Secondary axes use ggplot2-trained tick positions and labels, including their
+axis titles, on the opposite side of the panel. During zoom, these precomputed
+ticks move with the scale; new tick values are not generated dynamically.
 
 ```{r}
 # Secondary axis showing unemployment in millions

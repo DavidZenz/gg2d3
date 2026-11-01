@@ -182,6 +182,16 @@
     if (d && typeof d === 'object' && d.d && typeof d.d === 'object' && !Array.isArray(d.d)) {
       d = d.d;
     }
+    const layerNames = d && d._layerVarNames;
+    const layerAesByVar = layerNames && typeof layerNames === 'object'
+      ? Object.keys(layerNames).reduce(function(result, aesthetic) {
+          const name = layerNames[aesthetic];
+          if (typeof name === 'string' && name && !name.startsWith('_') && !aesthetic.startsWith('.')) {
+            result[name] = aesthetic === 'color' ? 'colour' : aesthetic;
+          }
+          return result;
+        }, {}) : null;
+    const effectiveAesByVar = layerAesByVar || (ir && ir.aes_by_var) || {};
     d = sanitizeTooltipDatum(d);
 
     // Determine which fields to show. Default prefers the ORIGINAL variable
@@ -195,7 +205,7 @@
       fields = specifiedFields.filter(k => !String(k).startsWith('_'));
     } else {
       const internalKeys = ['PANEL', 'group', 'SCALE_X', 'SCALE_Y'];
-      const aesByVarLocal = (ir && ir.aes_by_var) || {};
+      const aesByVarLocal = effectiveAesByVar;
       const varNames = Object.keys(aesByVarLocal);
       if (varNames.length > 0) {
         // Use variable names as the primary field list; the lookup below
@@ -228,7 +238,7 @@
     // aesthetic value (e.g. "#F8766D"). Without this:
     //   - `function(d) { return d.mpg + ' mpg'; }` returns "undefined mpg"
     //   - `d.Species` returns "#F8766D" instead of "setosa"
-    const aesByVar = (ir && ir.aes_by_var) || {};
+    const aesByVar = effectiveAesByVar;
 
     // Pre-build aesthetic → {resolvedValue → label} lookup from discrete guides.
     const aestheticLabelMap = {};
