@@ -30,8 +30,12 @@ d3_tooltip(widget, fields = NULL, formatter = NULL)
 - formatter:
 
   Optional JavaScript function as string for custom value formatting.
-  Function signature:
-  `function(field, value) { return formatted_string; }`
+  Function signatures:
+  `function(field, value) { return formatted_string; }` or
+  `function(d) { return content; }`. Custom formatter output is trusted
+  HTML. Default content is escaped. Legacy raw bodies receive the whole
+  row as `d`; use a complete function expression for per-field
+  formatting.
 
 ## Value
 
@@ -67,7 +71,7 @@ gg2d3(p) |> d3_tooltip(fields = c("mpg", "wt"))
 
 # Custom formatter
 gg2d3(p) |> d3_tooltip(
-  formatter = "if (field === 'mpg') return field + ': ' + value + ' mpg'; return field + ': ' + value;"
+  formatter = "function(field, value) { if (field === 'mpg') return field + ': ' + value + ' mpg'; return field + ': ' + value; }"
 )
 } # }
 ```

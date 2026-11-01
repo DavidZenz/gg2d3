@@ -43,6 +43,12 @@ clone.
   ggrepel-style placement.
 - The examples below describe the supported behavior and the relevant
   caveats where users encounter them.
+- pkgdown visual regression adds representative browser evidence through
+  named visual DOM region and live-payload checks, plus a D-05 full-page
+  PNG and JSON artifacts under `test_output/pkgdown-visual/`; see the
+  visual maintainer runbook
+  [d3-drawing-diagnostics.md](https://davidzenz.github.io/gg2d3/vignettes/d3-drawing-diagnostics.md)
+  for local/CI visual commands and skip interpretation.
 
 ## Features
 
@@ -113,7 +119,8 @@ annotation placement.
 
 ### Scales & Coordinates
 
-- Continuous and categorical x/y scales with full parity
+- Continuous and categorical x/y scales, including panel-specific free
+  facet domains
 - Advanced scale configuration: `breaks`, `minor_breaks`, `expand`, and
   `oob` (squish/censor) logic
 - Log, sqrt, and reverse scale transforms
@@ -162,12 +169,47 @@ gg2d3(p) |>
 - **Zoom & pan** — scroll to zoom, drag to pan (smooth transitions)
 - **Brush selection** — drag to select data regions (rectangular or
   axis-only)
-- **Animated Transitions** — smooth, object-constant enter/update/exit
-  animations
+- **Transitions** — configurable zoom-reset animation, respecting
+  reduced motion; changed data redraw completely
 - **Custom Handlers** — execute custom JavaScript on mark interaction
 - **Shiny Sync** — automatic synchronization of plot interactions with
   Shiny inputs
 - **Linked views** — Crosstalk integration for cross-widget brushing
+
+## Rendering and compatibility
+
+New IR uses `ir_version = 1`: numeric positions and domains are already
+in ggplot2 built space, while Date/POSIXct coordinates use epoch
+milliseconds. Log, sqrt, reverse, and parameterized pseudo-log positions
+are mapped once; initial ticks retain ggplot2 labels. Unknown custom
+inverse transforms can render built positions, but original-value
+interactions report an explicit limitation. Unversioned IR retains
+legacy interpretation; regenerate saved transformed IR with
+[`as_d3_ir()`](https://davidzenz.github.io/gg2d3/reference/as_d3_ir.md)
+to use the corrected scale contract. Malformed IR and unknown versions
+fail before rendering.
+
+Changed plots redraw completely. Tooltips, hover, handlers, zoom, brush,
+and Crosstalk are reattached after redraw and resize. Local zoom/brush
+state resets; compatible legend filters and external Crosstalk
+selections are retained. Multi-row paths carry all member source keys
+and highlight when any member is selected; brush and legend selections
+broadcast the member keys. Aggregated or independently sourced marks
+stay unlinked when source identity is unavailable. Point shapes 0–6, 8,
+and 15–25 are supported (some are approximated); other codes fall back
+to circles with a browser warning. When multiple point layers with
+different fixed styles share a shape guide, its key uses the first
+mapped point layer’s style. Secondary axes use ggplot2-trained labels;
+zoom moves those ticks without generating new ones. Default tooltip
+content is escaped. Custom formatter output is trusted HTML; use
+`function(field, value) { ... }` for per-field formatting or
+`function(d) { ... }` for whole-row content. Legacy raw bodies receive
+`d`.
+
+The compatibility floor is R 4.1 and ggplot2 3.5.0. Package-check CI
+covers Linux, macOS, and Windows, with a separate browser gate requiring
+a healthy spatial backend. This coverage does not imply parity with
+every ggplot2 feature.
 
 ## Troubleshooting
 

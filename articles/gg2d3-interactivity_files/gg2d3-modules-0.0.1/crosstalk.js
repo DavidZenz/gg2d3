@@ -21,6 +21,7 @@
    */
   const FALLBACK_INTERACTIVE_SELECTORS = [
     'circle.geom-point',
+    'path.geom-point',
     'rect.geom-bar',
     'rect.geom-rect',
     'path.geom-line',
@@ -135,14 +136,12 @@
       INTERACTIVE_SELECTORS.forEach(function(selector) {
         clippedGroup.selectAll(selector).each(function() {
           const elem = d3.select(this);
-          const crosstalkKey = elem.attr('data-crosstalk-key');
-          if (!crosstalkKey) return;
-
+          const keys = keysForElement(this);
           const legendKey = elem.attr('data-legend-key');
-          allKeys.add(crosstalkKey);
-          if (isLegendKeyVisible(legendState, legendKey)) {
-            visibleKeys.add(crosstalkKey);
-          }
+          keys.forEach(function(key) {
+            allKeys.add(key);
+            if (isLegendKeyVisible(legendState, legendKey)) visibleKeys.add(key);
+          });
         });
       });
     });
@@ -166,25 +165,49 @@
     }
   }
 
-  function crosstalkKeyIndex(d, fallbackIndex) {
-    if (d && d._sourceIndex !== null && d._sourceIndex !== undefined) {
-      const sourceIndex = Number(d._sourceIndex);
-      if (Number.isFinite(sourceIndex) && sourceIndex >= 0) return sourceIndex;
+  // Paths represent multiple rows. Preserve every source key and consider the
+  // path selected when any member is selected. Aggregated marks with no known
+  // source key remain unbound instead of borrowing an unrelated row index.
+  function keysForDatum(d, keyArray, fallbackIndex) {
+    const keys = [];
+    let hasExplicitIdentity = false;
+    function collect(value) {
+      if (!value || typeof value !== 'object') return;
+      if (Array.isArray(value)) { value.forEach(collect); return; }
+      if (Object.prototype.hasOwnProperty.call(value, '_crosstalkKey')) {
+        hasExplicitIdentity = true;
+        if (value._crosstalkKey != null) keys.push(String(value._crosstalkKey));
+      }
+      if (Array.isArray(value._polygonPoints)) value._polygonPoints.forEach(collect);
+      if (value.d && typeof value.d === 'object') collect(value.d);
     }
-    return fallbackIndex;
+    collect(d);
+    if (!hasExplicitIdentity && !keys.length) {
+      const first = Array.isArray(d) && d.length ? (d[0].d || d[0]) : d;
+      const index = first && first._sourceIndex != null ? Number(first._sourceIndex) : fallbackIndex;
+      if (Number.isFinite(index) && keyArray && keyArray[index] !== undefined) keys.push(String(keyArray[index]));
+    }
+    return Array.from(new Set(keys));
+  }
+
+  function keysForElement(element) {
+    const encoded = element.getAttribute('data-crosstalk-keys');
+    if (encoded) {
+      try { const keys = JSON.parse(encoded); if (Array.isArray(keys)) return keys.map(String); } catch (_) {}
+    }
+    const key = element.getAttribute('data-crosstalk-key');
+    return key == null ? [] : [String(key)];
   }
 
   function bindCrosstalkKeys(svg, keyArray) {
     svg.selectAll('.panel').each(function() {
-      const panel = d3.select(this);
-      const clippedGroup = panel.select('g[clip-path]');
+      const clippedGroup = d3.select(this).select('g[clip-path]');
       if (clippedGroup.empty()) return;
-
       INTERACTIVE_SELECTORS.forEach(function(selector) {
         clippedGroup.selectAll(selector).each(function(d, i) {
-          const rowIndex = crosstalkKeyIndex(d, i);
-          const key = keyArray && keyArray[rowIndex] !== undefined ? keyArray[rowIndex] : null;
-          d3.select(this).attr('data-crosstalk-key', key == null ? null : String(key));
+          const keys = keysForDatum(d, keyArray, i);
+          d3.select(this).attr('data-crosstalk-key', keys.length ? keys[0] : null)
+            .attr('data-crosstalk-keys', keys.length ? JSON.stringify(keys) : null);
         });
       });
     });
@@ -213,7 +236,21 @@
    * @param {Array} crosstalkKey - Array mapping data row indices to crosstalk keys
    * @param {string} crosstalkGroup - Crosstalk group name for linked widgets
    */
+  function detach(el) {
+    const meta = el._gg2d3_crosstalk;
+    if (meta && meta.sel && typeof meta.sel.close === 'function') meta.sel.close();
+    delete selectionHandles[el.id];
+    delete el._gg2d3_crosstalk;
+    el.removeAttribute('data-gg2d3-crosstalk-group');
+    if (window.gg2d3.events) {
+      window.gg2d3.events.onLegendChanged(el, 'crosstalk-sync', null);
+      window.gg2d3.events.setCrosstalkSelection(el, []);
+    }
+  }
+
   function init(el, crosstalkKey, crosstalkGroup) {
+    const previous = el._gg2d3_crosstalk;
+    const sameGroup = previous && previous.handleGroup === crosstalkGroup;
     if (!bind(el, crosstalkKey, crosstalkGroup)) {
       return;
     }
@@ -224,6 +261,10 @@
       return;
     }
 
+    if (sameGroup && previous.sel) {
+      applyCrosstalkSelection(el, previous.sel.value || []);
+      return;
+    }
     if (el._gg2d3_crosstalk.sel && typeof el._gg2d3_crosstalk.sel.close === 'function') {
       el._gg2d3_crosstalk.sel.close();
     }
@@ -253,14 +294,13 @@
     // Store references for later use
     el._gg2d3_crosstalk = Object.assign(el._gg2d3_crosstalk || {}, {
       sel: sel,
+      handleGroup: crosstalkGroup,
       crosstalkKey: crosstalkKey,
       crosstalkGroup: crosstalkGroup,
       syncLock: false
     });
 
-    if (window.gg2d3.events && window.gg2d3.events.applyLegendState) {
-      window.gg2d3.events.applyLegendState(el);
-    }
+    applyCrosstalkSelection(el, sel.value || []);
 
     if (window.gg2d3.events && window.gg2d3.events.onLegendChanged) {
       window.gg2d3.events.onLegendChanged(el, 'crosstalk-sync', function(payload) {
@@ -294,8 +334,7 @@
         clippedGroup.selectAll(selector).each(function() {
           const elem = d3.select(this);
 
-          const dataKey = elem.attr('data-crosstalk-key');
-          const isSelected = keySet.has(dataKey);
+          const isSelected = keysForElement(this).some(key => keySet.has(key));
 
           elem.style('opacity', isSelected ? 1.0 : 0.15);
         });
@@ -427,6 +466,8 @@
       return;
     }
 
+    if (el._gg2d3_shiny_handlers) return;
+    el._gg2d3_shiny_handlers = true;
     const elementId = el.id;
 
     // Register custom message handler: reset zoom
@@ -448,6 +489,7 @@
    * Export crosstalk module API
    */
   window.gg2d3.crosstalk = {
+    detach: detach,
     isAvailable: isAvailable,
     bind: bind,
     init: init,
@@ -455,6 +497,7 @@
     clearSelection: clearSelection,
     connectBrush: connectBrush,
     selectByKeys: selectByKeys,
+    keysForElement: keysForElement,
     initShinyHandlers: initShinyHandlers
   };
 })();

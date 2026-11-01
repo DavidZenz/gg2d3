@@ -15,6 +15,31 @@
     window.gg2d3 = {};
   }
 
+  const formatterCache = new WeakMap();
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+      return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch];
+    });
+  }
+
+  function getFormatter(config) {
+    if (!config.formatter) return null;
+    const src = String(config.formatter).trim();
+    const cached = formatterCache.get(config);
+    if (cached && cached.source === src) return cached.fn;
+    let fn = null;
+    try {
+      const expression = /^(?:async\s+)?function\b|^(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/.test(src);
+      fn = expression ? (new Function('return (' + src + ');'))() : new Function('d', src);
+      if (typeof fn !== 'function') throw new Error('formatter did not evaluate to a function');
+    } catch (e) {
+      console.warn('gg2d3: Invalid tooltip formatter function:', e);
+    }
+    formatterCache.set(config, {source:src, fn:fn});
+    return fn;
+  }
+
   /**
    * Get or create singleton tooltip div.
    * Creates a single shared tooltip element in document.body on first call.
@@ -157,6 +182,16 @@
     if (d && typeof d === 'object' && d.d && typeof d.d === 'object' && !Array.isArray(d.d)) {
       d = d.d;
     }
+    const layerNames = d && d._layerVarNames;
+    const layerAesByVar = layerNames && typeof layerNames === 'object'
+      ? Object.keys(layerNames).reduce(function(result, aesthetic) {
+          const name = layerNames[aesthetic];
+          if (typeof name === 'string' && name && !name.startsWith('_') && !aesthetic.startsWith('.')) {
+            result[name] = aesthetic === 'color' ? 'colour' : aesthetic;
+          }
+          return result;
+        }, {}) : null;
+    const effectiveAesByVar = layerAesByVar || (ir && ir.aes_by_var) || {};
     d = sanitizeTooltipDatum(d);
 
     // Determine which fields to show. Default prefers the ORIGINAL variable
@@ -166,10 +201,11 @@
     // formatter API (function(field, value)) is expected to receive.
     let fields;
     if (config.fields) {
-      fields = config.fields.filter(k => !String(k).startsWith('_'));
+      const specifiedFields = Array.isArray(config.fields) ? config.fields : [config.fields];
+      fields = specifiedFields.filter(k => !String(k).startsWith('_'));
     } else {
       const internalKeys = ['PANEL', 'group', 'SCALE_X', 'SCALE_Y'];
-      const aesByVarLocal = (ir && ir.aes_by_var) || {};
+      const aesByVarLocal = effectiveAesByVar;
       const varNames = Object.keys(aesByVarLocal);
       if (varNames.length > 0) {
         // Use variable names as the primary field list; the lookup below
@@ -193,22 +229,7 @@
     // Arity is detected from customFn.length. The string can be either a
     // full function expression ("function(...) {...}" or "(...) => ...")
     // or a raw body (treated as single-arg `d` for backward compat).
-    let customFn = null;
-    if (config.formatter) {
-      try {
-        const src = String(config.formatter).trim();
-        const looksLikeFnExpr = /^\s*(function\b|\(?\s*\w*\s*\)?\s*=>)/.test(src);
-        customFn = looksLikeFnExpr
-          ? (new Function('return (' + src + ');'))()
-          : new Function('d', src);
-        if (typeof customFn !== 'function') {
-          throw new Error('formatter did not evaluate to a function');
-        }
-      } catch (e) {
-        console.warn('gg2d3: Invalid tooltip formatter function:', e);
-        customFn = null;
-      }
-    }
+    const customFn = getFormatter(config);
 
     // Enrich the row so user formatters can refer to ORIGINAL variable
     // names (d.mpg, d.Species) as well as aesthetic names (d.x, d.y, d.colour).
@@ -217,7 +238,7 @@
     // aesthetic value (e.g. "#F8766D"). Without this:
     //   - `function(d) { return d.mpg + ' mpg'; }` returns "undefined mpg"
     //   - `d.Species` returns "#F8766D" instead of "setosa"
-    const aesByVar = (ir && ir.aes_by_var) || {};
+    const aesByVar = effectiveAesByVar;
 
     // Pre-build aesthetic → {resolvedValue → label} lookup from discrete guides.
     const aestheticLabelMap = {};
@@ -295,7 +316,7 @@
           formatted = customFn(field, value);
         } catch (e) {
           console.warn('gg2d3: tooltip formatter threw:', e);
-          formatted = `<strong>${field}:</strong> ${value}`;
+          formatted = `<strong>${escapeHtml(field)}:</strong> ${escapeHtml(value)}`;
         }
       } else {
         let displayValue = value;
@@ -304,10 +325,14 @@
           // Format temporal values as dates, not raw milliseconds
           displayValue = formatTemporalValue(value, temporalScale);
         } else if (typeof value === 'number') {
-          // Format numbers with up to 4 significant digits
-          displayValue = parseFloat(value.toPrecision(4));
+          const axis = /^(x|xmin|xmax|xend|xintercept)$/.test(aesField) ? 'x' :
+                       (/^(y|ymin|ymax|yend|yintercept)$/.test(aesField) ? 'y' : null);
+          const desc = axis && ir && ir.scales && ir.scales[axis];
+          const original = window.gg2d3.scales && desc
+            ? window.gg2d3.scales.toDataValue(desc, value) : value;
+          displayValue = original == null ? '[inverse unavailable]' : parseFloat(original.toPrecision(4));
         }
-        formatted = `<strong>${field}:</strong> ${displayValue}`;
+        formatted = `<strong>${escapeHtml(field)}:</strong> ${escapeHtml(displayValue)}`;
       }
 
       return `<div style="margin:1px 0">${formatted}</div>`;

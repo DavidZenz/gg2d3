@@ -18,12 +18,12 @@
       geom: 'point',
       aliases: ['point'],
       module: 'geoms/point.js',
-      renderSelectors: ['circle.geom-point'],
-      update: { type: 'selectors', selectors: ['circle.geom-point'] },
+      renderSelectors: ['circle.geom-point', 'path.geom-point'],
+      update: { type: 'selectors', selectors: ['circle.geom-point', 'path.geom-point'] },
       interactions: {
-        events: ['circle.geom-point'],
-        brush: ['circle.geom-point'],
-        crosstalk: ['circle.geom-point']
+        events: ['circle.geom-point', 'path.geom-point'],
+        brush: ['circle.geom-point', 'path.geom-point'],
+        crosstalk: ['circle.geom-point', 'path.geom-point']
       },
       privateFields: [],
       publicPayload: true

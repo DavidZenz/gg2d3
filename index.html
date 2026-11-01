@@ -90,6 +90,7 @@
 <li>The main and interactivity vignettes provide public examples for Cartesian geoms, ordinary polygons, SF maps and annotations, tooltips, hover, zoom, brush selection, and linked Crosstalk views.</li>
 <li>The support boundary is intentionally bounded: gg2d3 does not provide tile basemaps, slippy controls, JavaScript-side CRS reprojection, topology or hole repair, true geometry-overlap brushing, or ggrepel-style placement.</li>
 <li>The examples below describe the supported behavior and the relevant caveats where users encounter them.</li>
+<li>pkgdown visual regression adds representative browser evidence through named visual DOM region and live-payload checks, plus a D-05 full-page PNG and JSON artifacts under <code>test_output/pkgdown-visual/</code>; see the visual maintainer runbook <a href="vignettes/d3-drawing-diagnostics.html">d3-drawing-diagnostics.md</a> for local/CI visual commands and skip interpretation.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -150,7 +151,7 @@
 <h3 id="scales--coordinates">Scales &amp; Coordinates<a class="anchor" aria-label="anchor" href="#scales--coordinates"></a>
 </h3>
 <ul>
-<li>Continuous and categorical x/y scales with full parity</li>
+<li>Continuous and categorical x/y scales, including panel-specific free facet domains</li>
 <li>Advanced scale configuration: <code>breaks</code>, <code>minor_breaks</code>, <code>expand</code>, and <code>oob</code> (squish/censor) logic</li>
 <li>Log, sqrt, and reverse scale transforms</li>
 <li>Date and datetime (POSIXct) scales with timezone parity</li>
@@ -202,7 +203,7 @@
 <li>
 <strong>Brush selection</strong> — drag to select data regions (rectangular or axis-only)</li>
 <li>
-<strong>Animated Transitions</strong> — smooth, object-constant enter/update/exit animations</li>
+<strong>Transitions</strong> — configurable zoom-reset animation, respecting reduced motion; changed data redraw completely</li>
 <li>
 <strong>Custom Handlers</strong> — execute custom JavaScript on mark interaction</li>
 <li>
@@ -211,6 +212,13 @@
 <strong>Linked views</strong> — Crosstalk integration for cross-widget brushing</li>
 </ul>
 </div>
+</div>
+<div class="section level2">
+<h2 id="rendering-and-compatibility">Rendering and compatibility<a class="anchor" aria-label="anchor" href="#rendering-and-compatibility"></a>
+</h2>
+<p>New IR uses <code>ir_version = 1</code>: numeric positions and domains are already in ggplot2 built space, while Date/POSIXct coordinates use epoch milliseconds. Log, sqrt, reverse, and parameterized pseudo-log positions are mapped once; initial ticks retain ggplot2 labels. Unknown custom inverse transforms can render built positions, but original-value interactions report an explicit limitation. Unversioned IR retains legacy interpretation; regenerate saved transformed IR with <code><a href="reference/as_d3_ir.html">as_d3_ir()</a></code> to use the corrected scale contract. Malformed IR and unknown versions fail before rendering.</p>
+<p>Changed plots redraw completely. Tooltips, hover, handlers, zoom, brush, and Crosstalk are reattached after redraw and resize. Local zoom/brush state resets; compatible legend filters and external Crosstalk selections are retained. Multi-row paths carry all member source keys and highlight when any member is selected; brush and legend selections broadcast the member keys. Aggregated or independently sourced marks stay unlinked when source identity is unavailable. Point shapes 0–6, 8, and 15–25 are supported (some are approximated); other codes fall back to circles with a browser warning. When multiple point layers with different fixed styles share a shape guide, its key uses the first mapped point layer’s style. Secondary axes use ggplot2-trained labels; zoom moves those ticks without generating new ones. Default tooltip content is escaped. Custom formatter output is trusted HTML; use <code>function(field, value) { ... }</code> for per-field formatting or <code>function(d) { ... }</code> for whole-row content. Legacy raw bodies receive <code>d</code>.</p>
+<p>The compatibility floor is R 4.1 and ggplot2 3.5.0. Package-check CI covers Linux, macOS, and Windows, with a separate browser gate requiring a healthy spatial backend. This coverage does not imply parity with every ggplot2 feature.</p>
 </div>
 <div class="section level2">
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>

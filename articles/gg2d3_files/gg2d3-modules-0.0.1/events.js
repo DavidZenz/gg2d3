@@ -22,6 +22,7 @@
    */
   const FALLBACK_INTERACTIVE_SELECTORS = [
     'circle.geom-point',         // geom_point
+    'path.geom-point',
     'rect.geom-bar',             // geom_bar
     'rect.geom-rect',            // geom_rect / geom_tile
     'path.geom-line',            // geom_line
@@ -128,6 +129,7 @@
 
         entries.push({
           key: legendKey,
+          identity: JSON.stringify([guide.type, guide.source_variables || guide.title || '', aesthetics, String(level)]),
           aesthetic: primaryAesthetic,
           level: String(level),
           candidates: candidates
@@ -394,6 +396,14 @@
     dispatchLegend(el, 'legend:solo', payload);
   }
 
+  function prepareRedraw(el) {
+    const controller = getLegendController(el);
+    if (!controller) return;
+    if (controller.clickTimer) clearTimeout(controller.clickTimer);
+    controller.clickTimer = null;
+    controller.state.transient.hover = null;
+  }
+
   /**
    * Attach legend interaction state + semantic bus to widget.
    *
@@ -405,8 +415,16 @@
     if (svg.empty()) return null;
 
     const controller = getOrCreateLegendController(el);
+    const previousIdentity = new Map((controller.lookup || []).map(function(entry){return [entry.key,entry.identity];}));
     controller.options = options || {};
     controller.lookup = buildLegendLookup(controller.options);
+    const nextIdentity = new Map(controller.lookup.map(function(entry){return [entry.key,entry.identity];}));
+    const validKeys = new Set(controller.lookup.map(function(entry) { return entry.key; }));
+    controller.state.persistent.hidden.forEach(function(key) {
+      if (!validKeys.has(key) || (previousIdentity.has(key) && previousIdentity.get(key) !== nextIdentity.get(key))) controller.state.persistent.hidden.delete(key);
+    });
+    const solo = controller.state.persistent.solo;
+    if (!validKeys.has(solo) || (previousIdentity.has(solo) && previousIdentity.get(solo) !== nextIdentity.get(solo))) controller.state.persistent.solo = null;
 
     // Prevent duplicate namespaced handlers when renderValue/resize redraws.
     svg.selectAll('.legend-item').on('.legend', null);
@@ -515,7 +533,8 @@
         const legendKey = resolvedKey || elem.attr('data-legend-key');
         const legendLevel = elem.attr('data-legend-level') || '';
         const legendAesthetic = elem.attr('data-legend-aesthetic') || '';
-        const crosstalkKey = elem.attr('data-crosstalk-key');
+        const crosstalkKeysForMark = window.gg2d3.crosstalk && window.gg2d3.crosstalk.keysForElement
+          ? window.gg2d3.crosstalk.keysForElement(this) : [elem.attr('data-crosstalk-key')];
         const visible = isLegendKeyVisible(state, legendKey);
         const hoverMatch = hoverActive && legendKey === hoverKey;
         const hoverDim = hoverActive && !!legendKey && !hoverMatch;
@@ -545,7 +564,7 @@
         }
 
         if (hasCrosstalkSelection) {
-          const inLinkedSelection = !!(crosstalkKey && crosstalkKeys.has(String(crosstalkKey)));
+          const inLinkedSelection = crosstalkKeysForMark.some(key => key != null && crosstalkKeys.has(String(key)));
           effectiveOpacity = Math.min(effectiveOpacity, inLinkedSelection ? effectiveOpacity : 0.15);
         }
 
@@ -739,6 +758,7 @@
    * Export events module API
    */
   window.gg2d3.events = {
+    prepareRedraw: prepareRedraw,
     attachTooltips: attachTooltips,
     attachHover: attachHover,
     attachHandlers: attachHandlers,

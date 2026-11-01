@@ -28,6 +28,20 @@ The widget size defaults to the viewer/container size. Override with
 gg2d3(p, width = 800, height = 500)
 ```
 
+## Rendering updates and IR
+
+Changed plots redraw fully. Configured interactions return after redraw
+and resize, compatible legend filters remain active, and local
+zoom/brush reset. New
+[`as_d3_ir()`](https://davidzenz.github.io/gg2d3/reference/as_d3_ir.md)
+output declares version 1 and panel-specific scale descriptors. Numeric
+positions are already transformed by ggplot2, so D3 maps them linearly
+to pixels; temporal coordinates remain epoch milliseconds. Initial axis
+labels are paired with ggplot2 breaks. Unversioned lists retain legacy
+interpretation; regenerate saved transformed IR for corrected scales.
+Unknown custom inverses are explicit limitations for original-value
+interactions.
+
 ## Supported geoms
 
 gg2d3 supports the core Cartesian geoms below, ordinary
@@ -39,8 +53,10 @@ projected-anchor
 and
 [`geom_sf_label()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
 annotations. All aesthetics that ggplot2 maps (color, fill, size, shape,
-alpha, linewidth) are carried through to D3. Detailed geometry caveats
-are described in the public support sections below.
+alpha, linewidth) are carried through to D3. Point shapes 0–6, 8, and
+15–25 are supported (some symbols are approximated); other codes fall
+back to circles with a browser warning. Detailed geometry caveats are
+described in the public support sections below.
 
 ## v1.13 validation and caveat summary
 
@@ -367,10 +383,10 @@ preserved in tooltips.
 
 ### Secondary axes
 
-Secondary axes are fully rendered — ticks, labels, and the axis title
-from
-[`sec_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html)
-all appear on the opposite side of the panel.
+Secondary axes use ggplot2-trained tick positions and labels, including
+their axis titles, on the opposite side of the panel. During zoom, these
+precomputed ticks move with the scale; new tick values are not generated
+dynamically.
 
 ``` r
 

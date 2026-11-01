@@ -15,19 +15,18 @@
     const aes = layer.aes || {};
     const data = layer.data || [];
 
-    const xRange = xScale.range();
-    const x0 = Math.min(xRange[0], xRange[1]);
-    const x1 = Math.max(xRange[0], xRange[1]);
+    const flip = !!options.flip;
+    const extent = flip ? options.plotHeight : options.plotWidth;
 
     const lines = g.selectAll("line.geom-hline")
       .data(data)
       .enter()
       .append("line")
       .attr("class", "geom-hline")
-      .attr("x1", x0)
-      .attr("x2", x1)
-      .attr("y1", d => yScale(d[aes.yintercept || "yintercept"]))
-      .attr("y2", d => yScale(d[aes.yintercept || "yintercept"]))
+      .attr("x1", d => flip ? yScale(d[aes.yintercept || "yintercept"]) : 0)
+      .attr("x2", d => flip ? yScale(d[aes.yintercept || "yintercept"]) : extent)
+      .attr("y1", d => flip ? 0 : yScale(d[aes.yintercept || "yintercept"]))
+      .attr("y2", d => flip ? extent : yScale(d[aes.yintercept || "yintercept"]))
       .attr("stroke", d => strokeColor(d))
       .attr("stroke-width", d => d.linewidth || params.linewidth || 0.5)
       .attr("stroke-dasharray", d => window.gg2d3.helpers.getDashArray(d.linetype || params.linetype))
@@ -45,19 +44,18 @@
     const aes = layer.aes || {};
     const data = layer.data || [];
 
-    const yRange = yScale.range();
-    const y0 = Math.min(yRange[0], yRange[1]);
-    const y1 = Math.max(yRange[0], yRange[1]);
+    const flip = !!options.flip;
+    const extent = flip ? options.plotWidth : options.plotHeight;
 
     const lines = g.selectAll("line.geom-vline")
       .data(data)
       .enter()
       .append("line")
       .attr("class", "geom-vline")
-      .attr("x1", d => xScale(d[aes.xintercept || "xintercept"]))
-      .attr("x2", d => xScale(d[aes.xintercept || "xintercept"]))
-      .attr("y1", y0)
-      .attr("y2", y1)
+      .attr("x1", d => flip ? 0 : xScale(d[aes.xintercept || "xintercept"]))
+      .attr("x2", d => flip ? extent : xScale(d[aes.xintercept || "xintercept"]))
+      .attr("y1", d => flip ? xScale(d[aes.xintercept || "xintercept"]) : 0)
+      .attr("y2", d => flip ? xScale(d[aes.xintercept || "xintercept"]) : extent)
       .attr("stroke", d => strokeColor(d))
       .attr("stroke-width", d => d.linewidth || params.linewidth || 0.5)
       .attr("stroke-dasharray", d => window.gg2d3.helpers.getDashArray(d.linetype || params.linetype))
@@ -133,10 +131,11 @@
       if (uniquePoints.length < 2) return null;
 
       return {
-        x1: xScale(uniquePoints[0].x),
-        y1: yScale(uniquePoints[0].y),
-        x2: xScale(uniquePoints[1].x),
-        y2: yScale(uniquePoints[1].y)
+        points: uniquePoints.slice(0, 2),
+        x1: options.flip ? yScale(uniquePoints[0].y) : xScale(uniquePoints[0].x),
+        y1: options.flip ? xScale(uniquePoints[0].x) : yScale(uniquePoints[0].y),
+        x2: options.flip ? yScale(uniquePoints[1].y) : xScale(uniquePoints[1].x),
+        y2: options.flip ? xScale(uniquePoints[1].x) : yScale(uniquePoints[1].y)
       };
     }
 
@@ -148,6 +147,7 @@
       .each(function(d) {
         const coords = getAblineCoords(d);
         if (coords) {
+          this.__gg2d3_abline_points = coords.points;
           d3.select(this)
             .attr("x1", coords.x1)
             .attr("y1", coords.y1)

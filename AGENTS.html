@@ -96,12 +96,20 @@
 </div>
 <div class="section level2">
 <h2 id="current-feature-support">Current Feature Support<a class="anchor" aria-label="anchor" href="#current-feature-support"></a></h2>
-<p><strong>Geoms:</strong> point, line/path, bar/col, rect/tile, text</p>
-<p><strong>Supported:</strong> - Continuous &amp; categorical scales - Axes with titles - Color/fill aesthetics - Theme translation (backgrounds, grids, axes) - Stacked bars - Basic coord_flip</p>
+<p>Core Cartesian points, lines/paths, bars, rects/tiles, text/labels, polygons, areas/ribbons, intervals, statistical geoms and reference geoms are registered under <code>inst/htmlwidgets/modules/geoms/</code>. Facets, interactive legends, temporal scales, coordinate flip/fixed/polar, and sf polygon/point/line families and projected annotations have focused coverage. See README/vignettes for limits.</p>
 </div>
 <div class="section level2">
-<h2 id="known-limitations">Known Limitations<a class="anchor" aria-label="anchor" href="#known-limitations"></a></h2>
-<p>Documented in <code>vignettes/d3-drawing-diagnostics.md</code>: - No legends or facets - geom_path sorts by x (breaks intentional ordering) - Bar charts assume domain includes zero - coord_flip puts axes on wrong sides - Limited text options (no rotation/alignment)</p>
+<h2 id="ir-and-lifecycle-contract">IR And Lifecycle Contract<a class="anchor" aria-label="anchor" href="#ir-and-lifecycle-contract"></a></h2>
+<ul><li>New IR declares <code>ir_version = 1</code> and <code>position_space = "built"</code> on positional scales. Numeric data and ranges are already transformed; map them linearly. Date/POSIXct use epoch milliseconds. Retain inverse metadata for labels/bounds.</li>
+<li>Panels carry their own scale descriptors, breaks and labels. Resolve rows via PANEL/SCALE_X/SCALE_Y; never map all categories through the first panel.</li>
+<li>Unversioned direct IR retains legacy interpretation. Validate both input paths and keep normalization separate from <code><a href="reference/validate_ir.html">validate_ir()</a></code>’s unchanged return value.</li>
+<li>Changed payloads redraw fully. The widget binding owns interaction attachment; R helpers only configure <code>widget$x$interactivity</code>. Redraw/resize reset local zoom/brush and retain compatible legend filters and external linked selection.</li>
+<li>Default tooltip content must be escaped. Explicit formatter HTML is trusted.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="validation-and-known-limitations">Validation And Known Limitations<a class="anchor" aria-label="anchor" href="#validation-and-known-limitations"></a></h2>
+<p>Run <code>Rscript tools/spatial-preflight.R</code> before spatial release checks. Backend errors must retain their cause rather than classifying every geometry invalid. Use <code>GG2D3_BROWSER_VISUAL_SMOKE=true</code> and <code>GG2D3_BROWSER_VISUAL_CI=true</code> with <code>NOT_CRAN=true</code> for strict browser checks. Artifacts belong under <code>test_output/</code>. The CI floor is R 4.1 / ggplot2 3.5.0; release R is checked on three OSes.</p>
+<p><code>geom_path()</code> preserves row order; legends and facets are supported. Remaining limits include compound polygon holes/topology repair, repelled/rich text, projection-aware sf zoom, arbitrary custom inverse transforms, and animated incremental data joins. Preserve Phase 61’s separate polygon-hole scope.</p>
 </div>
 </div>
 

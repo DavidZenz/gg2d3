@@ -29,7 +29,9 @@ gg2d3(x, width = NULL, height = NULL, elementId = NULL)
 
 - x:
 
-  ggplot object or IR list from as_d3_ir()
+  ggplot object or IR list from as_d3_ir(). New IR is version 1;
+  unversioned lists retain legacy scale semantics. Regenerate
+  transformed legacy IR with as_d3_ir() for corrected scale behavior.
 
 - width:
 
@@ -50,3 +52,8 @@ behavior, ordinary label placement, sf annotation placement,
 path-following text, and map features are described in the package
 vignettes. v1.13 browser validation is R/testthat/chromote based and may
 skip cleanly when optional local tooling is unavailable.
+
+Changed payloads are redrawn. Configured interactions are reattached
+after rendering and resizing; local zoom and brush reset, while
+compatible legend filters and external Crosstalk selection are retained.
+Width and height follow the actual widget container.

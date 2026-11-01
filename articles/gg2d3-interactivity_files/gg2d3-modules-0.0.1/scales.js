@@ -57,6 +57,8 @@
    */
   function applyTemporalAxisFormat(axisGen, breaks, scaleDesc) {
     if (!scaleDesc) return;
+    scaleDesc = normalizeDescriptor(scaleDesc);
+    breaks = breaks == null ? null : asArray(breaks);
     var transform = scaleDesc.transform;
     if (!isTemporalTransform(transform)) return;
 
@@ -79,6 +81,118 @@
         axisGen.tickFormat(useUtc ? d3.utcFormat(fmt) : d3.timeFormat(fmt));
       }
       // else: let D3 auto-format with its default multi-scale formatter
+    }
+  }
+
+  // htmlwidgets auto-unboxes atomic vectors of length one.
+  function asArray(value) { return value == null ? [] : (Array.isArray(value) ? value : [value]); }
+  function normalizeDescriptor(desc) {
+    if (!desc) return desc;
+    const result = Object.assign({}, desc);
+    ['domain','breaks','minor_breaks','labels'].forEach(function(key) {
+      if (result[key] != null) result[key] = asArray(result[key]);
+    });
+    return result;
+  }
+
+  const inverseWarnings = new Set();
+
+  // Numeric bounds on a discrete ggplot axis are positions between category
+  // centers. Tile centers keep the existing band-width contract.
+  function bandRectBounds(scale, center, lower, upper) {
+    const domain = scale.domain();
+    if (domain.length && Number.isFinite(lower) && Number.isFinite(upper)) {
+      const range = scale.range();
+      const step = scale.step() * (range[1] >= range[0] ? 1 : -1);
+      const firstCenter = scale(domain[0]) + scale.bandwidth() / 2;
+      return [firstCenter + (lower - 1) * step, firstCenter + (upper - 1) * step];
+    }
+    if (center != null && scale(center) !== undefined) return [scale(center), scale(center)+scale.bandwidth()];
+    function position(value) {
+      if (value == null || !domain.length) return NaN;
+      if (scale(value) !== undefined) return scale(value)+scale.bandwidth()/2;
+      const number = Number(value), range = scale.range();
+      const step = scale.step() * (range[1] >= range[0] ? 1 : -1);
+      return Number.isFinite(number) ? scale(domain[0])+scale.bandwidth()/2+(number-1)*step : NaN;
+    }
+    return [position(lower),position(upper)];
+  }
+
+  function panelDescriptor(ir, panel, axis) {
+    const desc = Object.assign({}, ir.scales[axis], panel && panel[axis+'_scale']);
+    if (!panel) return normalizeDescriptor(desc);
+    if (panel[axis+'_range'] != null) desc.domain = panel[axis+'_range'];
+    if (panel[axis+'_breaks'] != null) desc.breaks = panel[axis+'_breaks'];
+    if (panel[axis+'_minor_breaks'] != null) desc.minor_breaks = panel[axis+'_minor_breaks'];
+    if (panel[axis+'_labels'] != null) desc.labels = panel[axis+'_labels'];
+    return normalizeDescriptor(desc);
+  }
+
+  function canInvert(desc) {
+    if (!desc || desc.position_space !== 'built') return true;
+    const supported = !desc.transform || ['identity','log10','log2','log','sqrt','reverse','symlog','date','time','datetime'].includes(desc.transform);
+    if (!supported) toDataValue(desc, 0);
+    return supported;
+  }
+
+  // The scale inverse returns built coordinates; this is the separate
+  // conversion to original data units. Never execute serialized R code.
+  function toDataValue(desc, value) {
+    const v = value instanceof Date ? +value : value;
+    if (!desc || desc.position_space !== 'built' || !desc.transform) return v;
+    switch (desc.transform) {
+      case 'identity': case 'date': case 'time': case 'datetime': return v;
+      case 'log10': return Math.pow(10, v);
+      case 'log2': return Math.pow(2, v);
+      case 'log': return Math.pow(desc.base || Math.E, v);
+      case 'sqrt': return v < 0 ? null : v * v;
+      case 'reverse': return -v;
+      case 'symlog': return 2 * (desc.sigma == null ? 0.5 : desc.sigma) * Math.sinh(v * Math.log(desc.base || Math.E));
+      default:
+        if (!inverseWarnings.has(desc.transform)) {
+          inverseWarnings.add(desc.transform);
+          console.warn('gg2d3: inverse conversion is unavailable for transform "' + desc.transform + '"; original-value interactions are unavailable.');
+        }
+        return null;
+    }
+  }
+
+  function formatValue(desc, value) {
+    if (desc && isTemporalTransform(desc.transform)) {
+      const date = new Date(value);
+      if (desc.timezone && desc.timezone !== 'UTC') {
+        const opts = {timeZone:desc.timezone, year:'numeric', month:'short', day:'numeric'};
+        if (desc.transform !== 'date') Object.assign(opts, {hour:'2-digit',minute:'2-digit'});
+        return new Intl.DateTimeFormat('en-US', opts).format(date);
+      }
+      return d3.utcFormat(translateFormat(desc.format) || (desc.transform === 'date' ? '%Y-%m-%d' : '%Y-%m-%d %H:%M'))(date);
+    }
+    const original = toDataValue(desc, value);
+    return original == null || !Number.isFinite(+original) ? '' : d3.format('.4~g')(original);
+  }
+
+  function applyAxisFormat(axisGen, breaks, desc) {
+    if (!desc) return;
+    desc = normalizeDescriptor(desc);
+    breaks = breaks == null ? null : asArray(breaks);
+    if (isTemporalTransform(desc.transform)) {
+      applyTemporalAxisFormat(axisGen, breaks, desc);
+      return;
+    }
+    const categorical = ['categorical','band','ordinal','discrete','point'].includes(desc.type);
+    const allPositions = categorical ? (breaks || desc.domain) : breaks;
+    const range = desc.continuous_range && asArray(desc.continuous_range);
+    const positions = categorical && range && range.length === 2 && allPositions
+      ? allPositions.filter(function(value) {
+          const index = desc.domain.indexOf(value) + 1;
+          return index > 0 && index >= Math.min(range[0], range[1]) && index <= Math.max(range[0], range[1]);
+        }) : allPositions;
+    if (positions) axisGen.tickValues(positions);
+    if (allPositions && desc.labels && allPositions.length === desc.labels.length) {
+      const labels = new Map(allPositions.map(function(b,i){return [String(b),desc.labels[i]];}));
+      axisGen.tickFormat(function(value){return labels.get(String(value)) || '';});
+    } else if (desc.position_space === 'built' && desc.transform && !categorical) {
+      axisGen.tickFormat(function(value){return formatValue(desc,value);});
     }
   }
 
@@ -134,6 +248,7 @@
    * - Threshold: quantize, quantile, threshold
    */
   function createScale(desc, range) {
+    desc = normalizeDescriptor(desc);
     const rng = Array.isArray(range) ? range : [0, 1];
     if (!desc) return d3.scaleLinear().domain([0, 1]).range(rng);
 
@@ -227,6 +342,30 @@
         case "categorical":
         case "ordinal":
         case "discrete": {
+          // ggplot2 discrete positions are integers in an expanded continuous
+          // panel range, not a uniformly padded partition of the panel.
+          const builtRange = asArray(desc.continuous_range).map(Number);
+          if (desc.position_space === 'built' && domainArr.length &&
+              builtRange.length === 2 && builtRange.every(Number.isFinite) &&
+              builtRange[0] !== builtRange[1]) {
+            const band = d3.scaleBand().domain(domainArr).paddingInner(0.1).paddingOuter(0);
+            const setNativeRange = band.range.bind(band);
+            let physicalRange;
+            band.range = function(value) {
+              if (!arguments.length) return physicalRange.slice();
+              physicalRange = Array.from(value);
+              const unit = (physicalRange[1] - physicalRange[0]) / (builtRange[1] - builtRange[0]);
+              // The half-band is 0.45 category units (ggplot's default bar
+              // width); adding bandwidth/2 yields the exact category center.
+              setNativeRange([
+                physicalRange[0] + (0.55 - builtRange[0]) * unit,
+                physicalRange[0] + (domainArr.length + 0.45 - builtRange[0]) * unit
+              ]);
+              return band;
+            };
+            band.copy = function() { return createScale(desc, physicalRange); };
+            return band.range(rng);
+          }
           const band = d3.scaleBand().domain(domainArr).range(rng);
           if (desc.paddingInner != null || desc.paddingOuter != null) {
             if (desc.paddingInner != null && Number.isFinite(+desc.paddingInner)) band.paddingInner(+desc.paddingInner);
@@ -270,6 +409,11 @@
       }
     };
 
+    // ggplot_build() already transformed numeric positions and ranges.
+    if (desc.position_space === 'built' && type === 'continuous' && !isTemporalTransform(transform)) {
+      return d3.scaleLinear().domain(numericDomain).range(rng);
+    }
+
     // Transform takes priority over type for continuous scales
     if (transform && transform !== 'identity') {
       const fromTransform = buildScale(transform);
@@ -311,7 +455,15 @@
    * Exported scale factory
    */
   window.gg2d3.scales = {
+    asArray: asArray,
+    normalizeDescriptor: normalizeDescriptor,
     createScale: createScale,
+    bandRectBounds: bandRectBounds,
+    panelDescriptor: panelDescriptor,
+    canInvert: canInvert,
+    toDataValue: toDataValue,
+    formatValue: formatValue,
+    applyAxisFormat: applyAxisFormat,
     convertColor: convertColor,
     translateFormat: translateFormat,
     isTemporalTransform: isTemporalTransform,

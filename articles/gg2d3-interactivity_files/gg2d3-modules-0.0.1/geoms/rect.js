@@ -59,12 +59,17 @@
         hasBound(d, aes.ymin) && hasBound(d, aes.ymax);
     }
 
+    function bandBounds(d, axis, scale) {
+      return window.gg2d3.scales.bandRectBounds(scale, val(get(d,aes[axis])),
+        val(get(d,aes[axis+'min'])), val(get(d,aes[axis+'max'])));
+    }
+
     function scaledRectBoundsAreFinite(d) {
       const xValues = isXBand
-        ? [xScale(bandValue(d, aes.x, aes.xmin)), xScale.bandwidth()]
+        ? bandBounds(d, 'x', xScale)
         : [xScale(num(get(d, aes.xmin))), xScale(num(get(d, aes.xmax)))];
       const yValues = isYBand
-        ? [yScale(bandValue(d, aes.y, aes.ymin)), yScale.bandwidth()]
+        ? bandBounds(d, 'y', yScale)
         : [yScale(num(get(d, aes.ymin))), yScale(num(get(d, aes.ymax)))];
 
       return xValues.concat(yValues).every(Number.isFinite);
@@ -105,48 +110,48 @@
     }
 
     function rectX(d) {
-      if (isXBand) return xScale(bandValue(d, aes.x, aes.xmin));
+      if (isXBand) return Math.min.apply(null, bandBounds(d, 'x', xScale));
       return Math.min(xScale(num(get(d, aes.xmin))), xScale(num(get(d, aes.xmax))));
     }
 
     function rectY(d) {
-      if (isYBand) return yScale(bandValue(d, aes.y, aes.ymin));
+      if (isYBand) return Math.min.apply(null, bandBounds(d, 'y', yScale));
       return Math.min(yScale(num(get(d, aes.ymin))), yScale(num(get(d, aes.ymax))));
     }
 
     function rectWidth(d) {
-      if (isXBand) return xScale.bandwidth();
+      if (isXBand) { const b = bandBounds(d, 'x', xScale); return Math.abs(b[1]-b[0]); }
       const x1 = xScale(num(get(d, aes.xmin)));
       const x2 = xScale(num(get(d, aes.xmax)));
       return Math.abs(x2 - x1);
     }
 
     function rectHeight(d) {
-      if (isYBand) return yScale.bandwidth();
+      if (isYBand) { const b = bandBounds(d, 'y', yScale); return Math.abs(b[1]-b[0]); }
       const y1 = yScale(num(get(d, aes.ymin)));
       const y2 = yScale(num(get(d, aes.ymax)));
       return Math.abs(y2 - y1);
     }
 
     function flippedRectX(d) {
-      if (isYBand) return yScale(bandValue(d, aes.y, aes.ymin));
+      if (isYBand) return Math.min.apply(null, bandBounds(d, 'y', yScale));
       return Math.min(yScale(num(get(d, aes.ymin))), yScale(num(get(d, aes.ymax))));
     }
 
     function flippedRectY(d) {
-      if (isXBand) return xScale(bandValue(d, aes.x, aes.xmin));
+      if (isXBand) return Math.min.apply(null, bandBounds(d, 'x', xScale));
       return Math.min(xScale(num(get(d, aes.xmin))), xScale(num(get(d, aes.xmax))));
     }
 
     function flippedRectWidth(d) {
-      if (isYBand) return yScale.bandwidth();
+      if (isYBand) { const b = bandBounds(d, 'y', yScale); return Math.abs(b[1]-b[0]); }
       const y1 = yScale(num(get(d, aes.ymin)));
       const y2 = yScale(num(get(d, aes.ymax)));
       return Math.abs(y2 - y1);
     }
 
     function flippedRectHeight(d) {
-      if (isXBand) return xScale.bandwidth();
+      if (isXBand) { const b = bandBounds(d, 'x', xScale); return Math.abs(b[1]-b[0]); }
       const x1 = xScale(num(get(d, aes.xmin)));
       const x2 = xScale(num(get(d, aes.xmax)));
       return Math.abs(x2 - x1);

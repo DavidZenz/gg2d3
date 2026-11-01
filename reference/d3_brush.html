@@ -103,6 +103,9 @@ selection from rendered <code>data-cx</code> and <code>data-cy</code> coordinate
 receive sanitized source-row payloads and do not expose renderer-private
 fields; true geometry-overlap brushing is outside the current map
 anti-features boundary.</p>
+<p>Numeric Shiny brush bounds use original data units for supported inverse
+transforms; temporal bounds use epoch milliseconds. Callback rows retain
+built aesthetic values. Resize and redraw clear local brush state.</p>
     </div>
 
     <div class="section level2">

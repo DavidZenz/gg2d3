@@ -9,6 +9,17 @@ D3 widgets. Each function
 takes a widget and returns a widget, so they chain naturally and every
 verb is optional.
 
+Changed data redraw completely; configured interactions are reattached
+after redraw and resize. Local zoom and brush reset; compatible legend
+filters and external Crosstalk selections are retained.
+[`d3_transitions()`](https://davidzenz.github.io/gg2d3/reference/d3_transitions.md)
+controls zoom reset rather than animated data joins. Duration zero and
+reduced motion disable animation. Default tooltip values are escaped;
+custom formatter return values are trusted HTML. Raw legacy formatter
+bodies receive the whole row as `d`. Numeric Shiny brush bounds use
+original units for supported inverse transforms; temporal bounds remain
+epoch milliseconds, and callback rows keep built values.
+
 ## The pipe API
 
 Call [`gg2d3()`](https://davidzenz.github.io/gg2d3/reference/gg2d3.md)

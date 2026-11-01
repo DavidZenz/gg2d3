@@ -70,6 +70,7 @@
    * @param {number} shapeCode - ggplot2 shape code
    * @returns {Function} D3 symbol type generator
    */
+  const unknownPointShapes = new Set();
   function getD3Symbol(shapeCode) {
     const shapeMap = {
       0: d3.symbolSquare,      // open square
@@ -78,12 +79,24 @@
       3: d3.symbolCross,       // plus
       4: d3.symbolCross,       // cross (X) - D3 v7 doesn't have symbolTimes, use cross
       5: d3.symbolDiamond,     // open diamond
+      6: d3.symbolTriangle,
+      8: d3.symbolStar,
       15: d3.symbolSquare,     // filled square
       16: d3.symbolCircle,     // filled circle
       17: d3.symbolTriangle,   // filled triangle
       18: d3.symbolDiamond,    // filled diamond
-      19: d3.symbolCircle      // solid circle (default)
+      19: d3.symbolCircle,     // solid circle (default)
+      20: d3.symbolCircle,
+      21: d3.symbolCircle,
+      22: d3.symbolSquare,
+      23: d3.symbolDiamond,
+      24: d3.symbolTriangle,
+      25: d3.symbolTriangle
     };
+    if (!shapeMap[shapeCode] && !unknownPointShapes.has(shapeCode)) {
+      unknownPointShapes.add(shapeCode);
+      console.warn('gg2d3: unsupported point shape ' + shapeCode + '; using a circle.');
+    }
     return shapeMap[shapeCode] || d3.symbolCircle;
   }
 
@@ -92,8 +105,20 @@
    * @param {number} shapeCode - ggplot2 shape code
    * @returns {boolean} True if filled
    */
-  function isFilledShape(shapeCode) {
-    return shapeCode >= 15 && shapeCode <= 19;
+  function symbolRotation(shapeCode) {
+    const code = Number(shapeCode);
+    return code === 25 || code === 6 ? 180 : code === 4 ? 45 : 0;
+  }
+
+  // Shapes 21-25 have separate fill and outline; 15-20 use colour for fill.
+  function pointStyle(shapeCode, colour, fill) {
+    const code = Number(shapeCode);
+    const stroke = colour == null || colour === 'NA' ? 'none' : colour;
+    if (code >= 21 && code <= 25) {
+      return {fill: fill == null || fill === 'NA' ? 'none' : fill, stroke: stroke};
+    }
+    if (code >= 15 && code <= 20) return {fill: stroke, stroke: 'none'};
+    return {fill: 'none', stroke: stroke};
   }
 
   // =========================================================================
@@ -373,21 +398,22 @@
 
         if (hasShape) {
           const shapeCode = key.shape !== undefined ? key.shape : 19;
+          const radius = mmToPxRadius(key.size == null ? 1.5 : +key.size);
           const symbolGenerator = d3.symbol()
             .type(getD3Symbol(shapeCode))
-            .size(64);
+            .size(Math.PI * radius * radius);
 
-          const fillColor = hasFill ? convertColor(key.fill || "black") :
-                           hasColour ? convertColor(key.colour || "black") : "black";
-          const strokeColor = hasColour && !hasFill ? convertColor(key.colour || "black") : "none";
+          const strokeColor = convertColor(key.colour || "black");
+          const style = pointStyle(shapeCode, strokeColor, key.fill != null ? convertColor(key.fill) : null);
 
           item.append("path")
             .attr("class", "legend-key-shape")
-            .attr("transform", `translate(${cX}, ${cY})`)
+            .attr("transform", `translate(${cX}, ${cY})${symbolRotation(shapeCode) ? ` rotate(${symbolRotation(shapeCode)})` : ""}`)
             .attr("d", symbolGenerator)
-            .attr("fill", isFilledShape(shapeCode) ? fillColor : "none")
-            .attr("stroke", isFilledShape(shapeCode) ? "none" : strokeColor)
-            .attr("stroke-width", 1);
+            .attr("fill", style.fill)
+            .attr("stroke", style.stroke)
+            .attr("stroke-width", key.stroke == null ? 0.5 : +key.stroke)
+            .attr("opacity", key.alpha == null ? 1 : +key.alpha);
 
         } else if (hasSize) {
           const sizeValue = key.size !== undefined ? key.size : 1.5;
@@ -741,6 +767,9 @@
   // =========================================================================
 
   window.gg2d3.legend = {
+    symbolType: getD3Symbol,
+    symbolRotation: symbolRotation,
+    pointStyle: pointStyle,
     estimateLegendDimensions: estimateLegendDimensions,
     renderDiscreteLegend: renderDiscreteLegend,
     renderColorbar: renderColorbar,

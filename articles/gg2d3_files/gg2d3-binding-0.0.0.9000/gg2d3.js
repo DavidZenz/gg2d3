@@ -6,7 +6,7 @@ HTMLWidgets.widget({
 
     // Store IR for resize and update diffing
     let currentIR = null;
-    let previousIR = null;
+    let currentPayload = null;
 
     function isSfLikeLayer(layer) {
       return layer && ["sf", "sf_text", "sf_label"].indexOf(layer.geom) >= 0;
@@ -26,6 +26,7 @@ HTMLWidgets.widget({
       // Create panel group translated to panel position
       const g = parentGroup.append("g")
         .attr("class", "panel panel-" + panelNum)
+        .attr("data-panel", panelNum)
         .attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
 
       // Clip path definition
@@ -43,18 +44,8 @@ HTMLWidgets.widget({
           .attr("stroke-width", panelBg.linewidth || 0);
       }
 
-      // Create scales for this panel using panel-specific ranges
-      // Only override domain for continuous scales; categorical scales keep their label domain
-      const xDesc = ir.scales && ir.scales.x;
-      const yDesc = ir.scales && ir.scales.y;
-      const xScaleDesc = Object.assign({}, xDesc);
-      const yScaleDesc = Object.assign({}, yDesc);
-      if (xDesc && xDesc.type === "continuous" && panelData.x_range) {
-        xScaleDesc.domain = panelData.x_range;
-      }
-      if (yDesc && yDesc.type === "continuous" && panelData.y_range) {
-        yScaleDesc.domain = panelData.y_range;
-      }
+      const xScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'x');
+      const yScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'y');
 
       const xScale = window.gg2d3.scales.createScale(xScaleDesc, flip ? [h, 0] : [0, w]);
       const yScale = window.gg2d3.scales.createScale(yScaleDesc, flip ? [0, w] : [h, 0]);
@@ -63,10 +54,10 @@ HTMLWidgets.widget({
       const gridMajor = theme.get("grid.major");
       const gridMinor = theme.get("grid.minor");
 
-      const xBreaks = panelData.x_breaks || (ir.scales && ir.scales.x && ir.scales.x.breaks);
-      const yBreaks = panelData.y_breaks || (ir.scales && ir.scales.y && ir.scales.y.breaks);
-      const xMinorBreaks = ir.scales && ir.scales.x && ir.scales.x.minor_breaks;
-      const yMinorBreaks = ir.scales && ir.scales.y && ir.scales.y.minor_breaks;
+      const xBreaks = xScaleDesc.breaks;
+      const yBreaks = yScaleDesc.breaks;
+      const xMinorBreaks = xScaleDesc.minor_breaks;
+      const yMinorBreaks = yScaleDesc.minor_breaks;
 
       // Minor grid
       if (gridMinor && gridMinor.type !== "blank") {
@@ -98,7 +89,10 @@ HTMLWidgets.widget({
       (ir.layers || []).forEach(function(layer) {
         const layerData = layer.data || [];
         const indexedLayerData = layerData.map(function(d, i) {
-          return Object.assign({}, d, { _sourceIndex: i });
+          const indexed = Object.assign({}, d, { _sourceIndex: i });
+          if (layer.var_names != null) indexed._layerVarNames = layer.var_names;
+          if (currentPayload.crosstalk_identity === "source") indexed._crosstalkKey = d._crosstalkKey == null ? null : d._crosstalkKey;
+          return indexed;
         });
         let filteredLayer;
 
@@ -230,10 +224,10 @@ HTMLWidgets.widget({
 
     // ---------- draw ----------
     function draw(ir, elW, elH) {
-      d3.select(el).selectAll("*").remove();
+      d3.select(el).selectAll("*").interrupt().remove();
 
-      const innerW = ir.width || elW || 640;
-      const innerH = ir.height || elH || 400;
+      const innerW = elW > 0 ? elW : (ir.width || 640);
+      const innerH = elH > 0 ? elH : (ir.height || 400);
 
       // Get helpers and converters from modules
       const convertColor = window.gg2d3.scales.convertColor;
@@ -554,42 +548,37 @@ HTMLWidgets.widget({
           // Render x-axis if bottom row OR free_x/free
           if (isBottomRow || isFreeX) {
             // Create per-panel x scale using this panel's domain
-            const xScaleDesc = Object.assign({}, ir.scales.x);
-            if (isFreeX && xScaleDesc.type === "continuous" && panelData.x_range) {
-              xScaleDesc.domain = panelData.x_range;
-            }
+            const xScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'x');
             const panelXScale = window.gg2d3.scales.createScale(xScaleDesc, flip ? [panelH, 0] : [0, panelW]);
 
             if (flip) {
               // x-aesthetic is vertical -> LEFT axis
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
               const leftAxisGen = d3.axisLeft(panelXScale);
 
-              const panelXBreaks = (isFreeX && panelData.x_breaks) ? panelData.x_breaks :
-                                   (ir.scales.x && ir.scales.x.breaks);
+              const panelXBreaks = xScaleDesc.breaks;
               if (panelXBreaks && typeof panelXScale.bandwidth !== "function") {
                 leftAxisGen.tickValues(panelXBreaks);
               }
               if (xTransform && xTransform !== "identity" && typeof panelXScale.bandwidth !== "function") {
                 leftAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(leftAxisGen, panelXBreaks, xScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(leftAxisGen, panelXBreaks, xScaleDesc);
 
               const xAxis = ag.append("g").attr("class", "axis axis-left").call(leftAxisGen);
               window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
             } else {
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
               const xAxisGen = d3.axisBottom(panelXScale);
 
-              const panelXBreaks = (isFreeX && panelData.x_breaks) ? panelData.x_breaks :
-                                   (ir.scales.x && ir.scales.x.breaks);
+              const panelXBreaks = xScaleDesc.breaks;
               if (panelXBreaks && typeof panelXScale.bandwidth !== "function") {
                 xAxisGen.tickValues(panelXBreaks);
               }
               if (xTransform && xTransform !== "identity" && typeof panelXScale.bandwidth !== "function") {
                 xAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(xAxisGen, panelXBreaks, xScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(xAxisGen, panelXBreaks, xScaleDesc);
 
               const xAxis = ag.append("g").attr("class", "axis axis-bottom").call(xAxisGen);
               window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
@@ -598,42 +587,37 @@ HTMLWidgets.widget({
 
           // Render y-axis if left column OR free_y/free
           if (isLeftCol || isFreeY) {
-            const yScaleDesc = Object.assign({}, ir.scales.y);
-            if (isFreeY && yScaleDesc.type === "continuous" && panelData.y_range) {
-              yScaleDesc.domain = panelData.y_range;
-            }
+            const yScaleDesc = window.gg2d3.scales.panelDescriptor(ir, panelData, 'y');
             const panelYScale = window.gg2d3.scales.createScale(yScaleDesc, flip ? [0, panelW] : [panelH, 0]);
 
             if (flip) {
               // y-aesthetic is horizontal -> BOTTOM axis
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + (panelBox.y + panelH) + ")");
               const bottomAxisGen = d3.axisBottom(panelYScale);
 
-              const panelYBreaks = (isFreeY && panelData.y_breaks) ? panelData.y_breaks :
-                                   (ir.scales.y && ir.scales.y.breaks);
+              const panelYBreaks = yScaleDesc.breaks;
               if (panelYBreaks && typeof panelYScale.bandwidth !== "function") {
                 bottomAxisGen.tickValues(panelYBreaks);
               }
               if (yTransform && yTransform !== "identity" && typeof panelYScale.bandwidth !== "function") {
                 bottomAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(bottomAxisGen, panelYBreaks, yScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(bottomAxisGen, panelYBreaks, yScaleDesc);
 
               const yAxis = ag.append("g").attr("class", "axis axis-bottom").call(bottomAxisGen);
               window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
             } else {
-              const ag = root.append("g").attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
+              const ag = root.append("g").attr("class", "axes-group").attr("data-panel", panelBox.PANEL).attr("transform", "translate(" + panelBox.x + "," + panelBox.y + ")");
               const yAxisGen = d3.axisLeft(panelYScale);
 
-              const panelYBreaks = (isFreeY && panelData.y_breaks) ? panelData.y_breaks :
-                                   (ir.scales.y && ir.scales.y.breaks);
+              const panelYBreaks = yScaleDesc.breaks;
               if (panelYBreaks && typeof panelYScale.bandwidth !== "function") {
                 yAxisGen.tickValues(panelYBreaks);
               }
               if (yTransform && yTransform !== "identity" && typeof panelYScale.bandwidth !== "function") {
                 yAxisGen.tickFormat(cleanFormat);
               }
-              window.gg2d3.scales.applyTemporalAxisFormat(yAxisGen, panelYBreaks, yScaleDesc);
+              window.gg2d3.scales.applyAxisFormat(yAxisGen, panelYBreaks, yScaleDesc);
 
               const yAxis = ag.append("g").attr("class", "axis axis-left").call(yAxisGen);
               window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
@@ -652,6 +636,7 @@ HTMLWidgets.widget({
         // Axes group positioned at panel location
         const axesGroup = root.append("g")
           .attr("class", "axes-group")
+          .attr("data-panel", 1)
           .attr("transform", "translate(" + layout.panel.x + "," + layout.panel.y + ")");
 
         if (flip) {
@@ -674,8 +659,8 @@ HTMLWidgets.widget({
             bottomAxisGen.tickFormat(cleanFormat);
           }
           // Temporal axis formatting (overrides tickValues/tickFormat for date/time scales)
-          window.gg2d3.scales.applyTemporalAxisFormat(leftAxisGen, xBreaks, ir.scales && ir.scales.x);
-          window.gg2d3.scales.applyTemporalAxisFormat(bottomAxisGen, yBreaks, ir.scales && ir.scales.y);
+          window.gg2d3.scales.applyAxisFormat(leftAxisGen, xBreaks, ir.scales && ir.scales.x);
+          window.gg2d3.scales.applyAxisFormat(bottomAxisGen, yBreaks, ir.scales && ir.scales.y);
 
           const leftAxis = axesGroup.append("g").attr("class", "axis axis-left").call(leftAxisGen);
           const bottomAxis = axesGroup.append("g").attr("class", "axis axis-bottom").attr("transform", "translate(0," + h + ")").call(bottomAxisGen);
@@ -699,14 +684,50 @@ HTMLWidgets.widget({
             yAxisGen.tickFormat(cleanFormat);
           }
           // Temporal axis formatting (overrides tickValues/tickFormat for date/time scales)
-          window.gg2d3.scales.applyTemporalAxisFormat(xAxisGen, xBreaks, ir.scales && ir.scales.x);
-          window.gg2d3.scales.applyTemporalAxisFormat(yAxisGen, yBreaks, ir.scales && ir.scales.y);
+          window.gg2d3.scales.applyAxisFormat(xAxisGen, xBreaks, ir.scales && ir.scales.x);
+          window.gg2d3.scales.applyAxisFormat(yAxisGen, yBreaks, ir.scales && ir.scales.y);
 
           const xAxis = axesGroup.append("g").attr("class", "axis axis-bottom").attr("transform", "translate(0," + h + ")").call(xAxisGen);
           const yAxis = axesGroup.append("g").attr("class", "axis axis-left").call(yAxisGen);
           window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
           window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
         }
+      }
+
+      // Secondary breaks and labels are trained by ggplot2 in built coordinates.
+      const secondaryPanels = isFaceted ? layout.panels : [{PANEL:1, x:layout.panel.x, y:layout.panel.y, w:layout.panel.w, h:layout.panel.h}];
+      secondaryPanels.forEach(function(box) {
+        const data = (ir.panels || []).find(function(p) { return p.PANEL === box.PANEL; }) || {};
+        const xDesc = window.gg2d3.scales.panelDescriptor(ir, data, flip ? 'y' : 'x');
+        const yDesc = window.gg2d3.scales.panelDescriptor(ir, data, flip ? 'x' : 'y');
+        const axes = root.append('g').attr('class','axes-group secondary-axes').attr('data-panel',box.PANEL)
+          .attr('transform','translate('+box.x+','+box.y+')');
+        function addSecondary(meta, position, desc, range) {
+          if (!meta || !meta.enabled) return;
+          const values = window.gg2d3.scales.asArray(meta.breaks);
+          const labels = window.gg2d3.scales.asArray(meta.labels);
+          const format = new Map(values.map(function(value,i) { return [String(value), labels[i]]; }));
+          const scale = window.gg2d3.scales.createScale(desc, range);
+          const axis = (position === 'top' ? d3.axisTop(scale) : d3.axisRight(scale))
+            .tickValues(values).tickFormat(function(value) { return format.get(String(+value)) || format.get(String(value)) || ''; });
+          const group = axes.append('g').attr('class','axis axis-'+position);
+          if (position === 'right') group.attr('transform','translate('+box.w+',0)');
+          group.node().__gg2d3_secondary = {breaks:values, labels:labels};
+          group.call(axis);
+          window.gg2d3.theme.applyAxisStyle(group, position === 'top' ? axisTextX : axisTextY,
+            position === 'top' ? axisLineX : axisLineY, position === 'top' ? axisTicksX : axisTicksY);
+        }
+        addSecondary(data.x2 || (ir.axes && ir.axes.x2), 'top', xDesc, [0, box.w]);
+        addSecondary(data.y2 || (ir.axes && ir.axes.y2), 'right', yDesc, [box.h, 0]);
+      });
+      if (ir.axes && ir.axes.x2 && ir.axes.x2.label) {
+        root.append('text').attr('class','axis-title-secondary-x').attr('x',layout.panel.x+layout.panel.w/2)
+          .attr('y',layout.panel.y-35).attr('text-anchor','middle').text(ir.axes.x2.label);
+      }
+      if (ir.axes && ir.axes.y2 && ir.axes.y2.label) {
+        const sx = layout.panel.x+layout.panel.w+45, sy = layout.panel.y+layout.panel.h/2;
+        root.append('text').attr('class','axis-title-secondary-y').attr('x',sx).attr('y',sy)
+          .attr('text-anchor','middle').attr('transform','rotate(90,'+sx+','+sy+')').text(ir.axes.y2.label);
       }
 
       // Axis titles
@@ -749,124 +770,98 @@ HTMLWidgets.widget({
         window.gg2d3.legend.renderLegends(root, ir.guides, layout, theme);
       }
 
-      // Fallback indicator if no marks drawn
-      if (!totalDrawn) {
-        console.warn("gg2d3: no marks drawn — check aes names and data types", ir);
-        root.append("circle").attr("cx", innerW/2).attr("cy", innerH/2).attr("r", 6).attr("fill", "tomato");
+      // An empty layer/panel is valid and must not create a synthetic mark.
+
+    }
+
+    function normalizeIR(ir) {
+      const array = window.gg2d3.scales.asArray;
+      const normalized = Object.assign({}, ir, {scales:Object.assign({},ir.scales),axes:Object.assign({},ir.axes)});
+      ['x','y'].forEach(function(axis) {
+        normalized.scales[axis] = window.gg2d3.scales.normalizeDescriptor(ir.scales[axis]);
+        if (normalized.axes[axis]) normalized.axes[axis] = Object.assign({},normalized.axes[axis],{tickLabels:array(normalized.axes[axis].tickLabels)});
+      });
+      normalized.panels = (ir.panels || []).map(function(panel) {
+        const copy = Object.assign({},panel);
+        ['x','y'].forEach(function(axis) {
+          ['range','breaks','minor_breaks','labels'].forEach(function(field) {
+            const key = axis+'_'+field;
+            if (copy[key] != null) copy[key] = array(copy[key]);
+          });
+          if (copy[axis+'_scale']) copy[axis+'_scale'] = window.gg2d3.scales.normalizeDescriptor(copy[axis+'_scale']);
+        });
+        return copy;
+      });
+      return normalized;
+    }
+
+    // One lifecycle for initial render, changed payloads and resize.
+    function attachInteractions() {
+      const ir = currentIR;
+      const interact = ir.interactivity;
+      const events = window.gg2d3.events;
+      // Reconcile the controller even when the new plot has no guides.
+      if (events && events.attachLegend) events.attachLegend(el, {ir:ir});
+      const ct = window.gg2d3.crosstalk;
+      if (ct) {
+        if (currentPayload.crosstalk_key && currentPayload.crosstalk_group) {
+          ct.bind(el, currentPayload.crosstalk_key, currentPayload.crosstalk_group);
+          if (ct.isAvailable()) ct.init(el, currentPayload.crosstalk_key, currentPayload.crosstalk_group);
+        } else if (ct.detach) ct.detach(el);
+        ct.initShinyHandlers(el);
       }
+      if (events) {
+        if (interact.tooltip && interact.tooltip.enabled) events.attachTooltips(el, interact.tooltip, ir);
+        if (interact.hover && interact.hover.enabled) events.attachHover(el, interact.hover);
+        if (interact.handlers) events.attachHandlers(el, interact.handlers);
+      }
+      if (interact.zoom && interact.zoom.enabled && window.gg2d3.zoom) {
+        const hasSf = (ir.layers || []).some(isSfLikeLayer);
+        if (!hasSf) window.gg2d3.zoom.attach(el, interact.zoom, ir);
+      }
+      if (interact.brush && interact.brush.enabled && window.gg2d3.brush) {
+        window.gg2d3.brush.attach(el, interact.brush, ir);
+      }
+      if (events && events.applyLegendState) events.applyLegendState(el);
+    }
+
+    function redraw() {
+      if (window.gg2d3.events && window.gg2d3.events.prepareRedraw) window.gg2d3.events.prepareRedraw(el);
+      if (window.gg2d3.tooltip) window.gg2d3.tooltip.hide();
+      draw(currentIR, width, height);
+      attachInteractions();
     }
 
     // ---------- widget API ----------
     return {
       renderValue: function (x) {
         let ir = (x && x.ir !== undefined) ? x.ir : x;
-        if (typeof ir === "string") {
-          try { ir = JSON.parse(ir); } catch (e) { console.error("gg2d3: JSON parse failed:", e, ir); return; }
+        if (typeof ir === 'string') {
+          try { ir = JSON.parse(ir); } catch (e) { console.error('gg2d3: JSON parse failed:', e); return; }
         }
         if (!ir || !ir.scales) {
-          console.warn("gg2d3: invalid IR payload", ir);
-          d3.select(el).selectAll("*").remove();
-          d3.select(el).append("svg").attr("width", width).attr("height", height)
-            .append("rect").attr("x", 20).attr("y", 20).attr("width", 200).attr("height", 100).attr("fill", "tomato");
+          console.warn('gg2d3: invalid IR payload', ir);
+          currentIR = null;
+          d3.select(el).selectAll('*').remove();
           return;
         }
-        // Check if we can perform a flicker-free update
-        const isUpdate = previousIR && 
-          previousIR.width === ir.width &&
-          previousIR.height === ir.height &&
-          JSON.stringify(previousIR.coord) === JSON.stringify(ir.coord) &&
-          JSON.stringify(previousIR.facets) === JSON.stringify(ir.facets) &&
-          JSON.stringify(previousIR.scales) === JSON.stringify(ir.scales) &&
-          JSON.stringify(previousIR.guides) === JSON.stringify(ir.guides);
-
-        currentIR = ir;
-
-        if (isUpdate) {
-          // Structural elements are same, just apply state updates
-          if (window.gg2d3.events && window.gg2d3.events.applyLegendState) {
-            window.gg2d3.events.applyLegendState(el);
-          }
-        } else {
-          // Full redraw required
-          draw(ir, width, height);
+        if (ir.ir_version != null && ir.ir_version !== 1) {
+          throw new Error('gg2d3: Unsupported IR version; regenerate with as_d3_ir()');
         }
-
-        previousIR = ir;
-
-        // Initialize crosstalk if metadata present
-        if (x.crosstalk_key && x.crosstalk_group && window.gg2d3.crosstalk) {
-          if (window.gg2d3.crosstalk.bind) {
-            window.gg2d3.crosstalk.bind(el, x.crosstalk_key, x.crosstalk_group);
-          }
-          if (window.gg2d3.crosstalk.isAvailable &&
-              window.gg2d3.crosstalk.isAvailable()) {
-            window.gg2d3.crosstalk.init(el, x.crosstalk_key, x.crosstalk_group);
-          }
-        }
-
-        // Initialize Shiny message handlers if in Shiny mode
-        if (window.gg2d3.crosstalk) {
-          window.gg2d3.crosstalk.initShinyHandlers(el);
-        }
-
-        // Initialize semantic legend interactions for discrete legends only
-        if (window.gg2d3.events && window.gg2d3.events.attachLegend) {
-          const hasDiscreteGuides = !!(ir.guides && ir.guides.some(function(g) {
-            return g && g.type === 'legend' && g.position !== 'none';
-          }));
-
-          if (hasDiscreteGuides) {
-            window.gg2d3.events.attachLegend(el, { ir: ir, root: d3.select(el).select('svg') });
-          }
-        }
-
-        // Re-attach interactivity handlers if update mode
-        if (isUpdate && window.gg2d3.events) {
-          const interact = ir.interactivity || {};
-          setTimeout(function() {
-            if (interact.tooltip && interact.tooltip.enabled && window.gg2d3.events.attachTooltips) {
-              window.gg2d3.events.attachTooltips(el, interact.tooltip, ir);
-            }
-            if (interact.hover && interact.hover.enabled && window.gg2d3.events.attachHover) {
-              window.gg2d3.events.attachHover(el, interact.hover);
-            }
-            if (interact.handlers && window.gg2d3.events.attachHandlers) {
-              window.gg2d3.events.attachHandlers(el, interact.handlers);
-            }
-          }, 0);
-        }
+        ir = normalizeIR(ir);
+        currentPayload = Object.assign({}, x || {});
+        if (currentPayload.crosstalk_key != null) currentPayload.crosstalk_key = window.gg2d3.scales.asArray(currentPayload.crosstalk_key);
+        if (el.clientWidth > 0) width = el.clientWidth;
+        if (el.clientHeight > 0) height = el.clientHeight;
+        const interact = Object.assign({}, ir.interactivity || {}, currentPayload.interactivity || {});
+        interact.transitions = Object.assign({enabled:true, duration:500, easing:'cubic-in-out'}, interact.transitions || {});
+        currentIR = Object.assign({}, ir, {interactivity:interact});
+        redraw();
       },
       resize: function (newWidth, newHeight) {
         width = newWidth;
         height = newHeight;
-        if (currentIR) {
-          draw(currentIR, newWidth, newHeight);
-
-          if (window.gg2d3.events) {
-            const interact = currentIR.interactivity || {};
-            
-            // Re-attach legend
-            const hasDiscreteGuides = !!(currentIR.guides && currentIR.guides.some(function(g) {
-              return g && g.type === 'legend' && g.position !== 'none';
-            }));
-            if (hasDiscreteGuides && window.gg2d3.events.attachLegend) {
-              window.gg2d3.events.attachLegend(el, { ir: currentIR, root: d3.select(el).select('svg') });
-            }
-
-            // Re-attach other handlers
-            setTimeout(function() {
-              if (interact.tooltip && interact.tooltip.enabled && window.gg2d3.events.attachTooltips) {
-                window.gg2d3.events.attachTooltips(el, interact.tooltip, currentIR);
-              }
-              if (interact.hover && interact.hover.enabled && window.gg2d3.events.attachHover) {
-                window.gg2d3.events.attachHover(el, interact.hover);
-              }
-              if (interact.handlers && window.gg2d3.events.attachHandlers) {
-                window.gg2d3.events.attachHandlers(el, interact.handlers);
-              }
-            }, 0);
-          }
-        }
+        if (currentIR) redraw();
       }
     };
   }

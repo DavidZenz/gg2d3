@@ -206,6 +206,9 @@
 
     ticks.forEach(tick => {
       const pos = isBand ? scale(tick) + scale.bandwidth() / 2 : scale(tick);
+      // Coordinate limits can leave valid categories outside the panel. Axis
+      // and grid must exclude those ticks even though the scale retains them.
+      if (isBand && (!Number.isFinite(pos) || pos < 0 || pos > (orientation === 'vertical' ? w : h))) return;
       if (orientation === "vertical") {
         g.insert("line", ".axis")
           .attr("x1", pos)
