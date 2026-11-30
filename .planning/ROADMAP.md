@@ -169,14 +169,28 @@ Plans:
 
 **Plans**: 8 plans
 Plans:
-
+**Wave 1**
 - [ ] 61-01-PLAN.md — Prove or recover a browser-capable host before any protected Phase 61 edit.
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 61-02-PLAN.md — Capture the exact donut through ggplot2 reference, built rows, IR, and live SVG.
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 61-03-PLAN.md — Record the blocking-human comparison and derive one strict classification branch.
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 61-04-PLAN.md — Conditionally carry subgroup/rule through polygon IR and initial rendering.
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 61-05-PLAN.md — Preserve polygon update and interaction contracts and complete the selected branch.
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 61-06-PLAN.md — Run strict focused regressions and publish fresh final browser evidence.
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
+
+**Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
 
 ### Phase 62: Architecture Cleanup And Release Handoff
