@@ -4,12 +4,12 @@ slug: bounded-geometry-polish-tranche
 status: draft
 nyquist_compliant: false
 wave_0_complete: false
-created: 2026-10-01
+created: 2026-11-30
 ---
 
 # Phase 61 — Validation Strategy
 
-> Validation is conditional on fresh browser evidence. This map is generated from the final task IDs in plans 61-01 through 61-05.
+> Browser launch and port binding are a blocking precondition, not an optional evidence branch. This map uses the final task IDs and exact commands from plans 61-01 through 61-08.
 
 ## Test Infrastructure
 
@@ -17,116 +17,147 @@ created: 2026-10-01
 |---|---|
 | Framework | testthat 3.x, edition 3 |
 | Config | `tests/testthat.R` |
-| Fast focused feedback | `rtk Rscript --vanilla -e 'res <- testthat::test_local(filter="^(polygon-ir)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error));'` |
-| Final full suite | `rtk Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); devtools::test()'` |
-| Browser test | `NOT_CRAN=true` with the existing Chromote polygon harness; zero skips required for evidence |
+| Browser harness | Existing `helper-browser-visual.R` and `helper-browser-contracts.R` with Chromote 0.5.1+ |
+| Strict browser environment | `NOT_CRAN=true`, `GG2D3_BROWSER_VISUAL_SMOKE=true`, `GG2D3_BROWSER_VISUAL_CI=true` |
+| Browser binary override | `CHROMOTE_CHROME` absolute path when automatic Chrome discovery is insufficient |
+| Canonical state | `.planning/phases/61-bounded-geometry-polish-tranche/61-CLASSIFICATION.json` |
+| Final-only bundle | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R final-bundle` |
 | New package install | None |
 
 ## Validation Lanes
 
-**Fast focused feedback:** Plan 61-01 validates the one fixture's IR and live-browser harness; Plan 61-03 runs polygon IR, renderer, and update checks; Plan 61-04 runs polygon IR, renderer, interactivity, update, wiring, and browser checks. These checks localize regressions and do not replace the final bundle.
+**Host lane:** Plan 61-01 snapshots protected paths and attempts an actual Chromote session plus `about:blank` navigation. A failed launch records the exact single-line diagnostic, proves protected paths unchanged, and pauses for `CHROMOTE_CHROME` or runner recovery. The same preflight must freshly pass before Plan 61-02.
 
-**Final-only bundle:** Plan 61-05 alone regenerates README/help, runs the complete `devtools::test()` suite, validates the zero-skip dedicated browser result, checks current human-reviewed artifact digests, and writes `61-VERIFICATION.md`. Do not run this combined bundle during fast task feedback or overwrite reviewed browser artifacts after approval.
+**Evidence lane:** Plans 61-02 and 61-03 compare the same one-hole fixture through ggplot2 reference, built rows/rule, IR, and live SVG, then require a blocking-human visual classification. Neither source inspection nor skipped browser tests establish parity.
 
-## Wave 0 Requirements
+**Conditional implementation lane:** Plans 61-04 and 61-05 change only the polygon IR/renderer/update boundary when the reviewed branch is `bounded_fix`. Verified non-issue and explicit deferral preserve production digests. Both `evenodd -> evenodd` and `winding -> nonzero` remain explicit source-backed mapping tests.
 
-- [ ] A browser-capable runtime must launch Chromote and bind its browser port before any protected implementation, test, fixture, render, or docs path is changed. The first task records the protected-path inventory and digests before its read-only probe.
-- [ ] If the probe or any initial capture fails before all four evidence layers are observed, the task records `browser_evidence: not_observed` and `classification: unresolved`, verifies no protected path changed, publishes no protected artifact, and blocks every implementation, claim, and closeout task.
-- [ ] Current research reports that Chromote could not bind a port in the planning sandbox. This is an environment observation, not parity evidence; arrange a browser-capable host before the evidence task.
-- [x] R, ggplot2, testthat, Chromote, and the vendored D3 runtime already exist; no package install is planned.
+**Final browser lane:** Plans 61-06 and 61-07 run strict focused tests, publish separate final artifacts after the selected branch, and require blocking-human approval. Tooltip, hover, brush, Crosstalk, facets, representative payloads, and update behavior remain part of the affected contract.
+
+**Final-only lane:** Plan 61-08 alone updates evidence-specific docs, regenerates README/help, runs the complete suite, rechecks already-reviewed browser artifact freshness without overwriting those artifacts, writes `61-VERIFICATION.md`, and derives closeout.
+
+## Wave 0 Browser Host Gate
+
+- [ ] Before any path under `R/`, `inst/htmlwidgets/`, `tests/`, `test_output/browser-polygon/`, `vignettes/`, `man/`, or the root README/NEWS files changes, capture path inventory and SHA-256 digests.
+- [ ] Run the strict preflight with the exact Task 61-01-01 command. It must create a real `chromote::ChromoteSession`, bind its debugging port, and navigate to `about:blank`.
+- [ ] On failure, set host unavailable, evidence not observed, classification unresolved, implementation closed, closeout blocked, and `observed_launch_error` to the exact whitespace-normalized single-line launch diagnostic in `61-CLASSIFICATION.json`.
+- [ ] Prove the protected inventory and digests are unchanged on every failed attempt. Do not write fixture/test/render/production/doc paths and do not make public claims.
+- [ ] Pause execution with actionable recovery: set `CHROMOTE_CHROME` to an accessible browser binary or select a browser-capable runner, then rerun the same preflight.
+- [ ] A failed retry remains unresolved and phase-blocking. Only a fresh pass may set host available and `observed_launch_error` to `null`; host availability still does not count as observed geometry evidence.
 
 ## Evidence-Gated Unknowns
 
 | Unknown | Current knowledge | Required resolution |
 |---|---|---|
-| Does the exact one-hole polygon visibly match ggplot2? | Not observed in the current research environment. Source/IR metadata does not answer the browser question. | Plan 61-01 captures the exact fixture; Plan 61-02 requires a human comparison. If unavailable or ambiguous, record unresolved and stop. |
-| Which implementation branch is permitted? | Not selected; depends on current browser evidence and human review. | The singleton status matrix in `61-CLASSIFICATION.json` permits a fix only for an observed mismatch in the current polygon boundary. |
-| Does winding map to a valid SVG rule? | The semantic mapping is `winding` to `nonzero`; this is not a browser-parity claim. | Plan 61-03 explicitly tests `evenodd` to `evenodd` and `winding` to `nonzero`; the live donut remains the one `evenodd` case. |
-| Is the final rendering and interaction outcome current? | Not known until after the selected branch. | Plan 61-04 requires a fresh zero-skip browser run, current artifact digests, and non-empty human review. |
-| Which docs wording is justified? | Depends on the approved final classification. | Plan 61-05 edits source docs only after the final review gate opens. |
+| Can Chromote launch and bind on the execution host? | Planning sandbox previously returned `Cannot find an available port`. | Plan 61-01 preflight, recovery handoff, and fresh successful retry. |
+| Does the exact one-hole polygon visibly match ggplot2? | Empirically unobserved; source drops subgroup/rule but that does not prove browser appearance. | Plan 61-02 current artifact set and Plan 61-03 human comparison. |
+| Which branch is permitted? | None until human review. | One strict classification tuple: verified non-issue, bounded fix, explicit deferral, or unresolved. |
+| Do initial and updated paths agree? | Unknown for a compound ring representation. | Plans 61-04 and 61-05 focused tests, conditional on bounded fix. |
+| Are affected interactions current after the branch? | Unknown until post-branch live run. | Plan 61-06 zero-skip strict browser result and Plan 61-07 approval. |
+| Which docs wording is justified? | Depends on approved final evidence. | Plan 61-08 source-only targeted wording and final bundle. |
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Threat ref | Test/check type | Automated command | Manual gate / artifact | Status |
-|---|---:|---:|---|---|---|---|---|---|
-| 61-01-01 | 01 | 1 | GEOM-01 | T-61-01, T-61-02 | Tracer, probe, no-edit baseline | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R probe` | Current reference/live PNG and DOM JSON only on successful browser probe | planned |
-| 61-01-02 | 01 | 1 | GEOM-01 | T-61-02, T-61-03 | Focused IR and browser fixture | `rtk Rscript --vanilla -e 'Sys.setenv(NOT_CRAN="true", GG2D3_BROWSER_VISUAL_SMOKE="true", GG2D3_BROWSER_VISUAL_CI="true"); res <- testthat::test_local(filter="^(polygon-ir|polygon-browser)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); stopifnot(!any(x$skipped[grepl("browser", x$file)] > 0)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "pending-review"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Browser file must have zero skips; same shared donut fixture | planned |
-| 61-02-01 | 02 | 2 | GEOM-01 | T-61-04 | Human comparison checkpoint | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate pending-review` | Human inspects current reference/live images and DOM; response must be non-empty | planned |
-| 61-02-02 | 02 | 2 | GEOM-01 | T-61-05 | State-machine/gate validation | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate implementation` | `61-CLASSIFICATION.json` singleton keys and allowed state tuple | planned |
-| 61-03-01 | 03 | 3 | GEOM-01, GEOM-02 | T-61-06, T-61-07 | Focused IR and initial renderer | `rtk Rscript --vanilla -e 'Sys.setenv(NOT_CRAN="true", GG2D3_BROWSER_VISUAL_SMOKE="true", GG2D3_BROWSER_VISUAL_CI="true"); res <- testthat::test_local(filter="^(polygon-ir|polygon-browser)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); stopifnot(!any(x$skipped[grepl("browser", x$file)] > 0)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "implementation"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Explicit assertions for both rule mappings; code writes only with implementation gate open | planned |
-| 61-03-02 | 03 | 3 | GEOM-02 | T-61-06, T-61-07 | Focused renderer/update | `rtk Rscript --vanilla -e 'Sys.setenv(NOT_CRAN="true", GG2D3_BROWSER_VISUAL_SMOKE="true", GG2D3_BROWSER_VISUAL_CI="true"); res <- testthat::test_local(filter="^(polygon-browser|cartesian-browser)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); stopifnot(!any(x$skipped[grepl("browser", x$file)] > 0)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "implementation-complete"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Initial/update subpaths and existing flat single-ring datum; implementation authorization is consumed only after passing | planned |
-| 61-04-01 | 04 | 4 | GEOM-01, GEOM-02 | T-61-09, T-61-10 | Focused polygon contracts and live browser capture | `rtk Rscript --vanilla -e 'Sys.setenv(NOT_CRAN="true", GG2D3_BROWSER_VISUAL_SMOKE="true", GG2D3_BROWSER_VISUAL_CI="true"); res <- testthat::test_local(filter="^(polygon-ir|renderer-wiring-contracts|cartesian-browser|polygon-browser)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); stopifnot(!any(x$skipped[grepl("browser", x$file)] > 0)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "final-review-pending"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Dedicated browser results require zero skips, failures, and errors; writes fresh artifact hashes | planned |
-| 61-04-02 | 04 | 4 | GEOM-01, GEOM-02 | T-61-09, T-61-11 | Final human browser review | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate final-review` | Non-empty response plus current artifact paths/digests; issues or unresolved block docs and closeout | planned |
-| 61-05-01 | 05 | 5 | GEOM-03 | T-61-12 | Targeted source-doc review | `rtk git diff --check` | Compare only changed polygon paragraphs to approved classification and adjacent non-goals | planned |
-| 61-05-02 | 05 | 5 | GEOM-01, GEOM-02, GEOM-03 | T-61-13 | Final-only full suite/docs/browser freshness bundle | `rtk Rscript --vanilla -e 'pkgload::load_all(quiet=TRUE); devtools::document(); devtools::build_readme(); devtools::test()'`; after recording the report, `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R record-final-validation` and `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate closeout` | `61-VERIFICATION.md`; preserve already reviewed browser artifacts and recheck their current hashes | planned |
+| Task ID | Plan | Wave | Requirement | Threat ref | Automated command | Manual gate / artifact | Status |
+|---|---:|---:|---|---|---|---|---|
+| 61-01-01 | 01 | 1 | GEOM-01, GEOM-02 | T-61-14, T-61-15, T-61-16 | `NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R preflight` | On failure: exact launch error, unchanged protected manifest, blocking recovery handoff | planned |
+| 61-01-02 | 01 | 1 | GEOM-01 | T-61-14, T-61-15 | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate preflight-passed` | Fresh recovered-host state; no protected drift | planned |
+| 61-02-01 | 02 | 2 | GEOM-01 | T-61-17 | `rtk Rscript --vanilla -e 'source("tests/testthat/helper-browser-polygon.R"); p <- phase61_polygon_donut_plot(); b <- ggplot2::ggplot_build(p); stopifnot(nrow(b$data[[1]]) == 10L, identical(as.character(b$data[[1]]$subgroup), rep(c("outer", "inner"), each = 5L)), identical(b$plot$layers[[1]]$geom_params$rule, "evenodd"))'` | One fingerprinted fixture only | planned |
+| 61-02-02 | 02 | 2 | GEOM-01, GEOM-02 | T-61-18, T-61-19 | `NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-observe.R baseline` | Fresh baseline reference/live/DOM; pending human review only | planned |
+| 61-03-01 | 03 | 3 | GEOM-01 | T-61-20 | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate pending-review` | Blocking-human match/mismatch/unresolved response | planned |
+| 61-03-02 | 03 | 3 | GEOM-01 | T-61-21 | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate implementation` | One allowed classification and derived gate | planned |
+| 61-04-01 | 04 | 4 | GEOM-01, GEOM-02 | T-61-22 | `rtk Rscript --vanilla -e 'res <- testthat::test_local(filter="^(polygon-ir)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "implementation"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Conditional IR branch or unchanged production digests | planned |
+| 61-04-02 | 04 | 4 | GEOM-01, GEOM-02 | T-61-22, T-61-23 | `rtk Rscript --vanilla -e 'res <- testthat::test_local(filter="^(polygon-renderer)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "implementation"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Both rule mappings; one path/datum per group | planned |
+| 61-05-01 | 05 | 5 | GEOM-02 | T-61-24 | `rtk Rscript --vanilla -e 'res <- testthat::test_local(filter="^(polygon-renderer|zoom-path-datum)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "implementation"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Initial/update flat-or-nested parity | planned |
+| 61-05-02 | 05 | 5 | GEOM-02 | T-61-25, T-61-26 | `rtk Rscript --vanilla -e 'res <- testthat::test_local(filter="^(polygon-interactivity|renderer-wiring-contracts)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error)); status <- system2("Rscript", c("--vanilla", ".planning/phases/61-bounded-geometry-polish-tranche/61-gate.R", "validate", "implementation-complete"), stdout="", stderr=""); stopifnot(identical(as.integer(status), 0L))'` | Existing selectors/public payload; authorization consumed only after pass | planned |
+| 61-06-01 | 06 | 6 | GEOM-01, GEOM-02 | T-61-27, T-61-28, T-61-29 | `NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true rtk Rscript --vanilla -e 'res <- testthat::test_local(filter="^(polygon-ir|polygon-renderer|polygon-interactivity|zoom-path-datum|renderer-wiring-contracts|polygon-browser|cartesian-browser)$", stop_on_failure=FALSE); x <- as.data.frame(res); stopifnot(!any(x$failed > 0), !any(x$error), !any(x$skipped[grepl("browser", x$file)] > 0))'` | Zero-skip focused live interactions/facets/update | planned |
+| 61-06-02 | 06 | 6 | GEOM-01, GEOM-02 | T-61-27, T-61-29 | `NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-observe.R final` | Separate fresh final reference/live/DOM artifacts | planned |
+| 61-07-01 | 07 | 7 | GEOM-01, GEOM-02 | T-61-30 | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate final-review-pending` | Blocking-human approved/issues/unresolved response | planned |
+| 61-07-02 | 07 | 7 | GEOM-01, GEOM-02 | T-61-31 | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R validate final-review` | Exact response and current final hashes | planned |
+| 61-08-01 | 08 | 8 | GEOM-03 | T-61-32 | `rtk git diff --check HEAD -- README.Rmd vignettes/gg2d3.Rmd R/gg2d3.R vignettes/d3-drawing-diagnostics.md` | Four targeted source-doc sections only | planned |
+| 61-08-02 | 08 | 8 | GEOM-01, GEOM-02, GEOM-03 | T-61-33 | `rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R final-bundle` | Generated docs, full suite, reviewed browser freshness, `61-VERIFICATION.md` | planned |
 
-## Allowed Classification States
+Every command above is copied verbatim from its plan task. All R comparison operators are literal shell-quoted characters; no executable command contains an HTML entity.
 
-The only machine-readable decision source is `.planning/phases/61-bounded-geometry-polish-tranche/61-CLASSIFICATION.json`. `61-gate.R` must reject duplicate status keys before parsing and enforce these combinations:
+## Canonical Classification Contract
 
-| Stage | Browser host | Browser evidence | Classification | Initial review | Final browser status | Implementation gate | Final review | Final validation | Closeout gate |
-|---|---|---|---|---|---|---|---|---|---|
-| Initial probe or capture unavailable | unavailable or available | not_observed | unresolved | not_started | not_run | closed | not_started | not_run | blocked |
-| Capture ready for initial review | available | observed | pending_human_review | pending | not_run | closed | not_started | not_run | blocked |
-| Initial comparison matches | available | observed | verified_non_issue | match | not_run | closed | not_started | not_run | blocked |
-| Observed local mismatch | available | observed | bounded_fix | mismatch | not_run | open | not_started | not_run | blocked |
-| Observed mismatch outside boundary | available | observed | explicit_deferral | mismatch | not_run | closed | not_started | not_run | blocked |
-| Human cannot judge observed comparison | available | observed | unresolved | unresolved | not_run | closed | not_started | not_run | blocked |
-| Final capture ready for review | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | passed | closed / consumed / closed | pending | not_run | blocked |
-| Final review approved | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | passed | closed / consumed / closed | approved | not_run | blocked |
-| Final capture unavailable | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | unavailable | closed / consumed / closed | not_started | not_run | blocked |
-| Final browser check skipped | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | skipped | closed / consumed / closed | not_started | not_run | blocked |
-| Final browser check failed | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | failed | closed / consumed / closed | not_started | not_run | blocked |
-| Final review has issues | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | passed | closed / consumed / closed | issues | not_run | blocked |
-| Final review is unresolved | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | passed | closed / consumed / closed | unresolved | not_run | blocked |
-| Final-only validation fails | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | passed | closed / consumed / closed | approved | failed | blocked |
-| Final-only validation passes | available | observed | verified_non_issue / bounded_fix / explicit_deferral | match / mismatch / mismatch | passed | closed / consumed / closed | approved | passed | open |
+`61-CLASSIFICATION.json` is the sole machine-readable decision record. `61-gate.R` rejects duplicate required keys before JSON decoding, obtains a phase-local lock, writes through atomic temporary-file rename, validates artifact hashes, and derives gates rather than trusting caller-supplied gate values.
 
-Every status key occurs exactly once: `browser_host_status`, `browser_evidence`, `classification`, `initial_review_status`, `final_browser_status`, `final_review_status`, `implementation_gate`, `final_validation_status`, and `closeout_gate`. No wildcard, omitted value, duplicate key, or free-form status is accepted. The accepted enum values are closed sets: host `available|unavailable`; browser evidence `observed|not_observed`; classification `pending_human_review|verified_non_issue|bounded_fix|explicit_deferral|unresolved`; initial review `not_started|pending|match|mismatch|unresolved`; final browser `not_run|passed|unavailable|skipped|failed`; implementation gate `closed|open|consumed`; final review `not_started|pending|approved|issues|unresolved`; final validation `not_run|passed|failed`; closeout `blocked|open`. The exact initial tuples are: (unavailable, not_observed, unresolved, not_started, not_run, not_started, closed, not_run, blocked); (available, not_observed, unresolved, not_started, not_run, not_started, closed, not_run, blocked); (available, observed, pending_human_review, pending, not_run, not_started, closed, not_run, blocked); (available, observed, verified_non_issue, match, not_run, not_started, closed, not_run, blocked); (available, observed, bounded_fix, mismatch, not_run, not_started, open, not_run, blocked); (available, observed, explicit_deferral, mismatch, not_run, not_started, closed, not_run, blocked); and (available, observed, unresolved, unresolved, not_run, not_started, closed, not_run, blocked), in the column order shown above. Only these resolved branch triples may proceed after Plan 61-03: (verified_non_issue, match, closed), (bounded_fix, mismatch, consumed), and (explicit_deferral, mismatch, closed). For each, before a final browser run the remaining statuses are exactly (final_browser_status=not_run, final_review_status=not_started, final_validation_status=not_run, closeout_gate=blocked). A fresh zero-skip, zero-failure, zero-error run changes these to (passed, pending, not_run, blocked); a non-empty human response changes review to exactly one of `approved`, `issues`, or `unresolved`, while the other three values remain (passed, not_run, blocked). A missing or non-passing final browser run uses exactly one of `unavailable`, `skipped`, or `failed` and leaves review `not_started`, validation `not_run`, and closeout `blocked`. Only the `approved` transition may run final validation; its exact outcomes are `(approved, failed, blocked)` on bundle failure or `(approved, passed, open)` on success. Any initial `unresolved` result is terminal: no downstream implementation, public claims, final review, or closeout transition is allowed. The gate utility rejects duplicate status keys before JSON decoding, enforces these exact tuples/transitions, derives gates rather than trusting them, and verifies artifact freshness and the non-empty human response before any approval transition.
+Required singleton fields: `schema_version`, `candidate`, `browser_host_status`, `browser_evidence`, `classification`, `observed_launch_error`, `initial_review_status`, `initial_review_response`, `implementation_gate`, `final_browser_status`, `final_review_status`, `final_review_response`, `final_validation_status`, and `closeout_gate`, plus one baseline manifest and stage-specific artifact metadata.
+
+| Stage | Host | Evidence | Classification | Launch error | Initial review | Implementation | Final browser | Final review | Final validation | Closeout |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Preflight failed | unavailable | not_observed | unresolved | exact non-empty single line | not_started | closed | not_run | not_started | not_run | blocked |
+| Preflight passed | available | not_observed | unresolved | null | not_started | closed | not_run | not_started | not_run | blocked |
+| Baseline captured | available | observed | pending_human_review | null | pending | closed | not_run | not_started | not_run | blocked |
+| Human-observed match | available | observed | verified_non_issue | null | match | closed | not_run | not_started | not_run | blocked |
+| In-boundary mismatch | available | observed | bounded_fix | null | mismatch | open, then consumed | not_run | not_started | not_run | blocked |
+| Out-of-boundary mismatch | available | observed | explicit_deferral | null | mismatch | closed | not_run | not_started | not_run | blocked |
+| Ambiguous comparison | available | observed | unresolved | null | unresolved | closed | not_run | not_started | not_run | blocked |
+| Final capture passed | available | observed | resolved branch | null | branch-consistent | closed or consumed | passed | pending | not_run | blocked |
+| Final capture non-pass | available or unavailable | observed | resolved branch | current launch error only when unavailable | branch-consistent | closed or consumed | unavailable, skipped, or failed | not_started | not_run | blocked |
+| Final review approved | available | observed | resolved branch | null | branch-consistent | closed or consumed | passed | approved | not_run | blocked |
+| Final review not approved | available | observed | resolved branch | null | branch-consistent | closed or consumed | passed | issues or unresolved | not_run | blocked |
+| Final bundle passed | available | observed | resolved branch | null | branch-consistent | closed or consumed | passed | approved | passed | open |
+| Final bundle failed | available | observed | resolved branch | null | branch-consistent | closed or consumed | passed | approved | failed | blocked |
+
+An initial `unresolved` result is terminal. Host availability never implies evidence observed. `observed_launch_error` is null whenever the current preflight/capture launch succeeded and contains exactly the current single-line launch diagnostic whenever it failed.
+
+## Spec-Less Fallback Assumptions
+
+| Requirement | Category | Planning status | Required handling |
+|---|---|---|---|
+| GEOM-01 | unclassified | FLAGGED UNTIL EXECUTION | Actual live evidence and human review must choose one allowed branch; no default classification. |
+| GEOM-02 | idempotency | FLAGGED UNTIL EXECUTION | Repeating baseline/final observation atomically replaces one stage and preserves one canonical tuple. |
+| GEOM-02 | concurrency | FLAGGED UNTIL EXECUTION | Lock plus atomic rename must prevent parallel/interrupted passing partial state. |
+| GEOM-03 | empty | EXPLICIT FLAG | Exact valid two-ring evidence does not classify empty, single-element, or null ring input; docs and final verification must not imply support. |
+| GEOM-03 | encoding | EXPLICIT FLAG | ASCII subgroup labels do not establish byte/code-point/grapheme/normalization semantics; no such public claim is permitted. |
 
 ## Multi-Source Coverage Audit
 
 | Source | ID/item | Plan | Status |
 |---|---|---|---|
-| GOAL | Select and close evidence-backed geometry polish within bounded support | 61-01 through 61-05 | COVERED |
-| REQ | GEOM-01 | 61-01, 61-02, 61-03, 61-05 | COVERED |
-| REQ | GEOM-02 | 61-03, 61-04, 61-05 | COVERED |
-| REQ | GEOM-03 | 61-05 | COVERED |
-| RESEARCH | Compare the exact hole candidate through reference/build/IR/live SVG | 61-01 | COVERED |
-| RESEARCH | Host failure no-edit proof and execution-gated browser runtime | 61-01 | COVERED |
-| RESEARCH | Both ggplot2/SVG rule mappings and matching initial/update geometry | 61-03 | COVERED, implementation-gated |
-| RESEARCH | Keep one path/datum per group and private renderer geometry | 61-03, 61-04 | COVERED |
-| RESEARCH | Preserve tooltip, hover, brush, Crosstalk, facet, and update paths | 61-03, 61-04 | COVERED |
-| RESEARCH | Evidence-specific source docs and generated outputs | 61-05 | COVERED, review-gated |
-| RESEARCH | No new dependencies or unrelated geometry/scale/interaction work | All plans | COVERED as scope boundary |
-| CONTEXT | D-01 through D-11 | Task actions in plans 61-01 through 61-05 | COVERED |
+| GOAL | Evidence-backed bounded geometry closure | 61-01 through 61-08 | COVERED |
+| REQ | GEOM-01 | 61-01, 61-02, 61-03, 61-04, 61-06, 61-08 | COVERED |
+| REQ | GEOM-02 | 61-01, 61-04, 61-05, 61-06, 61-08 | COVERED |
+| REQ | GEOM-03 | 61-08 | COVERED |
+| RESEARCH | Browser host preflight/recovery before protected edits | 61-01 | COVERED |
+| RESEARCH | Canonical JSON schema and launch-error contract | 61-01 through 61-08 | COVERED |
+| RESEARCH | Reference/build/IR/live comparison before implementation | 61-02, 61-03 | COVERED |
+| RESEARCH | Both fill-rule mappings and initial/update parity | 61-04, 61-05 | COVERED, implementation-gated |
+| RESEARCH | Existing interactions, facets, payloads, and update behavior | 61-05, 61-06 | COVERED |
+| RESEARCH | Targeted source docs and final-only bundle | 61-08 | COVERED |
+| CONTEXT | D-01 through D-11 | Actions across 61-01 through 61-08 | COVERED |
 
-No deferred context idea is included. Research's empirical browser question stays unknown until execution; the winding mapping is treated as a source-backed semantic mapping and is not represented as observed browser parity.
+No deferred context idea, unrelated geometry candidate, shared-scale refactor, new interaction semantic, or general topology repair is scheduled.
 
 ## Manual-Only Verifications
 
 | Behavior | Requirement | Why manual | Instructions |
 |---|---|---|---|
-| Initial ggplot2-versus-gg2d3 donut comparison | GEOM-01 | Visual parity cannot be established by source or IR checks alone. | Inspect the current reference PNG, live PNG, and DOM JSON. Record match, observed mismatch with a named difference, or unresolved with a reason. |
-| Final rendered polygon and interaction review | GEOM-01, GEOM-02 | Human review is required for the current live rendering; automated tests cover interaction wiring and payload structure. | Inspect current final artifacts; confirm the branch-specific render and existing interactions. Record a non-empty approval or concrete issue/unresolved reason with current artifact references. |
+| Initial exact donut comparison | GEOM-01 | Source/IR data cannot establish live visual parity. | Inspect baseline reference/live PNGs and DOM JSON; respond match, named mismatch, or unresolved. |
+| Final post-branch rendering and interactions | GEOM-01, GEOM-02 | Current rendered appearance and branch-specific outcome require human judgment. | Inspect separate final reference/live PNGs and DOM JSON; respond approved, named issues, or unresolved. |
 
 ## Stop Conditions
 
-- Initial browser unavailable or skipped: unresolved classification, no protected-path writes, no implementation or public claims, phase blocked.
-- Initial response absent or ambiguous: implementation gate closed and closeout blocked.
-- Final browser unavailable, skipped, failed, stale, or unreviewed: final review cannot approve; docs/closeout remain blocked.
-- Final human response missing or non-approved: closeout gate remains blocked.
-- Documentation generation or full package suite fails: `61-VERIFICATION.md` remains incomplete.
+- Preflight unavailable or retry failed: exact launch error recorded, protected paths unchanged, phase paused.
+- Initial capture unavailable/incomplete/skipped: evidence not observed, classification unresolved, no implementation or public claim.
+- Initial review missing/ambiguous/stale: unresolved terminal state.
+- Implementation branch exceeds polygon IR/renderer/update boundary: explicit deferral, no broader change.
+- Focused browser result unavailable/skipped/failed/stale: final review not started and closeout blocked.
+- Final human review missing/issues/unresolved: docs and final bundle blocked.
+- Docs generation, full suite, diff check, canonical state, or reviewed artifact freshness fails: final validation failed and closeout blocked.
 
 ## Validation Sign-Off
 
-- [ ] Every final task ID appears in the per-task map with an automated command and any required manual gate.
-- [ ] Browser runtime is available and the Wave 0 probe passes.
-- [ ] The dedicated final browser run has zero skips, failures, and errors.
-- [ ] Final response is non-empty and approved against current artifact hashes.
-- [ ] The full-suite/docs/browser-freshness bundle passes only at final closeout.
-- [ ] `nyquist_compliant: true` is set only after validation evidence is complete.
+- [ ] Every final task ID and exact command matches its PLAN.md task.
+- [ ] Browser preflight passes on the selected host before protected edits.
+- [ ] Baseline and final dedicated browser runs are non-skipped and error-free.
+- [ ] Initial and final human responses are non-empty and bound to current artifacts.
+- [ ] Both ggplot2/SVG rule mappings and initial/update paths have focused coverage when the fix branch is selected.
+- [ ] Final-only bundle passes without overwriting reviewed browser artifacts.
+- [ ] `nyquist_compliant: true` is set only after final execution evidence exists.
 
 **Approval:** pending
 
-This validation strategy remains draft and non-Nyquist-compliant until execution closes every required gate.
+This strategy remains draft and non-Nyquist-compliant until execution closes the host, evidence, review, implementation/no-code, docs, and final-validation gates.

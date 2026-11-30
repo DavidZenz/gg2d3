@@ -167,14 +167,17 @@ Plans:
   3. Affected geoms preserve tooltip, hover, brush, Crosstalk, facet, and update-path contracts.
   4. README/vignettes/diagnostics/help text name the shipped polish and adjacent non-goals accurately.
 
-**Plans**: 5 plans
+**Plans**: 8 plans
 Plans:
 
-- [ ] 61-01-PLAN.md — Establish a protected-path baseline and trace the one-hole polygon across ggplot2, IR, and live SVG.
-- [ ] 61-02-PLAN.md — Record the human comparison and derive the implementation gate from one strict classification.
-- [ ] 61-03-PLAN.md — Conditionally fix the polygon-local mismatch and preserve initial/update contracts.
-- [ ] 61-04-PLAN.md — Capture final browser evidence and require current-artifact human approval.
-- [ ] 61-05-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
+- [ ] 61-01-PLAN.md — Prove or recover a browser-capable host before any protected Phase 61 edit.
+- [ ] 61-02-PLAN.md — Capture the exact donut through ggplot2 reference, built rows, IR, and live SVG.
+- [ ] 61-03-PLAN.md — Record the blocking-human comparison and derive one strict classification branch.
+- [ ] 61-04-PLAN.md — Conditionally carry subgroup/rule through polygon IR and initial rendering.
+- [ ] 61-05-PLAN.md — Preserve polygon update and interaction contracts and complete the selected branch.
+- [ ] 61-06-PLAN.md — Run strict focused regressions and publish fresh final browser evidence.
+- [ ] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
+- [ ] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
 
 ### Phase 62: Architecture Cleanup And Release Handoff
 
@@ -210,7 +213,7 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.4. Versioned IR And Scale Correctness | AUD-03, AUD-04, AUD-11 | 1/1 | Complete | 2026-10-26 |
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
-| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 0/5 | Not started | - |
+| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 0/8 | Not started | - |
 | 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
 
 ## Archived Milestones
