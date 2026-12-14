@@ -25,6 +25,16 @@ protected_roots <- c(
   "README.md",
   "NEWS.md"
 )
+phase_allowed_protected_paths <- c(
+  "tests/testthat/helper-browser-polygon.R",
+  "test_output/browser-polygon",
+  "test_output/browser-polygon/phase61-donut-baseline-reference.png",
+  "test_output/browser-polygon/phase61-donut-baseline-live.png",
+  "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
+  "test_output/browser-polygon/phase61-donut-final-reference.png",
+  "test_output/browser-polygon/phase61-donut-final-live.png",
+  "test_output/browser-polygon/phase61-donut-final-live-dom.json"
+)
 status_fields <- c(
   "browser_host_status",
   "browser_evidence",
@@ -172,6 +182,18 @@ sha256_file <- function(path) {
   value <- strsplit(output[[1L]], "[[:space:]]+")[[1L]][[1L]]
   if (!grepl("^[[:xdigit:]]{64}$", value)) stop("invalid SHA-256 output for ", path, call. = FALSE)
   tolower(value)
+}
+
+png_dimensions <- function(path) {
+  bytes <- readBin(path, what = "raw", n = 24L)
+  if (length(bytes) != 24L || !identical(bytes[1:8], as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))) {
+    stop("invalid PNG artifact: ", path, call. = FALSE)
+  }
+  values <- as.numeric(bytes[c(17:20, 21:24)])
+  as.integer(c(
+    sum(values[1:4] * 256^(3:0)),
+    sum(values[5:8] * 256^(3:0))
+  ))
 }
 
 manifest_entry <- function(relative_path) {
@@ -449,10 +471,11 @@ run_preflight <- function() {
       old_state$protected_baseline$entries
     }
     drift_before <- manifest_changes(baseline, current_before)
-    if (length(drift_before)) {
+    unapproved_before <- setdiff(drift_before, phase_allowed_protected_paths)
+    if (length(unapproved_before)) {
       stop(
         "protected paths differ from the recorded baseline before launch: ",
-        paste(drift_before, collapse = ", "),
+        paste(unapproved_before, collapse = ", "),
         "; no browser was launched",
         call. = FALSE
       )
@@ -475,11 +498,12 @@ run_preflight <- function() {
 
     after <- protected_manifest()
     changes <- manifest_changes(baseline, after)
+    unapproved_changes <- setdiff(changes, phase_allowed_protected_paths)
     host_status <- if (inherits(launch, "condition")) "unavailable" else "available"
     launch_error <- if (inherits(launch, "condition")) condition_message(launch) else NULL
     state <- new_initial_state(
       baseline = baseline,
-      verified = !length(changes),
+      verified = !length(unapproved_changes),
       changes = changes,
       host_status = host_status,
       launch_error = launch_error
@@ -487,13 +511,17 @@ run_preflight <- function() {
     if (!is.null(old_state)) state$protected_baseline$captured_at <- old_state$protected_baseline$captured_at
     write_state(state)
 
-    if (length(changes)) {
-      cat("BLOCKED: protected paths changed during preflight: ", paste(changes, collapse = ", "), "\n", sep = "")
+    if (length(unapproved_changes)) {
+      cat("BLOCKED: unapproved protected paths changed during preflight: ", paste(unapproved_changes, collapse = ", "), "\n", sep = "")
       3L
     } else if (inherits(launch, "condition")) {
       cat("BLOCKING HUMAN CHECKPOINT: Chromote could not launch and navigate to about:blank.\n")
       cat("Observed launch error: ", launch_error, "\n", sep = "")
-      cat("Protected path inventory and SHA-256 digests are unchanged.\n")
+      if (length(changes)) {
+        cat("Only approved Phase 61 fixture/artifact paths differ from the original baseline: ", paste(changes, collapse = ", "), "\n", sep = "")
+      } else {
+        cat("Protected path inventory and SHA-256 digests are unchanged.\n")
+      }
       cat("Recovery: configure CHROMOTE_CHROME to an accessible Chrome/Chromium executable, or resume on a browser-capable runner, then rerun this same strict preflight.\n")
       2L
     } else {
@@ -524,21 +552,192 @@ validate_preflight <- function(allowed_changes = character()) {
     }
     if (!isTRUE(state$protected_baseline_verified)) stop("protected baseline was not verified", call. = FALSE)
     changed <- manifest_changes(state$protected_baseline$entries, protected_manifest())
-    unapproved <- setdiff(changed, allowed_changes)
+    unapproved <- setdiff(changed, unique(c(phase_allowed_protected_paths, allowed_changes)))
     if (length(unapproved)) {
       stop("protected paths changed since preflight: ", paste(unapproved, collapse = ", "), call. = FALSE)
     }
-    cat("PASS: preflight state is current, unresolved, and protected paths match the baseline.\n")
+    cat("PASS: preflight state is current, unresolved, and protected paths match the baseline outside approved Phase 61 outputs.\n")
+    invisible(TRUE)
+  })
+}
+
+artifact_record <- function(path) {
+  if (!file.exists(path) || isTRUE(dir.exists(path)) || file.info(path)$size <= 0) {
+    stop("required published artifact is missing or empty: ", path, call. = FALSE)
+  }
+  record <- list(
+    path = gsub("\\\\", "/", substring(path, nchar(project_root) + 2L)),
+    bytes = unname(file.info(path)$size),
+    sha256 = sha256_file(path)
+  )
+  if (grepl("\\.png$", path)) {
+    bytes <- readBin(path, what = "raw", n = 24L)
+    if (length(bytes) != 24L || !identical(bytes[1:8], as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))) {
+      stop("published PNG has an invalid signature: ", path, call. = FALSE)
+    }
+    record$width <- sum(as.numeric(bytes[17:20]) * 256^(3:0))
+    record$height <- sum(as.numeric(bytes[21:24]) * 256^(3:0))
+  }
+  record
+}
+
+validate_protected_phase_outputs <- function(state, require_recorded_changes = FALSE) {
+  current_changes <- manifest_changes(state$protected_baseline$entries, protected_manifest())
+  unapproved <- setdiff(current_changes, phase_allowed_protected_paths)
+  if (length(unapproved)) stop("unapproved protected-path changes: ", paste(unapproved, collapse = ", "), call. = FALSE)
+  if (!isTRUE(state$protected_baseline_verified)) stop("protected baseline is not verified", call. = FALSE)
+  if (require_recorded_changes) {
+    recorded <- as.character(unlist(state$protected_changes, use.names = FALSE))
+    if (!setequal(recorded, current_changes)) stop("recorded protected changes do not match the current inventory", call. = FALSE)
+  }
+  invisible(current_changes)
+}
+
+validate_pending_review <- function() {
+  with_lock({
+    state <- read_state()
+    expected <- c(
+      browser_host_status = "available",
+      browser_evidence = "observed",
+      classification = "pending_human_review",
+      initial_review_status = "pending",
+      implementation_gate = "closed",
+      final_browser_status = "not_run",
+      final_review_status = "not_started",
+      final_validation_status = "not_run",
+      closeout_gate = "blocked"
+    )
+    actual <- vapply(names(expected), function(field) as.character(state[[field]]), character(1))
+    if (!identical(unname(actual), unname(expected)) || !is.null(state$observed_launch_error)) {
+      stop("state is not the pending initial-review tuple", call. = FALSE)
+    }
+    artifacts <- state$baseline_artifacts
+    if (!is.list(artifacts) || is.null(artifacts$fixture_fingerprint) || !is.list(artifacts$files)) {
+      stop("baseline evidence metadata is missing", call. = FALSE)
+    }
+    for (record in artifacts$files) {
+      path <- file.path(project_root, record$path)
+      current <- artifact_record(path)
+      if (!identical(current$sha256, record$sha256)) stop("baseline artifact digest is stale: ", record$path, call. = FALSE)
+    }
+    validate_protected_phase_outputs(state, require_recorded_changes = TRUE)
+    cat("PASS: current baseline evidence is complete, non-stale, and pending human review.\n")
+    invisible(TRUE)
+  })
+}
+
+publish_baseline <- function(stage_dir) {
+  if (!dir.exists(stage_dir)) stop("observation staging directory does not exist", call. = FALSE)
+  stage_dir <- normalizePath(stage_dir, mustWork = TRUE)
+  if (startsWith(stage_dir, paste0(project_root, .Platform$file.sep))) {
+    stop("observation staging directory must be outside the project root", call. = FALSE)
+  }
+
+  with_lock({
+    state <- read_state()
+    if (!identical(state$browser_host_status, "available") || !is.null(state$observed_launch_error) ||
+        !state$classification %in% c("unresolved", "pending_human_review") ||
+        !state$initial_review_status %in% c("not_started", "pending")) {
+      stop("baseline publication requires an available host before initial classification", call. = FALSE)
+    }
+    before_changes <- manifest_changes(state$protected_baseline$entries, protected_manifest())
+    unapproved_before <- setdiff(before_changes, phase_allowed_protected_paths)
+    if (length(unapproved_before)) {
+      stop("protected paths changed before baseline publication: ", paste(unapproved_before, collapse = ", "), call. = FALSE)
+    }
+
+    suffix <- "baseline"
+    basenames <- c(
+      reference = paste0("phase61-donut-", suffix, "-reference.png"),
+      live = paste0("phase61-donut-", suffix, "-live.png"),
+      dom = paste0("phase61-donut-", suffix, "-live-dom.json")
+    )
+    staged <- setNames(file.path(stage_dir, unname(basenames)), names(basenames))
+    if (any(!file.exists(staged)) || any(file.info(staged)$size <= 0)) {
+      stop("staged baseline reference, live PNG, and DOM JSON must all exist and be non-empty", call. = FALSE)
+    }
+    dom <- jsonlite::fromJSON(staged[["dom"]], simplifyVector = FALSE)
+    if (!identical(dom$mode, "baseline") || is.null(dom$fixture_fingerprint) || !nzchar(dom$fixture_fingerprint)) {
+      stop("staged DOM evidence has no valid baseline mode or fixture fingerprint", call. = FALSE)
+    }
+    for (name in c("reference", "live")) {
+      recorded <- dom$artifacts[[name]]$sha256
+      if (is.null(recorded) || !identical(as.character(recorded), sha256_file(staged[[name]]))) {
+        stop("staged PNG digest does not match DOM evidence: ", name, call. = FALSE)
+      }
+      recorded_dimensions <- as.integer(c(dom$artifacts[[name]]$width, dom$artifacts[[name]]$height))
+      if (!identical(recorded_dimensions, png_dimensions(staged[[name]]))) {
+        stop("staged PNG dimensions do not match DOM evidence: ", name, call. = FALSE)
+      }
+    }
+    if (!identical(png_dimensions(staged[["reference"]]), png_dimensions(staged[["live"]]))) {
+      stop("staged reference and live PNG dimensions must match", call. = FALSE)
+    }
+
+    output_dir <- file.path(project_root, "test_output/browser-polygon")
+    if (!dir.exists(output_dir) && !dir.create(output_dir, recursive = TRUE)) {
+      stop("could not create protected browser artifact directory", call. = FALSE)
+    }
+    destinations <- setNames(file.path(output_dir, unname(basenames)), names(basenames))
+    temporary <- setNames(file.path(output_dir, paste0(".", unname(basenames), ".new-", Sys.getpid())), names(basenames))
+    on.exit(unlink(temporary, force = TRUE), add = TRUE)
+    for (i in seq_along(staged)) {
+      if (!file.copy(staged[[i]], temporary[[i]], overwrite = TRUE)) {
+        stop("could not stage artifact beside its final path: ", basenames[[i]], call. = FALSE)
+      }
+    }
+    for (i in seq_along(temporary)) {
+      if (!file.rename(temporary[[i]], destinations[[i]])) {
+        stop("atomic artifact replacement failed: ", basenames[[i]], call. = FALSE)
+      }
+    }
+
+    changes <- manifest_changes(state$protected_baseline$entries, protected_manifest())
+    unapproved <- setdiff(changes, phase_allowed_protected_paths)
+    if (length(unapproved)) {
+      stop("unapproved protected paths changed during publication: ", paste(unapproved, collapse = ", "), call. = FALSE)
+    }
+    file_records <- lapply(destinations, artifact_record)
+    names(file_records) <- names(basenames)
+    state$browser_host_status <- "available"
+    state$browser_evidence <- "observed"
+    state$classification <- "pending_human_review"
+    state["observed_launch_error"] <- list(NULL)
+    state$initial_review_status <- "pending"
+    state["initial_review_response"] <- list(NULL)
+    state$implementation_gate <- "closed"
+    state$final_browser_status <- "not_run"
+    state$final_review_status <- "not_started"
+    state["final_review_response"] <- list(NULL)
+    state$final_validation_status <- "not_run"
+    state$closeout_gate <- "blocked"
+    state$protected_baseline_verified <- TRUE
+    state$protected_changes <- as.list(changes)
+    state["evidence_diagnostic"] <- list(NULL)
+    state$baseline_artifacts <- list(
+      fixture_fingerprint = as.character(dom$fixture_fingerprint),
+      captured_at = utc_now(),
+      files = file_records
+    )
+    state["final_artifacts"] <- list(NULL)
+    state$updated_at <- utc_now()
+    write_state(state)
+    cat("PASS: complete baseline artifacts and pending-review state published.\n")
     invisible(TRUE)
   })
 }
 
 main <- function(args) {
-  if (!length(args)) stop("usage: 61-gate.R preflight | validate preflight-passed [--allow PATH]", call. = FALSE)
+  if (!length(args)) stop("usage: 61-gate.R preflight | publish-baseline STAGE_DIR | validate STAGE [--allow PATH]", call. = FALSE)
   if (identical(args[[1L]], "preflight")) return(run_preflight())
+  if (identical(args[[1L]], "publish-baseline")) {
+    if (length(args) != 2L) stop("publish-baseline requires one staging directory", call. = FALSE)
+    publish_baseline(args[[2L]])
+    return(0L)
+  }
   if (identical(args[[1L]], "validate")) {
     if (length(args) < 2L) stop("validate requires a stage name", call. = FALSE)
-    if (!identical(args[[2L]], "preflight-passed")) {
+    if (!args[[2L]] %in% c("preflight-passed", "pending-review")) {
       stop("unsupported validation stage: ", args[[2L]], call. = FALSE)
     }
     allowed <- character()
@@ -550,7 +749,11 @@ main <- function(args) {
       allowed <- c(allowed, remainder[[2L]])
       remainder <- remainder[-c(1L, 2L)]
     }
-    validate_preflight(allowed)
+    if (identical(args[[2L]], "preflight-passed")) validate_preflight(allowed)
+    else {
+      if (length(allowed)) stop("--allow is not accepted for pending-review validation", call. = FALSE)
+      validate_pending_review()
+    }
     return(0L)
   }
   stop("unknown command: ", args[[1L]], call. = FALSE)
