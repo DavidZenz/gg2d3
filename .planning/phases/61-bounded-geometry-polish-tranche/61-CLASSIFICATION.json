@@ -2,10 +2,10 @@
   "schema_version": 1,
   "candidate": "ordinary_geom_polygon_single_interior_ring",
   "browser_host_status": "available",
-  "browser_evidence": "not_observed",
-  "classification": "unresolved",
+  "browser_evidence": "observed",
+  "classification": "pending_human_review",
   "observed_launch_error": null,
-  "initial_review_status": "not_started",
+  "initial_review_status": "pending",
   "initial_review_response": null,
   "implementation_gate": "closed",
   "final_browser_status": "not_run",
@@ -3793,9 +3793,38 @@
     ]
   },
   "protected_baseline_verified": true,
-  "protected_changes": [],
+  "protected_changes": [
+    "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
+    "test_output/browser-polygon/phase61-donut-baseline-live.png",
+    "test_output/browser-polygon/phase61-donut-baseline-reference.png",
+    "tests/testthat/helper-browser-polygon.R"
+  ],
   "evidence_diagnostic": null,
-  "baseline_artifacts": null,
+  "baseline_artifacts": {
+    "fixture_fingerprint": "f6d9b1fef41c13aa020b4b6ef2bf64b104621048740f2a27390a0315583c72a4",
+    "captured_at": "2026-12-14T14:29:59Z",
+    "files": {
+      "reference": {
+        "path": "test_output/browser-polygon/phase61-donut-baseline-reference.png",
+        "bytes": 3794,
+        "sha256": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+        "width": 1000,
+        "height": 625
+      },
+      "live": {
+        "path": "test_output/browser-polygon/phase61-donut-baseline-live.png",
+        "bytes": 4317,
+        "sha256": "ca21e1065bc2fd3bd504a1a426296f6603b10a18774360ff6d988bdb3c967027",
+        "width": 1000,
+        "height": 625
+      },
+      "dom": {
+        "path": "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
+        "bytes": 6382,
+        "sha256": "735e4922885ac5fe946c9fa02b9c320fcf0785cbcfb020e2fbd4fd366836682f"
+      }
+    }
+  },
   "final_artifacts": null,
-  "updated_at": "2026-12-14T14:07:52Z"
+  "updated_at": "2026-12-14T14:29:59Z"
 }
