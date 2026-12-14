@@ -170,7 +170,7 @@ Plans:
 **Plans**: 8 plans
 Plans:
 **Wave 1**
-- [ ] 61-01-PLAN.md — Prove or recover a browser-capable host before any protected Phase 61 edit.
+- [x] 61-01-PLAN.md — Prove or recover a browser-capable host before any protected Phase 61 edit.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 61-02-PLAN.md — Capture the exact donut through ggplot2 reference, built rows, IR, and live SVG.
@@ -227,7 +227,7 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.4. Versioned IR And Scale Correctness | AUD-03, AUD-04, AUD-11 | 1/1 | Complete | 2026-10-26 |
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
-| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 0/8 | Not started | - |
+| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 1/8 | In Progress | - |
 | 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
 
 ## Archived Milestones
