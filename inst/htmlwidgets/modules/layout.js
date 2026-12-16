@@ -428,17 +428,26 @@
 
     // 5. Axis space
     const bottomSpace = xTickHeight + tickLength + xTitleHeight + 8;
-    const leftSpace = yTickMaxWidth + tickLength + yTitleWidth + 8;
+    const leftAxisFixedSpace = tickLength + yTitleWidth + 8;
     const topSpace = (axes.x2 && axes.x2.enabled) ?
       xTickHeightSecondary + tickLength + xTitleHeightSecondary + 8 : 0;
     const rightSpace = (axes.y2 && axes.y2.enabled) ?
       yTickMaxWidthSecondary + tickLength + yTitleWidthSecondary + 8 : 0;
+    // A single categorical left axis must not spend the plot's width on ticks.
+    // Budget after margins/legend/right axis; keep up to 50px for the marks.
+    const boundLeft = config.boundLeftTickLabels && !isFaceted && !isFacetGrid;
+    const availableWidth = Math.max(0, box.w - rightSpace);
+    const tickBudget = Math.max(0, Math.min(availableWidth * 0.4,
+      availableWidth - leftAxisFixedSpace - 50));
+    const leftTickWidth = boundLeft ? Math.min(yTickMaxWidth, tickBudget) : yTickMaxWidth;
+    const leftSpace = leftTickWidth + leftAxisFixedSpace;
+    const remainingWidth = box.w - leftSpace - rightSpace;
 
     // 6. Panel = remaining space after axis allocation
     let panel = {
       x: box.x + leftSpace,
       y: box.y + topSpace,
-      w: Math.max(50, box.w - leftSpace - rightSpace),
+      w: Math.max(boundLeft ? 0 : 50, remainingWidth),
       h: Math.max(50, box.h - bottomSpace - topSpace)
     };
 
@@ -729,6 +738,7 @@
         offsetY: panelOffsetY
       },
       clipId: clipId,
+      leftTickLabelWidth: leftTickWidth < yTickMaxWidth ? leftTickWidth : null,
       axes: {
         bottom: { x: panel.x, y: panel.y + panel.h, w: panel.w },
         left: { x: panel.x, y: panel.y, h: panel.h },
@@ -742,7 +752,7 @@
           visible: !!axes.x.label
         },
         y: {
-          x: panel.x - yTickMaxWidth - tickLength - yTitleWidth / 2,
+          x: panel.x - leftTickWidth - tickLength - yTitleWidth / 2,
           y: panel.y + panel.h / 2,
           rotation: -90,
           visible: !!axes.y.label
