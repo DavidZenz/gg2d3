@@ -8,9 +8,26 @@ test_that("long categorical left ticks leave horizontal bars visible after resiz
   b <- browser_contract(gg2d3(plot, width = 400, height = 300), "axis-label-budget")
   on.exit(b$session$close(), add = TRUE)
   full <- as.character(jsonlite::toJSON(long, auto_unbox = TRUE))
+  # saveWidget() measures the outer container, not the widget's styled width.
+  b$js("document.querySelector('#htmlwidget_container').style.width = '100vw';
+        document.querySelector('.html-widget').style.width = '100%';")
   results <- lapply(c(400, 768, 320, 400), function(width) {
-    b$js(sprintf("document.querySelector('.html-widget').style.width='%spx';
-                 window.dispatchEvent(new Event('resize'));", width))
+    b$session$Emulation$setDeviceMetricsOverride(
+      width = as.integer(width), height = 700L, deviceScaleFactor = 1, mobile = FALSE
+    )
+    b$js(sprintf("new Promise((resolve, reject) => {
+      const expected = %s;
+      const deadline = performance.now() + 3000;
+      function waitForWidth() {
+        const node = document.querySelector('.html-widget svg');
+        const actual = node?.getBoundingClientRect().width;
+        if (actual === expected) resolve(actual);
+        else if (performance.now() >= deadline) {
+          reject(new Error('Expected SVG width ' + expected + ', got ' + actual));
+        } else requestAnimationFrame(waitForWidth);
+      }
+      waitForWidth();
+    })", width))
     z <- b$js(sprintf("(() => {
       const full = %s;
       const svg = document.querySelector('.html-widget svg');
