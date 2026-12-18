@@ -694,6 +694,10 @@ validate_implementation <- function(state, complete = FALSE) {
   allowed <- c(fixture_path, "test_output/browser-polygon",
                vapply(state$baseline_artifacts$files, function(x) x$path, character(1)))
   if (fix) allowed <- c(allowed, production_paths, test_paths)
+  if (complete) {
+    if (!identical(state$implementation_sources, implementation_sources())) stop("implementation changed after checks")
+    if (fix) allowed <- c(allowed, "tests/testthat/test-polygon-browser.R")
+  }
   if (!identical(vapply(names(verified_merge), sha256_file, character(1)), verified_merge)) {
     stop("axis-label merge differs from the verified revision")
   }
@@ -702,6 +706,53 @@ validate_implementation <- function(state, complete = FALSE) {
   if (length(extra)) stop("unexpected protected changes: ", paste(extra, collapse = ", "))
   cat("PASS: reviewed baseline current; implementation", expected, "\n")
   invisible(changes)
+}
+
+implementation_sources <- function() {
+  paths <- c(production_paths, setdiff(test_paths, "tests/testthat/test-polygon-ir.R"), fixture_path)
+  setNames(lapply(paths, sha256_file), paths)
+}
+
+run_contracts <- function(filters) {
+  old <- options(device = function(...) grDevices::pdf(NULL))
+  on.exit(options(old), add = TRUE)
+  results <- testthat::test_local(filter = paste0("^(", paste(filters, collapse = "|"), ")$"),
+                                  reporter = "summary", stop_on_failure = FALSE)
+  rows <- as.data.frame(results)
+  files <- paste0("test-", filters, ".R")
+  if (!all(files %in% basename(rows$file))) stop("missing focused test files")
+  totals <- lapply(files, function(file) {
+    tests <- rows[basename(rows$file) == file, ]
+    as.list(colSums(tests[c("passed", "failed", "error", "skipped", "warning")]))
+  })
+  setNames(totals, filters)
+}
+
+check_contracts <- function(totals) {
+  if (any(vapply(totals, function(x) x$skipped > 0, logical(1)))) stop("focused tests skipped")
+  if (!length(totals) || any(vapply(totals, function(x) {
+    x$failed > 0 || x$error > 0 || x$passed < 1
+  }, logical(1)))) stop("focused tests failed or returned no assertions")
+}
+
+focused <- c("polygon-ir", "polygon-renderer", "zoom-path-datum", "polygon-interactivity",
+             "renderer-wiring-contracts")
+
+consume_implementation <- function() {
+  with_lock({
+    state <- read_state()
+    validate_implementation(state)
+    if (state$classification != "bounded_fix") stop("no open polygon implementation")
+    sources <- implementation_sources()
+    totals <- run_contracts(focused)
+    check_contracts(totals)
+    state$implementation_sources <- sources
+    state$implementation_checks <- totals
+    state$implementation_gate <- "consumed"
+    state$protected_changes <- as.list(validate_implementation(state, complete = TRUE))
+    state$updated_at <- utc_now()
+    write_state(state)
+  })
 }
 
 publish_baseline <- function(stage_dir) {
@@ -808,6 +859,10 @@ publish_baseline <- function(stage_dir) {
 main <- function(args) {
   if (!length(args)) stop("usage: 61-gate.R preflight | publish-baseline STAGE_DIR | validate STAGE [--allow PATH]", call. = FALSE)
   if (identical(args[[1L]], "preflight")) return(run_preflight())
+  if (identical(args, "consume")) {
+    consume_implementation()
+    return(0L)
+  }
   if (identical(args[[1]], "review")) {
     if (length(args) != 6L) stop("review RESPONSE BOUNDARY REFERENCE_SHA LIVE_SHA DOM_SHA")
     record_review(args[[2]], args[[3]], args[4:6])
@@ -820,8 +875,8 @@ main <- function(args) {
   }
   if (identical(args[[1L]], "validate")) {
     if (length(args) < 2L) stop("validate requires a stage name", call. = FALSE)
-    if (identical(args[[2]], "implementation") && length(args) == 2L) {
-      with_lock(validate_implementation(read_state()))
+    if (args[[2]] %in% c("implementation", "implementation-complete") && length(args) == 2L) {
+      with_lock(validate_implementation(read_state(), complete = args[[2]] == "implementation-complete"))
       return(0L)
     }
     if (!args[[2L]] %in% c("preflight-passed", "pending-review")) {
