@@ -3,11 +3,11 @@
   "candidate": "ordinary_geom_polygon_single_interior_ring",
   "browser_host_status": "available",
   "browser_evidence": "observed",
-  "classification": "pending_human_review",
+  "classification": "bounded_fix",
   "observed_launch_error": null,
-  "initial_review_status": "pending",
-  "initial_review_response": null,
-  "implementation_gate": "closed",
+  "initial_review_status": "mismatch",
+  "initial_review_response": "mismatch: there's a diagonal line in the left corner through the object",
+  "implementation_gate": "open",
   "final_browser_status": "not_run",
   "final_review_status": "not_started",
   "final_review_response": null,
@@ -3826,5 +3826,14 @@
     }
   },
   "final_artifacts": null,
-  "updated_at": "2026-12-14T14:29:59Z"
+  "updated_at": "2026-12-18T14:56:17Z",
+  "initial_review": {
+    "boundary": "polygon",
+    "hashes": {
+      "reference": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+      "live": "ca21e1065bc2fd3bd504a1a426296f6603b10a18774360ff6d988bdb3c967027",
+      "dom": "735e4922885ac5fe946c9fa02b9c320fcf0785cbcfb020e2fbd4fd366836682f"
+    },
+    "fixture": "05f85399995399eb2eef3213225ee65f1946131557e427b622996c4b308d0b0a"
+  }
 }

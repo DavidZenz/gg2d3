@@ -168,6 +168,8 @@ check_json_keys <- function(text) {
 }
 
 sha256_file <- function(path) {
+  # Avoid launching one process per protected file when digest is available.
+  if (requireNamespace("digest", quietly = TRUE)) return(digest::digest(file = path, algo = "sha256"))
   shasum <- Sys.which("shasum")
   sha256sum <- Sys.which("sha256sum")
   if (nzchar(shasum)) {
@@ -465,6 +467,7 @@ run_preflight <- function() {
   with_lock({
     current_before <- protected_manifest()
     old_state <- if (file.exists(state_path)) read_state() else NULL
+    if (!is.null(old_state$initial_review_response)) stop("cannot reset a reviewed baseline")
     baseline <- if (is.null(old_state)) {
       current_before
     } else {
@@ -593,9 +596,27 @@ validate_protected_phase_outputs <- function(state, require_recorded_changes = F
   invisible(current_changes)
 }
 
-validate_pending_review <- function() {
-  with_lock({
-    state <- read_state()
+baseline_hashes <- function(state) {
+  evidence <- state$baseline_artifacts
+  paths <- paste0("test_output/browser-polygon/phase61-donut-baseline-",
+                  c(reference = "reference.png", live = "live.png", dom = "live-dom.json"))
+  names(paths) <- c("reference", "live", "dom")
+  if (!setequal(names(evidence$files), names(paths))) stop("missing baseline evidence")
+  hashes <- lapply(names(paths), function(key) {
+    record <- evidence$files[[key]]
+    if (!identical(record$path, paths[[key]]) ||
+        !identical(artifact_record(file.path(project_root, record$path))$sha256, record$sha256)) {
+      stop("stale baseline artifact: ", key)
+    }
+    record$sha256
+  })
+  dom <- jsonlite::fromJSON(paths[["dom"]], simplifyVector = FALSE)
+  if (!identical(dom$mode, "baseline") || is.null(dom$fixture_fingerprint) ||
+      !identical(dom$fixture_fingerprint, evidence$fixture_fingerprint)) stop("baseline fixture changed")
+  setNames(hashes, names(paths))
+}
+
+validate_pending_review <- function(state) {
     expected <- c(
       browser_host_status = "available",
       browser_evidence = "observed",
@@ -611,19 +632,64 @@ validate_pending_review <- function() {
     if (!identical(unname(actual), unname(expected)) || !is.null(state$observed_launch_error)) {
       stop("state is not the pending initial-review tuple", call. = FALSE)
     }
-    artifacts <- state$baseline_artifacts
-    if (!is.list(artifacts) || is.null(artifacts$fixture_fingerprint) || !is.list(artifacts$files)) {
-      stop("baseline evidence metadata is missing", call. = FALSE)
-    }
-    for (record in artifacts$files) {
-      path <- file.path(project_root, record$path)
-      current <- artifact_record(path)
-      if (!identical(current$sha256, record$sha256)) stop("baseline artifact digest is stale: ", record$path, call. = FALSE)
-    }
+    hashes <- baseline_hashes(state)
     validate_protected_phase_outputs(state, require_recorded_changes = TRUE)
     cat("PASS: current baseline evidence is complete, non-stale, and pending human review.\n")
-    invisible(TRUE)
+    invisible(hashes)
+}
+
+production_paths <- c("R/ir_layer_helpers.R", "inst/htmlwidgets/modules/geoms/polygon.js",
+                      "inst/htmlwidgets/modules/geom-registry.js")
+test_paths <- paste0("tests/testthat/test-", c("polygon-ir", "polygon-renderer", "zoom-path-datum",
+                                             "polygon-interactivity", "renderer-wiring-contracts"), ".R")
+fixture_path <- "tests/testthat/helper-browser-polygon.R"
+
+review_branch <- function(response, boundary) {
+  if (!is.character(response) || length(response) != 1L || !nzchar(trimws(response))) stop("missing review")
+  if (identical(response, "match")) return(c("match", "verified_non_issue"))
+  if (grepl("^mismatch:[[:space:]]*[^[:space:]]", response)) {
+    return(c("mismatch", switch(boundary, polygon = "bounded_fix", broader = "explicit_deferral", "unresolved")))
+  }
+  c("unresolved", "unresolved")
+}
+
+record_review <- function(response, boundary, expected) {
+  with_lock({
+    state <- read_state()
+    hashes <- validate_pending_review(state)
+    if (!identical(unname(unlist(hashes)), expected)) stop("reviewed files changed; repeat review")
+    branch <- review_branch(response, boundary)
+    state$initial_review_response <- response
+    state$initial_review_status <- branch[[1]]
+    state$classification <- branch[[2]]
+    state$implementation_gate <- if (branch[[2]] == "bounded_fix") "open" else "closed"
+    state$initial_review <- list(boundary = boundary, hashes = hashes, fixture = sha256_file(fixture_path))
+    state$updated_at <- utc_now()
+    write_state(state)
+    cat("Recorded initial review:", state$classification, "implementation", state$implementation_gate, "\n")
   })
+}
+
+validate_implementation <- function(state, complete = FALSE) {
+  review <- state$initial_review
+  branch <- review_branch(state$initial_review_response, review$boundary)
+  fix <- identical(branch[[2]], "bounded_fix")
+  expected <- if (!fix) "closed" else if (complete) "consumed" else "open"
+  if (branch[[2]] == "unresolved" || !identical(branch, c(state$initial_review_status, state$classification)) ||
+      !identical(state$implementation_gate, expected) || state$browser_host_status != "available" ||
+      state$browser_evidence != "observed" || !isTRUE(state$protected_baseline_verified) ||
+      !identical(review$hashes, baseline_hashes(state)) || !identical(review$fixture, sha256_file(fixture_path))) {
+    stop("implementation requires current, resolved, consistent review evidence")
+  }
+  if (!complete && state$final_browser_status != "not_run") stop("final capture already started")
+  changes <- manifest_changes(state$protected_baseline$entries, protected_manifest())
+  allowed <- c(fixture_path, "test_output/browser-polygon",
+               vapply(state$baseline_artifacts$files, function(x) x$path, character(1)))
+  if (fix) allowed <- c(allowed, production_paths, test_paths)
+  extra <- setdiff(changes, allowed)
+  if (length(extra)) stop("unexpected protected changes: ", paste(extra, collapse = ", "))
+  cat("PASS: reviewed baseline current; implementation", expected, "\n")
+  invisible(changes)
 }
 
 publish_baseline <- function(stage_dir) {
@@ -730,6 +796,11 @@ publish_baseline <- function(stage_dir) {
 main <- function(args) {
   if (!length(args)) stop("usage: 61-gate.R preflight | publish-baseline STAGE_DIR | validate STAGE [--allow PATH]", call. = FALSE)
   if (identical(args[[1L]], "preflight")) return(run_preflight())
+  if (identical(args[[1]], "review")) {
+    if (length(args) != 6L) stop("review RESPONSE BOUNDARY REFERENCE_SHA LIVE_SHA DOM_SHA")
+    record_review(args[[2]], args[[3]], args[4:6])
+    return(0L)
+  }
   if (identical(args[[1L]], "publish-baseline")) {
     if (length(args) != 2L) stop("publish-baseline requires one staging directory", call. = FALSE)
     publish_baseline(args[[2L]])
@@ -737,6 +808,10 @@ main <- function(args) {
   }
   if (identical(args[[1L]], "validate")) {
     if (length(args) < 2L) stop("validate requires a stage name", call. = FALSE)
+    if (identical(args[[2]], "implementation") && length(args) == 2L) {
+      with_lock(validate_implementation(read_state()))
+      return(0L)
+    }
     if (!args[[2L]] %in% c("preflight-passed", "pending-review")) {
       stop("unsupported validation stage: ", args[[2L]], call. = FALSE)
     }
@@ -752,7 +827,7 @@ main <- function(args) {
     if (identical(args[[2L]], "preflight-passed")) validate_preflight(allowed)
     else {
       if (length(allowed)) stop("--allow is not accepted for pending-review validation", call. = FALSE)
-      validate_pending_review()
+      with_lock(validate_pending_review(read_state()))
     }
     return(0L)
   }
