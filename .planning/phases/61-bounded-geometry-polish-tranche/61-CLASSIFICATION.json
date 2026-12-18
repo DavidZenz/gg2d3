@@ -8,8 +8,8 @@
   "initial_review_status": "mismatch",
   "initial_review_response": "mismatch: there's a diagonal line in the left corner through the object",
   "implementation_gate": "consumed",
-  "final_browser_status": "not_run",
-  "final_review_status": "not_started",
+  "final_browser_status": "passed",
+  "final_review_status": "pending",
   "final_review_response": null,
   "final_validation_status": "not_run",
   "closeout_gate": "blocked",
@@ -3800,11 +3800,15 @@
     "inst/htmlwidgets/modules/layout.js",
     "R/ir_layer_helpers.R",
     "tests/testthat/Rplots.pdf",
+    "tests/testthat/test-polygon-browser.R",
     "tests/testthat/test-polygon-ir.R",
     "tests/testthat/test-renderer-wiring-contracts.R",
     "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
     "test_output/browser-polygon/phase61-donut-baseline-live.png",
     "test_output/browser-polygon/phase61-donut-baseline-reference.png",
+    "test_output/browser-polygon/phase61-donut-final-live-dom.json",
+    "test_output/browser-polygon/phase61-donut-final-live.png",
+    "test_output/browser-polygon/phase61-donut-final-reference.png",
     "tests/testthat/helper-browser-polygon.R",
     "tests/testthat/test-axis-label-budget-browser.R",
     "tests/testthat/test-polygon-interactivity.R",
@@ -3837,8 +3841,83 @@
       }
     }
   },
-  "final_artifacts": null,
-  "updated_at": "2026-12-18T15:08:05Z",
+  "final_artifacts": {
+    "fixture_fingerprint": "f6d9b1fef41c13aa020b4b6ef2bf64b104621048740f2a27390a0315583c72a4",
+    "captured_at": "2026-12-18T15:15:12Z",
+    "files": {
+      "reference": {
+        "path": "test_output/browser-polygon/phase61-donut-final-reference.png",
+        "bytes": 3794,
+        "sha256": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+        "width": 1000,
+        "height": 625
+      },
+      "live": {
+        "path": "test_output/browser-polygon/phase61-donut-final-live.png",
+        "bytes": 3828,
+        "sha256": "5a2d753e5112ef722d9fdb01878fa2572dc32a08723d983763a24f6e3a3f2a8a",
+        "width": 1000,
+        "height": 625
+      },
+      "dom": {
+        "path": "test_output/browser-polygon/phase61-donut-final-live-dom.json",
+        "bytes": 10066,
+        "sha256": "77511e761028b5f9ee394fae868150e94203acac7b592db9a9fc8155fba29c3f"
+      }
+    },
+    "checks": {
+      "polygon-ir": {
+        "passed": 69,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "polygon-renderer": {
+        "passed": 12,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "zoom-path-datum": {
+        "passed": 4,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "polygon-interactivity": {
+        "passed": 4,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "renderer-wiring-contracts": {
+        "passed": 8,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "polygon-browser": {
+        "passed": 14,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "cartesian-browser": {
+        "passed": 33,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      }
+    }
+  },
+  "updated_at": "2026-12-18T15:15:12Z",
   "initial_review": {
     "boundary": "polygon",
     "hashes": {

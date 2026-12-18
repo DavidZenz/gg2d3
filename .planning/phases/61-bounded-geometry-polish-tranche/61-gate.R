@@ -697,6 +697,7 @@ validate_implementation <- function(state, complete = FALSE) {
   if (complete) {
     if (!identical(state$implementation_sources, implementation_sources())) stop("implementation changed after checks")
     if (fix) allowed <- c(allowed, "tests/testthat/test-polygon-browser.R")
+    allowed <- c(allowed, final_paths)
   }
   if (!identical(vapply(names(verified_merge), sha256_file, character(1)), verified_merge)) {
     stop("axis-label merge differs from the verified revision")
@@ -723,7 +724,7 @@ run_contracts <- function(filters) {
   if (!all(files %in% basename(rows$file))) stop("missing focused test files")
   totals <- lapply(files, function(file) {
     tests <- rows[basename(rows$file) == file, ]
-    as.list(colSums(tests[c("passed", "failed", "error", "skipped", "warning")]))
+    lapply(colSums(tests[c("passed", "failed", "error", "skipped", "warning")]), as.integer)
   })
   setNames(totals, filters)
 }
@@ -755,6 +756,71 @@ consume_implementation <- function() {
   })
 }
 
+publish_files <- function(stage_dir, suffix, commit) {
+  basenames <- c(
+    reference = paste0("phase61-donut-", suffix, "-reference.png"),
+    live = paste0("phase61-donut-", suffix, "-live.png"),
+    dom = paste0("phase61-donut-", suffix, "-live-dom.json")
+  )
+  staged <- setNames(file.path(stage_dir, unname(basenames)), names(basenames))
+  if (any(!file.exists(staged)) || any(file.info(staged)$size <= 0)) {
+    stop("staged reference, live PNG, and DOM JSON must all exist and be non-empty", call. = FALSE)
+  }
+  dom <- jsonlite::fromJSON(staged[["dom"]], simplifyVector = FALSE)
+  if (!identical(dom$mode, suffix) || is.null(dom$fixture_fingerprint) || !nzchar(dom$fixture_fingerprint)) {
+    stop("staged DOM evidence has no valid mode or fixture fingerprint", call. = FALSE)
+  }
+  for (name in c("reference", "live")) {
+    recorded <- dom$artifacts[[name]]$sha256
+    if (is.null(recorded) || !identical(as.character(recorded), sha256_file(staged[[name]]))) {
+      stop("staged PNG digest does not match DOM evidence: ", name, call. = FALSE)
+    }
+    recorded_dimensions <- as.integer(c(dom$artifacts[[name]]$width, dom$artifacts[[name]]$height))
+    if (!identical(recorded_dimensions, png_dimensions(staged[[name]]))) {
+      stop("staged PNG dimensions do not match DOM evidence: ", name, call. = FALSE)
+    }
+  }
+  if (!identical(png_dimensions(staged[["reference"]]), png_dimensions(staged[["live"]]))) {
+    stop("staged reference and live PNG dimensions must match", call. = FALSE)
+  }
+
+  output_dir <- file.path(project_root, "test_output/browser-polygon")
+  if (!dir.exists(output_dir) && !dir.create(output_dir, recursive = TRUE)) {
+    stop("could not create protected browser artifact directory", call. = FALSE)
+  }
+  destinations <- setNames(file.path(output_dir, unname(basenames)), names(basenames))
+  temporary <- setNames(file.path(output_dir, paste0(".", unname(basenames), ".new-", Sys.getpid())), names(basenames))
+  on.exit(unlink(temporary, force = TRUE), add = TRUE)
+  for (i in seq_along(staged)) {
+    if (!file.copy(staged[[i]], temporary[[i]], overwrite = TRUE)) {
+      stop("could not stage artifact beside its final path: ", basenames[[i]], call. = FALSE)
+    }
+  }
+  replaced <- integer()
+  committed <- FALSE
+  backup <- file.path(phase_dir, paste0(".", basenames, ".previous-", Sys.getpid()))
+  on.exit({
+    if (!committed) for (i in replaced) {
+      if (file.exists(backup[i])) file.rename(backup[i], destinations[i]) else unlink(destinations[i])
+    }
+    unlink(backup)
+  }, add = TRUE)
+  for (i in seq_along(temporary)) {
+    if (file.exists(destinations[i]) && !file.copy(destinations[i], backup[i])) stop("backup failed")
+    if (!file.rename(temporary[[i]], destinations[[i]])) {
+      stop("atomic artifact replacement failed: ", basenames[[i]], call. = FALSE)
+    }
+    replaced <- c(replaced, i)
+  }
+  files <- lapply(destinations, artifact_record)
+  if (!all(vapply(names(files), function(key) {
+    identical(files[[key]]$sha256, sha256_file(staged[[key]]))
+  }, logical(1)))) stop("publication digest mismatch")
+  commit(list(fixture_fingerprint = dom$fixture_fingerprint, captured_at = utc_now(), files = files))
+  committed <- TRUE
+  invisible(TRUE)
+}
+
 publish_baseline <- function(stage_dir) {
   if (!dir.exists(stage_dir)) stop("observation staging directory does not exist", call. = FALSE)
   stage_dir <- normalizePath(stage_dir, mustWork = TRUE)
@@ -775,84 +841,134 @@ publish_baseline <- function(stage_dir) {
       stop("protected paths changed before baseline publication: ", paste(unapproved_before, collapse = ", "), call. = FALSE)
     }
 
-    suffix <- "baseline"
-    basenames <- c(
-      reference = paste0("phase61-donut-", suffix, "-reference.png"),
-      live = paste0("phase61-donut-", suffix, "-live.png"),
-      dom = paste0("phase61-donut-", suffix, "-live-dom.json")
-    )
-    staged <- setNames(file.path(stage_dir, unname(basenames)), names(basenames))
-    if (any(!file.exists(staged)) || any(file.info(staged)$size <= 0)) {
-      stop("staged baseline reference, live PNG, and DOM JSON must all exist and be non-empty", call. = FALSE)
-    }
-    dom <- jsonlite::fromJSON(staged[["dom"]], simplifyVector = FALSE)
-    if (!identical(dom$mode, "baseline") || is.null(dom$fixture_fingerprint) || !nzchar(dom$fixture_fingerprint)) {
-      stop("staged DOM evidence has no valid baseline mode or fixture fingerprint", call. = FALSE)
-    }
-    for (name in c("reference", "live")) {
-      recorded <- dom$artifacts[[name]]$sha256
-      if (is.null(recorded) || !identical(as.character(recorded), sha256_file(staged[[name]]))) {
-        stop("staged PNG digest does not match DOM evidence: ", name, call. = FALSE)
+    publish_files(stage_dir, "baseline", function(evidence) {
+      changes <- manifest_changes(state$protected_baseline$entries, protected_manifest())
+      unapproved <- setdiff(changes, phase_allowed_protected_paths)
+      if (length(unapproved)) {
+        stop("unapproved protected paths changed during publication: ", paste(unapproved, collapse = ", "), call. = FALSE)
       }
-      recorded_dimensions <- as.integer(c(dom$artifacts[[name]]$width, dom$artifacts[[name]]$height))
-      if (!identical(recorded_dimensions, png_dimensions(staged[[name]]))) {
-        stop("staged PNG dimensions do not match DOM evidence: ", name, call. = FALSE)
-      }
-    }
-    if (!identical(png_dimensions(staged[["reference"]]), png_dimensions(staged[["live"]]))) {
-      stop("staged reference and live PNG dimensions must match", call. = FALSE)
-    }
-
-    output_dir <- file.path(project_root, "test_output/browser-polygon")
-    if (!dir.exists(output_dir) && !dir.create(output_dir, recursive = TRUE)) {
-      stop("could not create protected browser artifact directory", call. = FALSE)
-    }
-    destinations <- setNames(file.path(output_dir, unname(basenames)), names(basenames))
-    temporary <- setNames(file.path(output_dir, paste0(".", unname(basenames), ".new-", Sys.getpid())), names(basenames))
-    on.exit(unlink(temporary, force = TRUE), add = TRUE)
-    for (i in seq_along(staged)) {
-      if (!file.copy(staged[[i]], temporary[[i]], overwrite = TRUE)) {
-        stop("could not stage artifact beside its final path: ", basenames[[i]], call. = FALSE)
-      }
-    }
-    for (i in seq_along(temporary)) {
-      if (!file.rename(temporary[[i]], destinations[[i]])) {
-        stop("atomic artifact replacement failed: ", basenames[[i]], call. = FALSE)
-      }
-    }
-
-    changes <- manifest_changes(state$protected_baseline$entries, protected_manifest())
-    unapproved <- setdiff(changes, phase_allowed_protected_paths)
-    if (length(unapproved)) {
-      stop("unapproved protected paths changed during publication: ", paste(unapproved, collapse = ", "), call. = FALSE)
-    }
-    file_records <- lapply(destinations, artifact_record)
-    names(file_records) <- names(basenames)
-    state$browser_host_status <- "available"
-    state$browser_evidence <- "observed"
-    state$classification <- "pending_human_review"
-    state["observed_launch_error"] <- list(NULL)
-    state$initial_review_status <- "pending"
-    state["initial_review_response"] <- list(NULL)
-    state$implementation_gate <- "closed"
-    state$final_browser_status <- "not_run"
-    state$final_review_status <- "not_started"
-    state["final_review_response"] <- list(NULL)
-    state$final_validation_status <- "not_run"
-    state$closeout_gate <- "blocked"
-    state$protected_baseline_verified <- TRUE
-    state$protected_changes <- as.list(changes)
-    state["evidence_diagnostic"] <- list(NULL)
-    state$baseline_artifacts <- list(
-      fixture_fingerprint = as.character(dom$fixture_fingerprint),
-      captured_at = utc_now(),
-      files = file_records
-    )
-    state["final_artifacts"] <- list(NULL)
-    state$updated_at <- utc_now()
-    write_state(state)
+      state$browser_host_status <- "available"
+      state$browser_evidence <- "observed"
+      state$classification <- "pending_human_review"
+      state["observed_launch_error"] <- list(NULL)
+      state$initial_review_status <- "pending"
+      state["initial_review_response"] <- list(NULL)
+      state$implementation_gate <- "closed"
+      state$final_browser_status <- "not_run"
+      state$final_review_status <- "not_started"
+      state["final_review_response"] <- list(NULL)
+      state$final_validation_status <- "not_run"
+      state$closeout_gate <- "blocked"
+      state$protected_baseline_verified <- TRUE
+      state$protected_changes <- as.list(changes)
+      state["evidence_diagnostic"] <- list(NULL)
+      state$baseline_artifacts <- evidence
+      state["final_artifacts"] <- list(NULL)
+      state$updated_at <- utc_now()
+      write_state(state)
+    })
     cat("PASS: complete baseline artifacts and pending-review state published.\n")
     invisible(TRUE)
+  })
+}
+
+final_paths <- setNames(paste0("test_output/browser-polygon/phase61-donut-final-",
+                               c("reference.png", "live.png", "live-dom.json")),
+                        c("reference", "live", "dom"))
+final_filters <- c(focused, "polygon-browser", "cartesian-browser")
+
+final_sources <- function() {
+  paths <- c(production_paths, fixture_path, paste0("tests/testthat/test-", final_filters, ".R"),
+             "tests/testthat/helper-browser-visual.R", "tests/testthat/helper-browser-contracts.R",
+             names(verified_merge))
+  setNames(lapply(paths, sha256_file), paths)
+}
+
+validate_final <- function(state) {
+  changes <- validate_implementation(state, complete = TRUE)
+  files <- state$final_artifacts$files
+  if (state$final_browser_status != "passed" || state$final_review_status != "pending" ||
+      state$final_validation_status != "not_run" || state$closeout_gate != "blocked" ||
+      !is.null(state$final_review_response) || !is.null(state$evidence_diagnostic) ||
+      !identical(names(files), names(final_paths))) stop("not pending final review")
+  for (key in names(final_paths)) {
+    path <- final_paths[[key]]
+    if (!identical(files[[key]]$path, path) ||
+        !identical(files[[key]]$sha256, sha256_file(path))) stop("stale final evidence: ", key)
+  }
+  dom <- jsonlite::fromJSON(final_paths[["dom"]], simplifyVector = FALSE)
+  if (!identical(dom$mode, "final") || !identical(dom$source_hashes, final_sources())) stop("stale source evidence")
+  if (!identical(dom$fixture_fingerprint, state$baseline_artifacts$fixture_fingerprint) ||
+      !identical(dom$fixture_fingerprint, state$final_artifacts$fixture_fingerprint)) stop("stale fixture")
+  if (!identical(names(dom$checks), final_filters) ||
+      !identical(dom$checks, state$final_artifacts$checks)) stop("inconsistent test evidence")
+  check_contracts(dom$checks)
+  svg <- dom$live_svg
+  path <- svg$paths[[1]]
+  if (svg$pathCount != 1L || length(svg$paths) != 1L ||
+      !grepl("^M[^MZ]+ZM[^MZ]+Z$", path$d) || grepl("NaN|Infinity", path$d) ||
+      !identical(path$fillRule, "evenodd") || !identical(path$computedFillRule, "evenodd") ||
+      !identical(dom$gg2d3_ir$params$rule, "evenodd") ||
+      !identical(vapply(dom$gg2d3_ir$rows, function(r) r$subgroup, character(1)),
+                 rep(c("outer", "inner"), each = 5L))) stop("final path or IR mismatch")
+  cat("PASS: verified the one-hole comparison and focused checks.\n")
+  invisible(changes)
+}
+
+observe_final <- function(stage_dir, capture) {
+  with_lock({
+    state <- read_state()
+    if (state$classification != "bounded_fix" || !is.null(state$final_review_response) ||
+        state$final_browser_status == "passed") stop("no new bounded-fix capture authorized")
+    # A failed launch may be retried, but only a real new capture can clear its error on disk.
+    state$browser_host_status <- "available"
+    state["observed_launch_error"] <- list(NULL)
+    validate_implementation(state, complete = TRUE)
+    before <- final_sources()
+    tryCatch({
+      dom <- capture()
+      if (!identical(dom$fixture_fingerprint, state$baseline_artifacts$fixture_fingerprint)) {
+        stop("fixture no longer matches the initial comparison")
+      }
+      dom$source_hashes <- before
+      started <- Sys.time()
+      dom$checks <- run_contracts(final_filters)
+      check_contracts(dom$checks)
+      read_summary <- function(id) {
+        path <- file.path("test_output/browser-visual-smoke", paste0(id, "-dom-summary.json"))
+        if (!file.exists(path) || file.mtime(path) < started) stop("missing fresh browser summary: ", id)
+        jsonlite::fromJSON(path, simplifyVector = FALSE)
+      }
+      dom$interactions <- list(donut = read_summary("polygon-donut"), facets = read_summary("polygon-contract"))
+      dom$live_svg$subpaths <- lengths(regmatches(dom$live_svg$paths[[1]]$d,
+                                                gregexpr("M", dom$live_svg$paths[[1]]$d)))
+      jsonlite::write_json(dom, file.path(stage_dir, basename(final_paths[["dom"]])),
+                           pretty = TRUE, auto_unbox = TRUE, null = "null", na = "null")
+      publish_files(stage_dir, "final", function(evidence) {
+        evidence$checks <- dom$checks
+        state$final_artifacts <- evidence
+        state$final_browser_status <- "passed"
+        state$final_review_status <- "pending"
+        state["evidence_diagnostic"] <- list(NULL)
+        state$protected_changes <- as.list(validate_final(state))
+        state$updated_at <- utc_now()
+        write_state(state)
+      })
+    }, error = function(e) {
+      diagnostic <- condition_message(e)
+      state$final_browser_status <- if (inherits(e, "phase61_launch_error")) {
+        state$browser_host_status <- "unavailable"
+        state$observed_launch_error <- diagnostic
+        "unavailable"
+      } else if (identical(conditionMessage(e), "focused tests skipped")) "skipped" else "failed"
+      state$evidence_diagnostic <- diagnostic
+      state$final_review_status <- "not_started"
+      state$final_validation_status <- "not_run"
+      state$closeout_gate <- "blocked"
+      state$updated_at <- utc_now()
+      write_state(state)
+      stop(e)
+    })
   })
 }
 
@@ -875,6 +991,10 @@ main <- function(args) {
   }
   if (identical(args[[1L]], "validate")) {
     if (length(args) < 2L) stop("validate requires a stage name", call. = FALSE)
+    if (identical(args, c("validate", "final-review-pending"))) {
+      with_lock(validate_final(read_state()))
+      return(0L)
+    }
     if (args[[2]] %in% c("implementation", "implementation-complete") && length(args) == 2L) {
       with_lock(validate_implementation(read_state(), complete = args[[2]] == "implementation-complete"))
       return(0L)
@@ -901,8 +1021,10 @@ main <- function(args) {
   stop("unknown command: ", args[[1L]], call. = FALSE)
 }
 
-exit_status <- tryCatch(main(commandArgs(trailingOnly = TRUE)), error = function(error) {
-  message("ERROR: ", conditionMessage(error))
-  1L
-})
-quit(save = "no", status = as.integer(exit_status), runLast = FALSE)
+if (sys.nframe() == 0L) {
+  exit_status <- tryCatch(main(commandArgs(trailingOnly = TRUE)), error = function(error) {
+    message("ERROR: ", conditionMessage(error))
+    1L
+  })
+  quit(save = "no", status = as.integer(exit_status), runLast = FALSE)
+}
