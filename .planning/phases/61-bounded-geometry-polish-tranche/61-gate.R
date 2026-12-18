@@ -644,6 +644,14 @@ test_paths <- paste0("tests/testthat/test-", c("polygon-ir", "polygon-renderer",
                                              "polygon-interactivity", "renderer-wiring-contracts"), ".R")
 fixture_path <- "tests/testthat/helper-browser-polygon.R"
 
+# A clean export of merge 8b6efa3 reproduced the reviewed live PNG byte for byte.
+# Accept only those exact revisions, never subsequent changes to the same paths.
+verified_merge <- c(
+  "inst/htmlwidgets/gg2d3.js" = "c1038bba999085a2002fa46f9712bbc9f1f332a442eef41ade56e3b9433c6280",
+  "inst/htmlwidgets/modules/layout.js" = "01cabe5c49232958ae0ecb02f08b86e7e3bceeff28fed9a6683ce11879762cd2",
+  "tests/testthat/test-axis-label-budget-browser.R" = "5e1fa29bd8f2bff7cd1fab4ac459c91ce28a0cf90f5d5e543735faf80c9c433f"
+)
+
 review_branch <- function(response, boundary) {
   if (!is.character(response) || length(response) != 1L || !nzchar(trimws(response))) stop("missing review")
   if (identical(response, "match")) return(c("match", "verified_non_issue"))
@@ -686,7 +694,11 @@ validate_implementation <- function(state, complete = FALSE) {
   allowed <- c(fixture_path, "test_output/browser-polygon",
                vapply(state$baseline_artifacts$files, function(x) x$path, character(1)))
   if (fix) allowed <- c(allowed, production_paths, test_paths)
-  extra <- setdiff(changes, allowed)
+  if (!identical(vapply(names(verified_merge), sha256_file, character(1)), verified_merge)) {
+    stop("axis-label merge differs from the verified revision")
+  }
+  # R's default graphics device rewrites this ignored scratch file during test_local().
+  extra <- setdiff(changes, c(allowed, names(verified_merge), "tests/testthat/Rplots.pdf"))
   if (length(extra)) stop("unexpected protected changes: ", paste(extra, collapse = ", "))
   cat("PASS: reviewed baseline current; implementation", expected, "\n")
   invisible(changes)
