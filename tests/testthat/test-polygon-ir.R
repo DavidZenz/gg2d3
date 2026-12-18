@@ -64,24 +64,26 @@ test_that("POLY-01 preserves row order within each polygon group", {
   expect_equal(as.numeric(row_values(second_group_rows, "y")), grouped_data$y[grouped_data$polygon == "b"])
 })
 
-test_that("GEOM-02 classifies subgroup holes as built data without IR topology support", {
-  polygon_data <- data.frame(
-    shape = "donut",
-    subgroup = rep(c("outer", "inner"), each = 5),
-    x = c(0, 4, 4, 0, 0, 1, 1, 3, 3, 1),
-    y = c(0, 0, 4, 4, 0, 1, 3, 3, 1, 1)
-  )
-  plot <- ggplot(polygon_data, aes(x, y, group = shape, subgroup = subgroup)) +
-    geom_polygon(fill = "#79A7D3", colour = "#1B365D")
-  built <- ggplot2::ggplot_build(plot)$data[[1]]
+test_that("GEOM-02 keeps the donut's ordered rings and polygon fill rule", {
+  for (rule in c("evenodd", "winding")) {
+    plot <- phase61_polygon_donut_plot()
+    plot$layers[[1]]$geom_params$rule <- rule
+    built <- ggplot_build(plot)$data[[1]]
+    layer <- expect_polygon_ir(plot)
+    expect_identical(layer$params$rule, rule)
+    expect_equal(vapply(layer$data, function(row) if (is.null(row$subgroup)) "" else row$subgroup, character(1)),
+                 as.character(built$subgroup))
+    for (field in c("x", "y", "group", "PANEL")) {
+      expect_equal(as.numeric(row_values(layer$data, field)), as.numeric(built[[field]]))
+    }
+  }
+})
 
-  layer <- expect_polygon_ir(plot)
-
-  expect_true("subgroup" %in% names(built))
-  expect_equal(as.character(built$subgroup), polygon_data$subgroup)
-  expect_false(any(row_has_field(layer$data, "subgroup")))
-  expect_equal(as.numeric(row_values(layer$data, "x")), built$x)
-  expect_equal(as.numeric(row_values(layer$data, "y")), built$y)
+test_that("polygon metadata stays out of point payloads", {
+  plot <- phase61_polygon_donut_plot()
+  points <- as_d3_ir(plot + geom_point())$layers[[2]]
+  expect_false(any(row_has_field(points$data, "subgroup")))
+  expect_null(points$params$rule)
 })
 
 test_that("GEOM-02 preserves repeated ring vertices and reversed row order as ordinary polygon input", {
