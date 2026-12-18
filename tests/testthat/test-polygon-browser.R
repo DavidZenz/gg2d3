@@ -1,3 +1,36 @@
+test_that("a polygon hole has no connecting stroke before or after zoom", {
+  skip_browser_visual_smoke()
+  # Zoom needs a panel rectangle; theme_void() omits it in the visual reference.
+  plot <- phase61_polygon_donut_plot() +
+    ggplot2::theme(panel.background = ggplot2::element_rect(fill = "white", colour = NA))
+  w <- gg2d3(plot, width = 1000, height = 625) |>
+    d3_zoom() |> d3_transitions(duration = 0)
+  b <- browser_contract(w, "polygon-donut")
+  on.exit(b$session$close(), add = TRUE)
+  b$js("var donut = document.querySelector('path.geom-polygon');
+    function checkDonut() {
+      const box = donut.getBBox(), d = donut.getAttribute('d');
+      const at = (u,v) => new DOMPoint(box.x + u * box.width, box.y + v * box.height);
+      return {
+        oneMark: document.querySelectorAll('path.geom-polygon').length === 1 && donut.isConnected,
+        rings: /^M[^MZ]+ZM[^MZ]+Z$/.test(d) && !/NaN|Infinity/.test(d),
+        rule: donut.getAttribute('fill-rule') === 'evenodd' && getComputedStyle(donut).fillRule === 'evenodd',
+        hole: !donut.isPointInFill(at(.5,.5)),
+        band: donut.isPointInFill(at(.125,.875)),
+        noBridge: !donut.isPointInStroke(at(.125,.875))
+      };
+    }")
+  initial <- b$js("checkDonut()")
+  expect_true(all(unlist(initial)), info = paste(names(initial)[!unlist(initial)], collapse = ", "))
+  b$js("var original = donut.getAttribute('d'), panel = donut.closest('.panel');
+    d3.select(panel).call(panel.__gg2d3_zoom.behavior.transform, d3.zoomIdentity.scale(1.25));")
+  b$js("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+  expect_true(b$js("original !== donut.getAttribute('d')"))
+  zoomed <- b$js("checkDonut()")
+  expect_true(all(unlist(zoomed)), info = paste(names(zoomed)[!unlist(zoomed)], collapse = ", "))
+  finish_browser_contract(b, list(initial = initial, zoomed = zoomed))
+})
+
 test_that("DOM polygon paths retain closure, facet styling, row keys, interactions and zoom datum", {
   skip_browser_visual_smoke()
   skip_if_not_installed("crosstalk")
@@ -16,9 +49,14 @@ test_that("DOM polygon paths retain closure, facet styling, row keys, interactio
   expect_equal(b$js("document.querySelector('path.geom-polygon').getAttribute('fill')"), "none")
   result <- browser_exercise_mark(b, "path.geom-polygon")
   expect_public_browser_rows(result)
+  expect_true(nzchar(result$tooltip))
+  expect_equal(result$hover$x, df$x[1])
   expect_equal(result$click$x, df$x[1])
   b$js("var before=document.querySelector('path.geom-polygon').getAttribute('d'),p=document.querySelector('.panel');d3.select(p).call(p.__gg2d3_zoom.behavior.transform,d3.zoomIdentity.scale(2));")
   b$js("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
   expect_true(b$js("before!==document.querySelector('path.geom-polygon').getAttribute('d')"))
-  finish_browser_contract(b, list(paths = 2, selected = length(result$brush)))
+  finish_browser_contract(b, list(paths = 2, selected = length(result$brush),
+    tooltip = nzchar(result$tooltip), hover_x = result$hover$x, click_x = result$click$x,
+    keys = b$js("Array.from(document.querySelectorAll('path.geom-polygon'), n => n.getAttribute('data-crosstalk-key'))"),
+    zoom_changed = b$js("before !== document.querySelector('path.geom-polygon').getAttribute('d')")))
 })
