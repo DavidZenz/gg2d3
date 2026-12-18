@@ -222,6 +222,38 @@ HTMLWidgets.widget({
       });
     }
 
+    // Change the visible SVG label only; keep scale values and full names intact.
+    function fitLeftTickLabels(axis, maxWidth) {
+      axis.selectAll(".tick text").each(function() {
+        const label = this;
+        const full = label.textContent;
+        if (!full || typeof label.getComputedTextLength !== "function" ||
+            label.getComputedTextLength() <= maxWidth) return;
+
+        const parts = typeof Intl.Segmenter === "function"
+          ? Array.from(new Intl.Segmenter(undefined, {granularity: "grapheme"}).segment(full), d => d.segment)
+          : Array.from(full);
+        const ellipsis = "…";
+        label.textContent = ellipsis;
+        let visible = label.getComputedTextLength() <= maxWidth ? ellipsis : "";
+        let low = 1, high = parts.length - 1;
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          const candidate = parts.slice(0, mid).join("").trimEnd() + ellipsis;
+          label.textContent = candidate;
+          if (label.getComputedTextLength() <= maxWidth) {
+            visible = candidate;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+        label.textContent = visible;
+        label.setAttribute("aria-label", full);
+        d3.select(label.parentNode).append("title").text(full);
+      });
+    }
+
     // ---------- draw ----------
     function draw(ir, elW, elH) {
       d3.select(el).selectAll("*").interrupt().remove();
@@ -235,6 +267,8 @@ HTMLWidgets.widget({
       // Create theme accessor with deep merge
       const theme = window.gg2d3.theme.createTheme(ir.theme);
       const flip = !!(ir.coord && ir.coord.flip);
+      const leftScaleDesc = ir.scales && ir.scales[flip ? "x" : "y"];
+      const leftScaleType = String(leftScaleDesc && leftScaleDesc.type || "").toLowerCase();
 
       // Handle motion preferences
       if (!ir.interactivity) ir.interactivity = {};
@@ -270,6 +304,8 @@ HTMLWidgets.widget({
         width: innerW,
         height: innerH,
         theme: theme,
+        boundLeftTickLabels: (!ir.coord || ir.coord.type !== "polar" && ir.coord.type !== "sf") &&
+          ["band", "categorical", "ordinal", "discrete", "point"].includes(leftScaleType),
         titles: {
           title: ir.title || null,
           subtitle: ir.subtitle || null,
@@ -691,6 +727,9 @@ HTMLWidgets.widget({
           const yAxis = axesGroup.append("g").attr("class", "axis axis-left").call(yAxisGen);
           window.gg2d3.theme.applyAxisStyle(xAxis, axisTextX, axisLineX, axisTicksX);
           window.gg2d3.theme.applyAxisStyle(yAxis, axisTextY, axisLineY, axisTicksY);
+        }
+        if (layout.leftTickLabelWidth != null) {
+          fitLeftTickLabels(axesGroup.select(".axis-left"), layout.leftTickLabelWidth);
         }
       }
 
