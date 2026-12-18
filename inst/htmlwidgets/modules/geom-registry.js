@@ -378,12 +378,17 @@
     // Closed path geoms (polygon)
     const closedLine = d3.line()
       .curve(d3.curveLinearClosed)
-      .x(pt => xScaleFunc(pt.x))
-      .y(pt => yScaleFunc(pt.y));
+      .x(pt => scalePos(xScaleFunc, flip ? pt.y : pt.x))
+      .y(pt => scalePos(yScaleFunc, flip ? pt.x : pt.y));
 
     container.selectAll('path.geom-polygon')
       .transition(t)
-      .attr('d', d => closedLine(d && d._polygonPoints ? d._polygonPoints : []));
+      .attr('d', d => {
+        const points = (d && d._polygonPoints) || [];
+        return Array.isArray(points[0])
+          ? points.map(ring => closedLine(ring)).join('')
+          : closedLine(points);
+      });
 
     // geom_area & geom_density
     // ggplot2 density uses ymin for stacking, else it fills to baseline (usually 0)
