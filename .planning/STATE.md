@@ -1,20 +1,22 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.15
 milestone_name: Release Confidence And Maintenance
 current_phase: 61
 current_phase_name: Bounded Geometry Polish Tranche
-status: planning
-stopped_at: Audit remediation complete; Phase 61 ready to resume
-last_updated: "2026-10-26"
-last_activity: 2026-10-26
-last_activity_desc: Phases 60.1–60.6 complete with full local validation
+current_plan: 3
+status: executing
+stopped_at: Completed 61-02-PLAN.md
+last_updated: "2026-12-14T14:33:42.826Z"
+last_activity: 2026-12-14
+last_activity_desc: Phase 61 Plan 02 baseline captured; visual classification is the blocking next step
+state_head: 092133837df18eebeef2244e9929cd80de74797b
 progress:
   total_phases: 10
   completed_phases: 8
   total_plans: 23
-  completed_plans: 15
-  percent: 65
+  completed_plans: 17
+  percent: 74
 ---
 
 # Project State
@@ -24,16 +26,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-02)
 
 **Core value:** Any ggplot2 plot should render identically in D3 -- same visual output, but now interactive and web-native.
-**Current focus:** Phase 61 — Bounded Geometry Polish Tranche; audit remediation is complete.
+**Current focus:** Phase 61 — Bounded Geometry Polish Tranche; browser-host preflight and one-hole classification.
 
 ## Current Position
 
-Phase: 61 — Bounded Geometry Polish Tranche
-Plan: Existing five polygon-focused plans preserved; execution not started
-Status: Ready to resume Phase 61
-Last activity: 2026-10-26 — Audit remediation complete; see reviews/2026-10-26-package-audit-remediation.md
+Phase: 61 (Bounded Geometry Polish Tranche) — IN PROGRESS
+Current Plan: 3
+Total Plans in Phase: 8
+Last completed plan: 02; next is Plan 03
+Status: Awaiting human classification
+Last activity: 2026-12-14 — Phase 61 Plan 02 complete; baseline awaits visual classification
 
-Progress: 15/23 plans complete (65%)
+Progress: 17/23 plans complete ([███████░░░] 74%)
 
 ## Performance Metrics
 
@@ -50,7 +54,7 @@ Progress: 15/23 plans complete (65%)
 | 59 | 3 | - | - |
 | 60 | 6 | - | - |
 | 60.1–60.6 | 6/6 | - | - |
-| 61 | 0/5 | - | - |
+| 61 | 0/8 | - | - |
 | 62 | 0/3 | - | - |
 
 *Updated after each plan completion*
@@ -64,6 +68,8 @@ Progress: 15/23 plans complete (65%)
 | Phase 60 P04 | 10m | 1 tasks | 1 files |
 | Phase 60 P05 | 4m | 2 tasks | 2 files |
 | Phase 60 P06 | 15m | 2 tasks | 3 files |
+| Phase 61 P01 | 20min | 2 tasks | 3 files |
+| Phase 61 P02 | 25min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -97,6 +103,9 @@ Recent decisions affecting current work:
 
 - [Phases 60.1–60.6]: Versioned built-space IR, complete redraw lifecycle, escaped tooltip defaults, panel-local scales, semantic guide identity and required CI/browser gates close all 11 audit findings.
 - [Phase 60.6]: Full suite: 3,649 passing assertions; source check with built vignettes: 0 errors, 0 warnings, 1 documented NOTE; local pkgdown sf/Crosstalk both rendered.
+- [Phase 61]: A successful browser-host check records availability only; geometry evidence remains unobserved and unresolved. — Plan 61-01's strict preflight passed, and the gate must not treat host availability as polygon parity evidence.
+- [Phase 61]: Use the installed Chromium binary and a runner with local CDP port access for strict browser checks. — Automatic browser discovery and sandboxed port binding failed; the explicit Chromium path plus local port access passed two fresh preflights.
+- [Phase 61]: Keep renderer implementation closed until the user classifies the captured baseline — The visual comparison is a blocking human checkpoint; implementation must follow the evidence classification.
 
 ### Pending Todos
 
@@ -121,9 +130,9 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-10-26
-Stopped at: Audit remediation complete; Phase 61 ready to resume
-Resume file: .planning/phases/61-bounded-geometry-polish-tranche/61-CONTEXT.md
+Last session: 2026-12-14T14:33:42.744Z
+Stopped at: Completed 61-02-PLAN.md
+Resume file: None
 
 **Next Step:** Resume existing Phase 61 polygon plans; Phase 62 remains the release handoff. No publishing or merge was performed.
 

@@ -1,0 +1,3830 @@
+{
+  "schema_version": 1,
+  "candidate": "ordinary_geom_polygon_single_interior_ring",
+  "browser_host_status": "available",
+  "browser_evidence": "observed",
+  "classification": "pending_human_review",
+  "observed_launch_error": null,
+  "initial_review_status": "pending",
+  "initial_review_response": null,
+  "implementation_gate": "closed",
+  "final_browser_status": "not_run",
+  "final_review_status": "not_started",
+  "final_review_response": null,
+  "final_validation_status": "not_run",
+  "closeout_gate": "blocked",
+  "protected_baseline": {
+    "captured_at": "2026-12-14T14:03:34Z",
+    "entries": [
+      {
+        "path": "inst/htmlwidgets",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "inst/htmlwidgets/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8f84b7c95d8add33da43414f9e15b077db01e8a0450a7efda68812ab7756b734"
+      },
+      {
+        "path": "inst/htmlwidgets/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "df9840459575b5ae1283ec6569a1deaf1f2829b534346bd1f894ef7e16fc9682"
+      },
+      {
+        "path": "inst/htmlwidgets/gg2d3.yaml",
+        "type": "file",
+        "link_target": "",
+        "sha256": "81043755a6c6c6789ecdc49f1f013cbb0da2729403aed19a73c8aae167d22ce3"
+      },
+      {
+        "path": "inst/htmlwidgets/lib",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "inst/htmlwidgets/lib/d3",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "inst/htmlwidgets/lib/d3/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "inst/htmlwidgets/modules",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "inst/htmlwidgets/modules/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "190fcc03a01e61e4be480b6cd4520b47b0c286126dee2fea8e18e3b7ac9f0474"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e306a0e6a62514e335d31775c069e5928105b05e5a5b2b7479a94d9d314fbe9"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b9380e6f4cfa03ca7445b3c8ac2e5068ba73259a1ac6ef70b35b84b7a3a60df9"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "55b5703ca2b351137114d2d0cd8066494f5204dc8179568110e89400fa06302d"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a639a0a03b0aa1e87cf0998be8b1d1a9160007fd5c4bb38a541deeba62bb9d91"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b1729d8732f1a18ceb2826dbb81a2e2c8443b90e2d58018e5b4dbdc722927ad4"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "53b3fd4a35a3929d55eaaf2416cdd821530577dcc7130fae62d7eb72f1ee3527"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "79fbb8d5ebc27ad78c988e8645fa052bdbfa61cd0ebad9b3057e87f88e451449"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f1f5329bb1bd7079b4129de4b7e075974300d8b4125f80251a7c65c1e4c0631b"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6072b91ebbfee83d3017b6a2aa97cbdb92eeb24f2252952d2da82e14726117f4"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "9db04adb0c03121676ea0fdfef18d76042b34b38bc4b48118c4feba676b70604"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b6fb5d15da6e5f75097bc3e85c91e5468e83484cbefb3d8620ea5b7a5ee388b"
+      },
+      {
+        "path": "inst/htmlwidgets/modules/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1ae48f41e70331ad8140af630338eac9f8e39a1a7007fabc52e63e8cd65883b0"
+      },
+      {
+        "path": "man",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "man/as_d3_ir.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6803d66be90a5131b3297d93b0aa8ba0b1c5bc3ef0193f373be786f32b46b4fc"
+      },
+      {
+        "path": "man/d3_brush.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d0391499eb3e99fbda510b5127ebaa08c24c65baa32cc7e3787e531a79c7888f"
+      },
+      {
+        "path": "man/d3_crosstalk_internal.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "62764329fde045b7205c89e911ba35275bfc9bb49ad08cb74d4445b1180643ec"
+      },
+      {
+        "path": "man/d3_handlers.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3b0230a58d03ce03a699ffd52b8dd96c09018e977b2aebe8a583cff7cea61dcf"
+      },
+      {
+        "path": "man/d3_hover.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1574f342387a2406c406b210fb07c5ab3d9cdc8e1d25f7202ba343db322e4ba7"
+      },
+      {
+        "path": "man/d3_tooltip.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c0796439e30080bdec3cb82ae8da8c29a2c4c726e93096fc1a1361fe718ffcaf"
+      },
+      {
+        "path": "man/d3_transitions.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "594b140489b01a0e660081d7196a3c5a2a681c03e9ff5c771398b9a48977f714"
+      },
+      {
+        "path": "man/d3_zoom.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "143a765c1eb85f58f1c5e2c5744faa3f709b02b443cb5fb25771b2531d4de881"
+      },
+      {
+        "path": "man/detect_dominant_geom_type.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3230dc541070132f333fe6e5e582e6cf4d714ffd05a6a729c8965dc2a1818e14"
+      },
+      {
+        "path": "man/extract_crosstalk_meta.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1c84b4eba621a0643d77c109695a8972c789976a2b97d5b022060a6ee552c03d"
+      },
+      {
+        "path": "man/extract_sf_geometries.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "09f9dc15e04d1ed79501c7b3a2ac8af090f44fc97d113501dc19a4a4ebd74e40"
+      },
+      {
+        "path": "man/get_layer_crs.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "77f7523c2da9b3768f8f735a15aa43568178b751a772112da3425af0895cddb0"
+      },
+      {
+        "path": "man/gg2d3.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c83c728cac2bd8bd8b5c27117c9bd939c0aa821cbf4c59c1160d0b33f5d5c7da"
+      },
+      {
+        "path": "man/is_shared_data.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b9b9badf81b633d2a16930b21c6642e8f712d6960376778c570583aec1fe417"
+      },
+      {
+        "path": "man/normalize_to_wgs84.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f898df7d0cac81b0a0399f7fba4e0c1276b8fb3583c276aebff0d0153570e7eb"
+      },
+      {
+        "path": "man/validate_ir.Rd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d674d7d587d83816fdef893a1d9687294a6c02f77caf27594719a0544b6ce70e"
+      },
+      {
+        "path": "NEWS.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "735943be53daa0edc5af419c3031096b44e19af5a3b90f0fed62659474158c3e"
+      },
+      {
+        "path": "R",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "R/as_d3_ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ad7064e2184f6eec8226a91be82f958ad89bddd7dfd54ea9106b47e98955b5ef"
+      },
+      {
+        "path": "R/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "59322bae3101ad04e2d3c0e27cb584381eb903d23fee7212ef4c2b0d6aa6695f"
+      },
+      {
+        "path": "R/d3_brush.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "66ade4848d094f32e43cdc0b0fd713d1790806237f64659b2797d12829c5813e"
+      },
+      {
+        "path": "R/d3_crosstalk.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2f784c3c43c86d44483a6b86f764601638e0af85c5d9d88a22ef5c46e589a2dc"
+      },
+      {
+        "path": "R/d3_handlers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "04a68593b6d1619f661e6bb54cb154360a1b476f5bc8580a2c003bc00d518de4"
+      },
+      {
+        "path": "R/d3_hover.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8b952250788b416e0d05dd10b8c63372f397dee6bd81e741e184f917a1b7af1d"
+      },
+      {
+        "path": "R/d3_tooltip.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d6b0c399d7e93a837faf8869496418bb57858bec7821aea28134e24c8ea86bc5"
+      },
+      {
+        "path": "R/d3_transitions.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "77e8ea3d8d44027f70a15d94bb87e528ed5706802814d4e246825ab7daa6dc3d"
+      },
+      {
+        "path": "R/d3_zoom.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b70ff2aba549f59b5932d944a2879d75efff59df3a324b5f53d052a8c0ba162b"
+      },
+      {
+        "path": "R/gg2d3.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d2bf89d4ca2cbb6996604965334a0e26c8debd8b9f5c11ca849a83424f7a7ea8"
+      },
+      {
+        "path": "R/ggplot2_compat.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f275d9d967cc338af8a1e095c62ad07b3a94935d4e64f6dbf826f28bd5e83554"
+      },
+      {
+        "path": "R/ir_facet_helpers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "9f50ef0cc95a6583d9645d0f195bf82540a25977a081d2cb6db09a764c16a2ce"
+      },
+      {
+        "path": "R/ir_guide_helpers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c428eeee467e00447b27055e7abeee9b0ab3e8e54e71b21838b9d7a735210e25"
+      },
+      {
+        "path": "R/ir_layer_helpers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b49fdaf06bebbaa4d73b174f8289175c2d94a5c2a2b92e622e9612b77d83383d"
+      },
+      {
+        "path": "R/ir_scale_helpers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "571964e680c8614f8f837437a1684e2b2515fe763a0835348fdc194855bc5852"
+      },
+      {
+        "path": "R/ir_secondary_helpers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d207f03c51881128ea79c9a17869dabdec51467a3dd6e995027ed90321e41f1d"
+      },
+      {
+        "path": "R/ir_theme_helpers.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b9ffce58f7ae33a575581708171eb2465a7053e0dc639925eb304d34ea8b3424"
+      },
+      {
+        "path": "R/normalize_ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ac00d2ace4060ba2c148b6d32b8fb6a7b9ead5bb0ea00f1ae752ea9bb8bb8280"
+      },
+      {
+        "path": "R/sf_utils.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a530b048c995cf207ca4fbacea7d266cf1c432bfc7693d79c0a63f0e8d9e5e1e"
+      },
+      {
+        "path": "R/validate_ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "662b58d99da5b2d74e424e2b3194455610e7567e777fc11bbc2f24571e65d0f4"
+      },
+      {
+        "path": "README.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2add684f4e566e665cc3ff7b3637e204fdc53f65335d6d1fb0df3d1953082242"
+      },
+      {
+        "path": "README.Rmd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e1303b820a45079805562afab99ce7fbc426ef8e7cb972da9fc03ab39c1e4606"
+      },
+      {
+        "path": "test_output/browser-polygon",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/css",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/css/crosstalk.min.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "47bfd8c2b16c29c0c5d03656963e26730f7c566f8f7ea9dd4448bbaaca09ca0d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/js",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/js/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6640e1c8218f1f8479ac6fab11b07362e48e82c739ef1f167bb9a504756e169a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/js/crosstalk.js.map",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e042433b718cb57864be57b6e912cfdfff37e75f0be9d6d27ea91460c964b7cc"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/js/crosstalk.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abd7f07e2e8acbe5ba7aa3dc76712efaece662fb65560fbbcb3e8fb1df66b2e9"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/js/crosstalk.min.js.map",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5ffcb3703b9f002b255ef30d30a0521c08e5c5894c53b8726da6502654a1063a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/scss",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/crosstalk-1.2.2/scss/crosstalk.scss",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a2a4d7222509d20ef1ee56291714feceb25fee06e666f37af8e61dc35986d9cd"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/jquery-3.5.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/jquery-3.5.1/jquery-AUTHORS.txt",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2e30eead6100c8d506d8606bf67d11713807a179bdca57a9e49974df5eaadbf4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/jquery-3.5.1/jquery.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "416a3b2c3bf16d64f6b5b6d0f7b079df2267614dd6847fc2f3271b4409233c37"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/jquery-3.5.1/jquery.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f7f6a5894f1d19ddad6fa392b2ece2c5e578cbf7da4ea805b6885eb6985b6e3d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk_files/jquery-3.5.1/jquery.min.map",
+        "type": "file",
+        "link_target": "",
+        "sha256": "511d6f6d3e7acec78cd2505f04282b6e01329b4c24931f39d91739d0d1ddeef8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk-grouped-browser.log",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e6ef53a7d3225c330592c425c1e46fbbe4c1ecf7d0cf8e5a068c342956e82661"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk-grouped.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4b1f9b4051406b183733e93ffb97c035a9b18cc50a2a5571226e503dc16de1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-crosstalk.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "da7ebdd53b083efee42f115235f480fb194cd7efc19ded91a7e2164be5c17899"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-browser.log",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e6ef53a7d3225c330592c425c1e46fbbe4c1ecf7d0cf8e5a068c342956e82661"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/css",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/css/crosstalk.min.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "47bfd8c2b16c29c0c5d03656963e26730f7c566f8f7ea9dd4448bbaaca09ca0d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/js",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/js/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6640e1c8218f1f8479ac6fab11b07362e48e82c739ef1f167bb9a504756e169a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/js/crosstalk.js.map",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e042433b718cb57864be57b6e912cfdfff37e75f0be9d6d27ea91460c964b7cc"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/js/crosstalk.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abd7f07e2e8acbe5ba7aa3dc76712efaece662fb65560fbbcb3e8fb1df66b2e9"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/js/crosstalk.min.js.map",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5ffcb3703b9f002b255ef30d30a0521c08e5c5894c53b8726da6502654a1063a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/scss",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/crosstalk-1.2.2/scss/crosstalk.scss",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a2a4d7222509d20ef1ee56291714feceb25fee06e666f37af8e61dc35986d9cd"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/jquery-3.5.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/jquery-3.5.1/jquery-AUTHORS.txt",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2e30eead6100c8d506d8606bf67d11713807a179bdca57a9e49974df5eaadbf4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/jquery-3.5.1/jquery.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "416a3b2c3bf16d64f6b5b6d0f7b079df2267614dd6847fc2f3271b4409233c37"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/jquery-3.5.1/jquery.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f7f6a5894f1d19ddad6fa392b2ece2c5e578cbf7da4ea805b6885eb6985b6e3d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk_files/jquery-3.5.1/jquery.min.map",
+        "type": "file",
+        "link_target": "",
+        "sha256": "511d6f6d3e7acec78cd2505f04282b6e01329b4c24931f39d91739d0d1ddeef8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted-crosstalk.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d1e8d853bc1c6ea6eda6fc37e9955aae8e997318e65b9025a237c638266bc8c7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-faceted.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "74e709f238ad2fa914875e5fc2d6c74609d63f56fcbed4cebf7c3d0d60e4031d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-grouped.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d63d7dfa806b51deafef1db4007f52e2790efd0dc61cc66404b73b7d156fd1d7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity-browser.log",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e6ef53a7d3225c330592c425c1e46fbbe4c1ecf7d0cf8e5a068c342956e82661"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-interactivity.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "870a63fa0b23911a03c4ed33b46d81e895c5e7f5bafdc0317937068f2ff08de6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_colour.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d9021a9d4cf8e93f8d8a27b22f2b16dd5f8d0dacd8fc075fa2d167dd68101468"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-na_fill.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "64e61c810db4e65a51f6838822fee12d02c9ea384f405231c559640e89665abd"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single-browser.log",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e6ef53a7d3225c330592c425c1e46fbbe4c1ecf7d0cf8e5a068c342956e82661"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-single.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c4004d87ca2a04616391def75d6887ac9c1e2095629acc7ff8ebadb60aa03b76"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "af548b2e06f94806bd6fe38514a68fc648152840b7a59c860f0565e7b3c337c8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6e79629988d51c47e265f50fa54762c1441c27f9fc663362e34f2102eb8f8e4e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bd0cfaa6c3bd985cf42fd046f1727fbe09a18bcdb8b57030c47575745e725081"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a0bc1fa48efddc35b8d158a195612649a9e54713aafd8889dfd4863547c3292d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "db8a36b5dfa5fddb6bce96e13495e7679f9f406fd8684566f4c4eeb6e8d2e88b"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geom-contracts.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "802e7e3e06acaf948d83df24d70b539a8ad18513050d5bf789147eda04b4c6ac"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6285a913fe323172ba4536793b98a18670654232983aeb77043ba28184c44ad4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2c77bda912b66d9355497785f1371e6529467bb89ec7ab22c9daf9498b386844"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b31b95c5b69c00baaa89b0a546eda3c07b8d29035fc36866d4c3eba87db50056"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2d1ff50c1818fe69ffd2e6a4e0e6f3e638cdfe7ff72fa6e2eb1b6f86764b2632"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/polygon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0d732f89fc22c86d4699d878218c8dcd353acc88c83cdee425dd4ea584299ae6"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3896ce9fd7f8c2da633a59e39757d356d0e3a4b2c1fb9a43376c494bddbb034f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "12db45b3c135e017c85afba7d9c0350d4b9ba5ced1ec778bc41967383b3dc17a"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6b5100027e7072afeb22da78eb243ec8c6bad120ab1bd82fb7260e485d9bffca"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "03e5fd92ccee7480bc969e7430953ae0b74620d6c8d942d735e5f959570a445e"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "695e494a1b96eeba7a3d5232e4b64b94c6f267b305252fe8b9d0ebec3446a1cb"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ff0cb57565492d464d7fccb5dd7cafd9f0c898adbd9e7f30dfd8d5cbf91e7059"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91615bb54d749c34f5b7e0cb54646cf016ee18b2e37ce16ef237b76df37d4d0c"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/public-data.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "490ddbe73501242ecbaff711e4375ceae1a8c47a9b6e071c771d6309134cc75f"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "91ffd5863a662cfbfbf491ffb8d1dd4aac6754634e19f4e82fd1ed442ab54c08"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8e36c3bad4fca39760a9b213531c52d13611285282d011a9b760412dc3539766"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1a46863dfcaae60500aab5df95f3d0d483f8cbdd70f1a82fa7b3f89c98eef507"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/htmltools-fill-0.5.9",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/htmltools-fill-0.5.9/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled-browser.log",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e6ef53a7d3225c330592c425c1e46fbbe4c1ecf7d0cf8e5a068c342956e82661"
+      },
+      {
+        "path": "test_output/browser-polygon/phase44-polygon-styled.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f1f4eec23dd4b2b5c7c42d752fd7d96d38461b92c803928703845dd92a1227e9"
+      },
+      {
+        "path": "tests",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/README.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e4adc435cca278920dc703575eedcb91df46f92190336c5538517670a3e64914"
+      },
+      {
+        "path": "tests/testthat",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "84929b14892bcc28a4456b9272ce4617bbbbd4d6afc1998769d5ee8cd01fba1a"
+      },
+      {
+        "path": "tests/testthat/_snaps",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4b586ac89ac75c9ef049c3637eddca485756e1c3b8749190a75a80344857f08a"
+      },
+      {
+        "path": "tests/testthat/helper-audit-js.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e8980cd758a748460497401da0187a683ab3c75e78d2005b5d30d02405b0f45d"
+      },
+      {
+        "path": "tests/testthat/helper-browser-contracts.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "599657e4072b6ac5a677e83181ddcbbb244229eb32afcee789635152cf78dd5e"
+      },
+      {
+        "path": "tests/testthat/helper-browser-visual.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2796a1e6466c6f8273da660aabd8786abae72effa37a935f824998e761abf4f0"
+      },
+      {
+        "path": "tests/testthat/helper-contracts.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "692203367f5adf7662b977408b0803ef8c6213321ede6c0c4b581cdf531a9e77"
+      },
+      {
+        "path": "tests/testthat/helper-sf-fixtures.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "22916d8eee912e3dd135680a3ec31f255be79356e2ee4d29537b6afccb9f8931"
+      },
+      {
+        "path": "tests/testthat/Rplots.pdf",
+        "type": "file",
+        "link_target": "",
+        "sha256": "cda09c8505e1cdf23258f2fb174afeffaa432ae76ee84d268348e99e5773a73b"
+      },
+      {
+        "path": "tests/testthat/test_output",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/d3-7",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/d3-7/d3.v7.min.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-binding-0.0.0.9000",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-binding-0.0.0.9000/gg2d3.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "27094166399c23e517036cd7c322f55764758ef57d1509489b7603e7366f765f"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/brush.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e0c0570912a1a2cee026448e0fd783aef565623d99984b32609fdddb95b95542"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "26dd3ba1b2bad28c645d6ec049d8131c5152fe8d232296841e8d1b831a590069"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/constants.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "616c1a2d74d5dba35641328719ea7ad1c65f81c71ff2cb79076ba18e0f3b51f1"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/crosstalk.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "83d721fae85b41dfdf3a500b27cd4c2046cb301049d8557c9f3fa5da03905057"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/events.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "fbe4e85d34cf995dff0fb9fbdd72bb8d47785bf35d9cb16778286a9be290c0cf"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geom-registry.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a80b52613e93fb6a5993c562e486f8e8ddbc015234f31076dd927328c4ac8c78"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/area.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ec3d403cf6d3be34cc4803415d894f8d27de3eef36980f055834e7c3618de2e3"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/bar.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3641eef9bf0b0d447c9f544baf7bb2bcd3c8c19a84864a4ad1124b4f3574c82d"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/boxplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f071d3e90a85ef374de6556725ff444dcca226d86ca1fa629231bd8a685b7cf"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5b4df4ab90845df0c44dde8ffc8c49e30eedd310a5272a30d8c3b3b3fdeea386"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/density.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c83f8fe404d23d8c2d43c26c67ad4056ab17442d02b85f2067c8c29fda0dec0a"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/dotplot.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "abdfab93f154666dce336d9277914ac9a5dc453f1d1ec6a85a43e6f8afd492fa"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/interval.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b16dcf22cef9c1536c41e55a1b6ee6c4c6a2e01a68cdc130a312a7e0bdc41b0c"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/line.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4e895352b4865a43ea7a8fc4689429b627655b8d1afb2d384eff699fae9a165c"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/point.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5d03baf21850bd9a1f8eb8bf6a0e10adebcab6968caf3c78d0ea37330accdbb8"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/rect.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ea16eb743a7f58d80ee7a8693194fef6f67c1d50e01c379704123dfbf2bd1f1c"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/reference.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "15f3a59cf4e538ac877594e2cda1ed9cdd7a3d4c8ff863348f7db59a5fab8efe"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/ribbon.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0032d2186c9dc71ceeebd4726730a39109b298c8bcc12240db9e3f7c3b2d0c"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/rug.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8883e57dfc79357614524a5a7a77e824691db13a347c2236cb8471786dd4d1e7"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/segment.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c0fe41733c616db0d099cbb345fa880c34fef7da06f2c6aa663bf1f9e23edad"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/sf.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6dada814ef64a865b0463f19b60ddaacace040cec315a78a61079f3dbbd94d66"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/smooth.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d8c1c2c1e7e2ccca80a5915ee1dc9aba4c32d1517dee9a914bbb35f1b35ede6f"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/text.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "06956854e54e46fb60fc1cb1b74fc43ed21e6f0807bdf14979c0a42cf604deb0"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/geoms/violin.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "7255397ecbe32c2637f83e7b786c45146aabc44df7406f3d62607fa2e57433ff"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/layout.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bce59b569e8bbb16b3db92723c6e87651f26fce64194627e64af5082cdbe9843"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/legend.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "27db7193fac90127b507929a6b593b8be4cacdeda12652b827ede4ab23198112"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/scales.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "331719b158f48883014e2bd179d5a04808c81b2de81669bd97d850bea6aade50"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/theme.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4f0e43212af4bb04a820bb743d96a68d3293e4c67bd8b9019419c65577d546a4"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/tooltip.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "dfb51a9dd839acc3967a1eb05aeef791aa47947746e32ed7bc11fdd0a241d92e"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/gg2d3-modules-0.0.1/zoom.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ecc88ce0b94d37dfdaa52f724ff3f5634853a590a0607f687d42522df16131d7"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/htmltools-fill-0.5.8.1",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/htmltools-fill-0.5.8.1/fill.css",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0f41825dd6d8bb9923f39a10cd5de929daf009243c64e3e30fc008e45b8c3325"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/htmlwidgets-1.6.4",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth_files/htmlwidgets-1.6.4/htmlwidgets.js",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4578d2a0732228ac3381eb2b3dfd81d30dc1d8000beb96a1b20e4f2088b2b9a4"
+      },
+      {
+        "path": "tests/testthat/test_output/phase28-nc-choropleth.html",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d7262e7f713c810343e2b8d599ed94bd8df90b458104377282fee46d48f33bd1"
+      },
+      {
+        "path": "tests/testthat/test-api.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3615d523108609d51f654ecc016853b358affbd14380ca3dc6dcf400bb4d6085"
+      },
+      {
+        "path": "tests/testthat/test-audit-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b5732d572bfc91e444125b3e81571f5413a2b2a7cf6b762f86327a9269305508"
+      },
+      {
+        "path": "tests/testthat/test-audit-facets-guides.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "1e97b81c155153f07b7c171b6b31b7b7221db3ea541e859798bb1843a88b9063"
+      },
+      {
+        "path": "tests/testthat/test-audit-lifecycle.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b04e982b8333ff9750c1e41302590ac6e6e5cfc5d884072283c93f66fda048a7"
+      },
+      {
+        "path": "tests/testthat/test-audit-scales.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "520828fa4326aa8477f46422bc1f36bc6f894cc08deadea6741ad03eca95f178"
+      },
+      {
+        "path": "tests/testthat/test-audit-spatial.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c9ab68cc5262dd8aa92f19000d5f696542f661a90d146f9f84239bf9183b62a6"
+      },
+      {
+        "path": "tests/testthat/test-audit-tooltip.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "4be44e19775aff54b267b667b6ea1e1ca3f5ae04f627c866ded01e2e29f17328"
+      },
+      {
+        "path": "tests/testthat/test-cartesian-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "182dc1cbe1a1e18ee663d2266fb5aeeb07dbf70ff893524981a4a3293d1f0c5c"
+      },
+      {
+        "path": "tests/testthat/test-coord-flip.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "6c23933bfe0186c6cf9487cdcd903dd30866f2e22469407c2647161812b9c88d"
+      },
+      {
+        "path": "tests/testthat/test-date-scales.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "b8d8147fba51d4b52c2836c804fcf1935ea2fdce7c602f32afa337aae0688d4b"
+      },
+      {
+        "path": "tests/testthat/test-discrete-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2bd6d22eda64c6d8facabf144884b5cdb69f58b2593ca3f48122a5b549dcf567"
+      },
+      {
+        "path": "tests/testthat/test-discrete-positioning.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "cc68eebb118c8d793b5e42e078a30931d46e2f8c836ad9b95f4776717a874623"
+      },
+      {
+        "path": "tests/testthat/test-facet-grid.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "77b2c5edb6819f5367d1afd7c31d0fa52ce653ed56dcdd2248e3779189a9295c"
+      },
+      {
+        "path": "tests/testthat/test-facets.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a4a1675fffcc2074bda96c56b75278b71f9676c41c78877d4e93e6498fede646"
+      },
+      {
+        "path": "tests/testthat/test-geoms-fidelity-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8b365cc5eb5373797e9af4764a3a420c08e5fddc275520dbac1ab5a78aa158a5"
+      },
+      {
+        "path": "tests/testthat/test-geoms.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "61f93adcd9d235ddda2f742cc93580d6dad1570e6fd1bd7dfcb67be1b1c413be"
+      },
+      {
+        "path": "tests/testthat/test-ggplot2-compat.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ae0607039944a41ca8992581580209200687b17206b0e8d0bea8dc33c4eb36a4"
+      },
+      {
+        "path": "tests/testthat/test-identity-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f02b3fe2691b2265360bbc387aed1ec63a7fc53fd4c7cb7fcfcb8151f9affece"
+      },
+      {
+        "path": "tests/testthat/test-identity.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5eeaae3d57710ed40aa2565d662b003052de7bc7c03457eb80c771cf61abf586"
+      },
+      {
+        "path": "tests/testthat/test-ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d506578c52dc87f0fb0ae2addb0f7b688b3c90273b1378fa3c779fa4cc843118"
+      },
+      {
+        "path": "tests/testthat/test-layout-facet-free.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "45a6d8455f60bd8dece4bacec0480c9c6a0f8a43a11792d153fe8238c4fada3e"
+      },
+      {
+        "path": "tests/testthat/test-layout.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "be80b5adc928c04ef48b6175bfadfe17d1a63f81cbd36d1786dbe058a0ec8cbf"
+      },
+      {
+        "path": "tests/testthat/test-legends.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "862317d2cac03716c3830deb5989c80ae495c1b1de2ab34cdec0dbf2744b88ab"
+      },
+      {
+        "path": "tests/testthat/test-polar-coords.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "f3adb5e743168ecc7c4d8ef80907a46dab64ae3e9ff33d2acfaae9dff854d458"
+      },
+      {
+        "path": "tests/testthat/test-polygon-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "45cf72eddd678083ba8f411daedc8de3283239b4232c70c2afd7eb8efec11b85"
+      },
+      {
+        "path": "tests/testthat/test-polygon-ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ed63c0ec43f5385a000d2e15ca3103ad4a7a96cc5761856ef5f75751a29fd551"
+      },
+      {
+        "path": "tests/testthat/test-rect-tile-ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3448470ff05f672a2cd0f05c570ef2cf96e80e932dba7579b863343cba708565"
+      },
+      {
+        "path": "tests/testthat/test-renderer-wiring-contracts.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "9af1c0e34d354131e2a386ca131641fc5e09ec2a4bf70e9b1199bedae5488faa"
+      },
+      {
+        "path": "tests/testthat/test-secondary-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0ea317147f106c07095b3004ff324cdc1e7cfe42a42e8f70babfb0da5910e362"
+      },
+      {
+        "path": "tests/testthat/test-sf-annotations-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "0b6e5287e54df2829e7800923ed78d207331806c18e6173ee10513135bef7878"
+      },
+      {
+        "path": "tests/testthat/test-sf-annotations-ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "951210600c68a79d8532f540472bf0c2f8900629066535c1aa948b1be272556e"
+      },
+      {
+        "path": "tests/testthat/test-sf-browser.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "e15efa7fa380c4a32f9fca2d2bd0b7acb155740ad1686ebda9d6fa00f9efc5af"
+      },
+      {
+        "path": "tests/testthat/test-sf-ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ac0150a2afa306670e0de79055d7d80fcfa963bf9a85d3654ef3525990a6e836"
+      },
+      {
+        "path": "tests/testthat/test-sf-utils.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "ec723b072ce83b2fc24c62814c11c4a93a64179a3657588ede6beb4c87175ed4"
+      },
+      {
+        "path": "tests/testthat/test-text-label-polish.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "d1ae0338774f0ca94b9bb54b84e376165fcc8a71ac45c2fcdb23cf42bbbfd919"
+      },
+      {
+        "path": "tests/testthat/test-theme-inheritance.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "5066e534874ce6920982166a4ddf3d462e1b7b4a2e760455acd9626dfdea222b"
+      },
+      {
+        "path": "tests/testthat/test-validate-ir.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "52b69bffc6d1864bcee9a67b0ce095a896234c0ee29859e0fc9dd60ce0369d30"
+      },
+      {
+        "path": "tests/testthat/visual-advanced-stats-check.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "64752a89994706ce8251070c58469ee65370cbe860b392b2ecb27a313d056195"
+      },
+      {
+        "path": "tests/testthat/visual-coord-flip-check.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "edbfcede9896d23dbf0829767a1caf378b530919e44124a333bdaee5e41399cb"
+      },
+      {
+        "path": "tests/testthat/visual-legend-check.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2957ed2e69955bdd1d84eb384b28a6af28201cc203196160fa642efba8275cc2"
+      },
+      {
+        "path": "tests/testthat/visual-polar-coords-check.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "a5e0cb3b73b5bcb11d8cdc26669caf0e5a2770d60f47d4b235be2f81825935cd"
+      },
+      {
+        "path": "tests/testthat/visual-reference-geoms-check.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "2a85a3ba70a3b4a565073b67b229507b95b5084cc0ddd0e2b1dc40835874b51b"
+      },
+      {
+        "path": "tests/testthat/visual-zoom-line-check.R",
+        "type": "file",
+        "link_target": "",
+        "sha256": "c856cae24c9c96ab14376dec4ef82f1ac21be78a201f59484cd2c7fc21057be7"
+      },
+      {
+        "path": "vignettes",
+        "type": "directory",
+        "link_target": "",
+        "sha256": ""
+      },
+      {
+        "path": "vignettes/.gitignore",
+        "type": "file",
+        "link_target": "",
+        "sha256": "82ff465239de9c2af5f563626952e82e4a468030a7421f28938c39630e5751b0"
+      },
+      {
+        "path": "vignettes/CLAUDE.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "3454c41878958f8ec561aae38002dcb0cc5588e9713feda914b4ee5a523c98e5"
+      },
+      {
+        "path": "vignettes/d3-drawing-diagnostics.md",
+        "type": "file",
+        "link_target": "",
+        "sha256": "8ce8bf7d27133d60c5dd58f87a99b980e6ceba6a4dc74206e70cd62be571820e"
+      },
+      {
+        "path": "vignettes/gg2d3-interactivity.Rmd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "857c8cca880693fe159cccdf6d6c422d9bad83314a95b5d89a0bec6b35385751"
+      },
+      {
+        "path": "vignettes/gg2d3.Rmd",
+        "type": "file",
+        "link_target": "",
+        "sha256": "bc61d5714b7078e987925d55d8e9b5c41b59e957510c09e9d1ffd0b2bbc583de"
+      }
+    ]
+  },
+  "protected_baseline_verified": true,
+  "protected_changes": [
+    "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
+    "test_output/browser-polygon/phase61-donut-baseline-live.png",
+    "test_output/browser-polygon/phase61-donut-baseline-reference.png",
+    "tests/testthat/helper-browser-polygon.R"
+  ],
+  "evidence_diagnostic": null,
+  "baseline_artifacts": {
+    "fixture_fingerprint": "f6d9b1fef41c13aa020b4b6ef2bf64b104621048740f2a27390a0315583c72a4",
+    "captured_at": "2026-12-14T14:29:59Z",
+    "files": {
+      "reference": {
+        "path": "test_output/browser-polygon/phase61-donut-baseline-reference.png",
+        "bytes": 3794,
+        "sha256": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+        "width": 1000,
+        "height": 625
+      },
+      "live": {
+        "path": "test_output/browser-polygon/phase61-donut-baseline-live.png",
+        "bytes": 4317,
+        "sha256": "ca21e1065bc2fd3bd504a1a426296f6603b10a18774360ff6d988bdb3c967027",
+        "width": 1000,
+        "height": 625
+      },
+      "dom": {
+        "path": "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
+        "bytes": 6382,
+        "sha256": "735e4922885ac5fe946c9fa02b9c320fcf0785cbcfb020e2fbd4fd366836682f"
+      }
+    }
+  },
+  "final_artifacts": null,
+  "updated_at": "2026-12-14T14:29:59Z"
+}
