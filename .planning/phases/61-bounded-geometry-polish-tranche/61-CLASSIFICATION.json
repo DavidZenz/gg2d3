@@ -11,8 +11,8 @@
   "final_browser_status": "passed",
   "final_review_status": "approved",
   "final_review_response": "issue: I'm not 100% sure if the outlines are clean and solid? can you check? if it is, pass",
-  "final_validation_status": "not_run",
-  "closeout_gate": "blocked",
+  "final_validation_status": "passed",
+  "closeout_gate": "open",
   "protected_baseline": {
     "captured_at": "2026-12-14T14:03:34Z",
     "entries": [
@@ -3798,11 +3798,17 @@
     "inst/htmlwidgets/modules/geom-registry.js",
     "inst/htmlwidgets/modules/geoms/polygon.js",
     "inst/htmlwidgets/modules/layout.js",
+    "man/gg2d3.Rd",
+    "R/gg2d3.R",
     "R/ir_layer_helpers.R",
+    "README.md",
+    "README.Rmd",
     "tests/testthat/Rplots.pdf",
     "tests/testthat/test-polygon-browser.R",
     "tests/testthat/test-polygon-ir.R",
     "tests/testthat/test-renderer-wiring-contracts.R",
+    "vignettes/d3-drawing-diagnostics.md",
+    "vignettes/gg2d3.Rmd",
     "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
     "test_output/browser-polygon/phase61-donut-baseline-live.png",
     "test_output/browser-polygon/phase61-donut-baseline-reference.png",
@@ -3917,7 +3923,7 @@
       }
     }
   },
-  "updated_at": "2026-12-21T08:19:56Z",
+  "updated_at": "2026-12-21T08:26:00Z",
   "initial_review": {
     "boundary": "polygon",
     "hashes": {
@@ -3984,5 +3990,20 @@
     "reference": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
     "live": "5a2d753e5112ef722d9fdb01878fa2572dc32a08723d983763a24f6e3a3f2a8a",
     "dom": "77511e761028b5f9ee394fae868150e94203acac7b592db9a9fc8155fba29c3f"
+  },
+  "documentation_hashes": {
+    "README.Rmd": "60bc933e05c972e1794d47b8acd75cef3dd58fd08905b9e4427f951ad1831ba7",
+    "README.md": "87452d9068a3d1f8ffdc6b027ced774a822bebf04708c99ac6ce84907d7375e3",
+    "R/gg2d3.R": "5628855c061b72d61e63f0fd630069447e8afb5f499078f72d0d01326b32f993",
+    "man/gg2d3.Rd": "bcc35726fb95865fde09055eb440f013af1fcea88ec5b38df8e10e16d38a61c4",
+    "vignettes/gg2d3.Rmd": "7fe580a142ae3615ffdab97970357058729b61875abe8fd62ac4e509d3f52fd3",
+    "vignettes/d3-drawing-diagnostics.md": "e56026dac56957d6dbcc8b2a5d2ac28fedd057761562f75a6dca88a6582c9aa0"
+  },
+  "full_suite": {
+    "passed": 1054,
+    "failed": 0,
+    "error": 0,
+    "warning": 21,
+    "skipped": 0
   }
 }

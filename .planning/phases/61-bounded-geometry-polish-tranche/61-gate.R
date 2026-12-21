@@ -1025,9 +1025,105 @@ record_final_review <- function(status, response, expected) {
   })
 }
 
+write_verification <- function(state, totals) {
+  path <- file.path(phase_dir, "61-VERIFICATION.md")
+  tmp <- tempfile(tmpdir = phase_dir)
+  on.exit(unlink(tmp), add = TRUE)
+  focused_count <- sum(vapply(state$final_artifacts$checks, function(x) x$passed, numeric(1)))
+  writeLines(c(
+    "---", "phase: 61-bounded-geometry-polish-tranche", "status: passed",
+    paste0("verified: ", utc_now()), "score: 3/3", "requirements: [GEOM-01, GEOM-02, GEOM-03]", "---",
+    "", "# Phase 61 verification", "",
+    "The bounded_fix branch covers one ordinary polygon with one supplied interior ring.",
+    "[Classification and reviewed hashes](61-CLASSIFICATION.json) are authoritative.", "",
+    "## Requirements", "",
+    "- GEOM-01: [Baseline SVG](../../../test_output/browser-polygon/phase61-donut-baseline-live-dom.json) joined the rings. [Final SVG](../../../test_output/browser-polygon/phase61-donut-final-live-dom.json) uses one path with two closed subpaths. The reviewed PNG had continuous solid navy cores on all eight edges, no dash pattern and no diagonal.",
+    "- GEOM-02: [Browser tests](../../../tests/testthat/test-polygon-browser.R) checked fill, stroke and zoom. Facets retained one path each, row keys, tooltip, hover, click, brush and sanitized callbacks. [Renderer tests](../../../tests/testthat/test-polygon-renderer.R) checked both fill rules and flipped geometry.",
+    "- GEOM-03: [README](../../../README.Rmd), [vignette](../../../vignettes/gg2d3.Rmd), [roxygen](../../../R/gg2d3.R) and [diagnostics](../../../vignettes/d3-drawing-diagnostics.md) distinguish the supported case from topology repair. Generated README.md and man/gg2d3.Rd were rebuilt.",
+    "", "## Validation", "",
+    "From the repository root with the installed R and Chromium:",
+    "", "```sh",
+    "rtk Rscript --vanilla .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R final-bundle",
+    "```", "",
+    "- devtools::document() and devtools::build_readme() completed.",
+    sprintf("- devtools::test(): %d passed, %d failed, %d errors, %d warnings, %d skipped.",
+            totals[["passed"]], totals[["failed"]], totals[["error"]], totals[["warning"]], totals[["skipped"]]),
+    "- git diff --check HEAD passed.",
+    sprintf("- Revalidated the prior strict 61-observe.R final result: %d assertions, zero skips, failures or errors. Reviewed artifacts, source and fixture hashes are current.", focused_count),
+    "", "## Remaining boundaries", "",
+    "- Empty input (flagged): the two valid rings say nothing about empty, single-element or null ring input.",
+    "- Encoding (flagged): ASCII outer/inner labels do not establish byte, code point, grapheme or normalization behavior.",
+    "- No general GIS topology repair, ggrepel, rich text, basemaps or pixel-identical theme/layout claim."
+  ), tmp)
+  if (!file.rename(tmp, path)) stop("cannot publish verification ledger")
+}
+
+final_bundle <- function() {
+  with_lock({
+    state <- read_state()
+    validate_final(state, pending = FALSE)
+    if (state$closeout_gate == "open") stop("validation already complete")
+    tryCatch({
+      devtools::document()
+      devtools::build_readme()
+      for (path in c("README.md", "man/gg2d3.Rd")) {
+        contents <- readLines(path, warn = FALSE)
+        if (!all(vapply(c("subgroup", "evenodd", "winding", "nonzero"), function(term) {
+          any(grepl(term, contents, fixed = TRUE))
+        }, logical(1)))) stop("generated polygon documentation incomplete: ", path)
+      }
+      # testthat removes an empty _snaps directory; restore only its prior presence.
+      snapshots <- "tests/testthat/_snaps"
+      had_snapshots <- dir.exists(snapshots)
+      result <- tryCatch(
+        as.data.frame(devtools::test(reporter = "summary", stop_on_failure = FALSE)),
+        finally = if (had_snapshots && !file.exists(snapshots)) dir.create(snapshots)
+      )
+      totals <- colSums(result[c("passed", "failed", "error", "warning", "skipped")])
+      print(totals)
+      if (any(result$warning > 0)) print(aggregate(warning ~ file, result[result$warning > 0, ], sum))
+      if (!nrow(result) || !totals[["passed"]] || any(result$failed > 0) || any(result$error)) {
+        stop("package suite failed")
+      }
+      if (system2("git", c("diff", "--check", "HEAD")) != 0L) stop("whitespace check failed")
+      state$protected_changes <- as.list(validate_final(state, pending = FALSE))
+      state$documentation_hashes <- setNames(lapply(doc_paths, sha256_file), doc_paths)
+      state$full_suite <- as.list(totals)
+      state$final_validation_status <- "passed"
+      state$closeout_gate <- "open"
+      state$updated_at <- utc_now()
+      validate_state(state)
+      write_verification(state, totals)
+      write_state(state)
+    }, error = function(e) {
+      state$final_validation_status <- "failed"
+      state$closeout_gate <- "blocked"
+      state$updated_at <- utc_now()
+      write_state(state)
+      stop(e)
+    })
+  })
+}
+
 main <- function(args) {
   if (!length(args)) stop("usage: 61-gate.R preflight | publish-baseline STAGE_DIR | validate STAGE [--allow PATH]", call. = FALSE)
   if (identical(args[[1L]], "preflight")) return(run_preflight())
+  if (identical(args, "final-bundle")) {
+    final_bundle()
+    return(0L)
+  }
+  if (identical(args, c("validate", "closeout"))) {
+    with_lock({
+      state <- read_state()
+      validate_final(state, pending = FALSE)
+      if (state$closeout_gate != "open" ||
+          !identical(state$documentation_hashes, setNames(lapply(doc_paths, sha256_file), doc_paths))) {
+        stop("validation incomplete or documentation changed")
+      }
+      cat("PASS: verified documentation and phase closeout.\n")
+    })
+    return(0L)
+  }
   if (identical(args[[1]], "final-review")) {
     if (length(args) != 6L) stop("final-review STATUS RESPONSE REFERENCE_SHA LIVE_SHA DOM_SHA")
     record_final_review(args[[2]], args[[3]], args[4:6])

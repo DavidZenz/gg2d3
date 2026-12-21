@@ -28,6 +28,12 @@ panel-clipping contract, and \code{geom_sf()} polygon-family (\code{POLYGON},
 existing sf panel projection.
 }
 \details{
+For one polygon with one interior hole, use one \code{group} and two ordered
+rings with distinct \code{subgroup} values such as \code{"outer"} and \code{"inner"}.
+Each ring closes separately in the same SVG path. The ggplot2 fill rules
+\code{"evenodd"} and \code{"winding"} map to SVG \code{evenodd} and \code{nonzero}, respectively.
+gg2d3 does not infer or repair polygon topology.
+
 Detailed caveats for polygon topology, rect/tile transformed-scale behavior,
 ordinary label placement, sf annotation placement, path-following text, and
 map features are described in the package vignettes.
