@@ -202,14 +202,18 @@ linewidth/linetype styling is carried through, and facets plus existing
 tooltip, hover, brush, handler, and linked-view hooks are supported at the path
 mark level.
 
-Residual risks remain explicit: topology and hole behavior beyond clean grouped
-closed paths is not shipped by Phase 54. Focused fixtures prove that ggplot2
-built data may include `subgroup` and `rule` values for hole-style polygon
-input, but gg2d3's ordinary polygon IR does not currently preserve `subgroup`
-or render compound paths. The ordinary polygon renderer does not infer GIS
-topology, ring containment, hole winding, self-intersection handling, or
-invalid-polygon repair; users should provide groups that ggplot2 already builds
-into the intended path order.
+Phase 61 verified one group with two valid rings, each with five ordered
+vertices including the repeated start. The IR retains the ASCII `subgroup`
+labels `outer` and `inner` and the layer's `rule`. The renderer maps
+`evenodd` to SVG `evenodd` and `winding` to `nonzero`. Look for one
+`path.geom-polygon` with two closed subpaths (`M...ZM...Z`). A line between
+the rings means their vertices were joined into one subpath.
+
+`test-polygon-browser.R` checks the empty center, filled band and absence
+of a connecting stroke before and after zoom. This case does not establish
+behavior for empty, single-vertex or null rings, or for text normalization
+of subgroup labels. No containment inference, winding correction,
+self-intersection repair or general GIS topology repair is performed.
 
 ## `geom_sf` support
 
@@ -552,7 +556,8 @@ The v1.13 geometry polish contract is deliberately bounded. The following items
 are deferred and not shipped by Phase 54:
 
 - Ordinary polygon topology and hole repair beyond grouped closed paths.
-- Ordinary polygon `subgroup` / `rule` compound-path rendering.
+- Phase 61 later added the single-hole case described above; general topology
+  repair remains out of scope.
 - Tile basemaps and slippy map controls.
 - JavaScript-side CRS reprojection.
 - Repelled label placement and collision avoidance.
