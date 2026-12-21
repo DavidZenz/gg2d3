@@ -39,7 +39,7 @@
 - [x] **Phase 60.4: Versioned IR And Scale Correctness** - Audit remediation.
 - [x] **Phase 60.5: Panel Scales And Guide Identity** - Audit remediation.
 - [x] **Phase 60.6: Audit Release Evidence** - Audit remediation.
-- [ ] **Phase 61: Bounded Geometry Polish Tranche** - Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly.
+- [x] **Phase 61: Bounded Geometry Polish Tranche** - Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly. (completed 2026-12-21)
 - [ ] **Phase 62: Architecture Cleanup And Release Handoff** - Extract one more high-risk helper boundary, re-audit contracts, and assemble final v1.15 release evidence.
 
 ## Phase Details
@@ -167,7 +167,7 @@ Plans:
   3. Affected geoms preserve tooltip, hover, brush, Crosstalk, facet, and update-path contracts.
   4. README/vignettes/diagnostics/help text name the shipped polish and adjacent non-goals accurately.
 
-**Plans**: 8 plans
+**Plans**: 8/8 plans complete
 Plans:
 **Wave 1**
 - [x] 61-01-PLAN.md — Prove or recover a browser-capable host before any protected Phase 61 edit.
@@ -191,7 +191,7 @@ Plans:
 - [x] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
+- [x] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
 
 ### Phase 62: Architecture Cleanup And Release Handoff
 
@@ -227,7 +227,7 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.4. Versioned IR And Scale Correctness | AUD-03, AUD-04, AUD-11 | 1/1 | Complete | 2026-10-26 |
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
-| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 7/8 | In Progress | - |
+| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 8/8 | Complete    | 2026-12-21 |
 | 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
 
 ## Archived Milestones

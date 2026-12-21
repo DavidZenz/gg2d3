@@ -4,6 +4,49 @@ status: passed
 verified: 2026-12-21T08:26:00Z
 score: 3/3
 requirements: [GEOM-01, GEOM-02, GEOM-03]
+covered_files:
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-01-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-01-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-02-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-02-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-03-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-03-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-04-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-04-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-05-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-05-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-06-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-06-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-07-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-07-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-08-PLAN.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-08-SUMMARY.md
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-CLASSIFICATION.json
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-gate.R
+  - .planning/phases/61-bounded-geometry-polish-tranche/61-observe.R
+  - R/gg2d3.R
+  - R/ir_layer_helpers.R
+  - README.Rmd
+  - README.md
+  - inst/htmlwidgets/modules/geom-registry.js
+  - inst/htmlwidgets/modules/geoms/polygon.js
+  - man/gg2d3.Rd
+  - test_output/browser-polygon/phase61-donut-baseline-live-dom.json
+  - test_output/browser-polygon/phase61-donut-baseline-live.png
+  - test_output/browser-polygon/phase61-donut-baseline-reference.png
+  - test_output/browser-polygon/phase61-donut-final-live-dom.json
+  - test_output/browser-polygon/phase61-donut-final-live.png
+  - test_output/browser-polygon/phase61-donut-final-reference.png
+  - tests/testthat/helper-browser-polygon.R
+  - tests/testthat/test-polygon-browser.R
+  - tests/testthat/test-polygon-interactivity.R
+  - tests/testthat/test-polygon-ir.R
+  - tests/testthat/test-polygon-renderer.R
+  - tests/testthat/test-renderer-wiring-contracts.R
+  - tests/testthat/test-zoom-path-datum.R
+  - vignettes/d3-drawing-diagnostics.md
+  - vignettes/gg2d3.Rmd
+covered_digest: "v2:sha256:8a457e207f4de844d3f8f595b61fb6068dc8bb616fbfc6721e77b7a8bec694c3"
 ---
 
 # Phase 61 verification
