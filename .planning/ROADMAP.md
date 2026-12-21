@@ -188,7 +188,7 @@ Plans:
 - [x] 61-06-PLAN.md — Run strict focused regressions and publish fresh final browser evidence.
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
+- [x] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
@@ -227,7 +227,7 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.4. Versioned IR And Scale Correctness | AUD-03, AUD-04, AUD-11 | 1/1 | Complete | 2026-10-26 |
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
-| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 6/8 | In Progress | - |
+| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 7/8 | In Progress | - |
 | 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
 
 ## Archived Milestones
