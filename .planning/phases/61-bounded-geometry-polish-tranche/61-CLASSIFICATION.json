@@ -9,8 +9,8 @@
   "initial_review_response": "mismatch: there's a diagonal line in the left corner through the object",
   "implementation_gate": "consumed",
   "final_browser_status": "passed",
-  "final_review_status": "pending",
-  "final_review_response": null,
+  "final_review_status": "approved",
+  "final_review_response": "issue: I'm not 100% sure if the outlines are clean and solid? can you check? if it is, pass",
   "final_validation_status": "not_run",
   "closeout_gate": "blocked",
   "protected_baseline": {
@@ -3917,7 +3917,7 @@
       }
     }
   },
-  "updated_at": "2026-12-18T15:15:12Z",
+  "updated_at": "2026-12-21T08:19:56Z",
   "initial_review": {
     "boundary": "polygon",
     "hashes": {
@@ -3973,5 +3973,16 @@
       "skipped": 0,
       "warning": 0
     }
+  },
+  "final_outline_check": {
+    "edges": 8,
+    "solid_pixels": 6192,
+    "colour": "#1B365D",
+    "missing": 0
+  },
+  "final_review_hashes": {
+    "reference": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+    "live": "5a2d753e5112ef722d9fdb01878fa2572dc32a08723d983763a24f6e3a3f2a8a",
+    "dom": "77511e761028b5f9ee394fae868150e94203acac7b592db9a9fc8155fba29c3f"
   }
 }

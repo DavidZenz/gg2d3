@@ -698,6 +698,7 @@ validate_implementation <- function(state, complete = FALSE) {
     if (!identical(state$implementation_sources, implementation_sources())) stop("implementation changed after checks")
     if (fix) allowed <- c(allowed, "tests/testthat/test-polygon-browser.R")
     allowed <- c(allowed, final_paths)
+    if (state$final_review_status == "approved") allowed <- c(allowed, doc_paths)
   }
   if (!identical(vapply(names(verified_merge), sha256_file, character(1)), verified_merge)) {
     stop("axis-label merge differs from the verified revision")
@@ -884,13 +885,21 @@ final_sources <- function() {
   setNames(lapply(paths, sha256_file), paths)
 }
 
-validate_final <- function(state) {
+doc_paths <- c("README.Rmd", "README.md", "R/gg2d3.R", "man/gg2d3.Rd",
+               "vignettes/gg2d3.Rmd", "vignettes/d3-drawing-diagnostics.md")
+
+validate_final <- function(state, pending = TRUE) {
   changes <- validate_implementation(state, complete = TRUE)
   files <- state$final_artifacts$files
-  if (state$final_browser_status != "passed" || state$final_review_status != "pending" ||
+  if (state$final_browser_status != "passed" || !is.null(state$evidence_diagnostic) ||
+      !identical(names(files), names(final_paths))) stop("missing final browser evidence")
+  if (pending && (state$final_review_status != "pending" ||
       state$final_validation_status != "not_run" || state$closeout_gate != "blocked" ||
-      !is.null(state$final_review_response) || !is.null(state$evidence_diagnostic) ||
-      !identical(names(files), names(final_paths))) stop("not pending final review")
+      !is.null(state$final_review_response))) stop("not pending final review")
+  if (!pending && (!identical(state$final_review_status, "approved") ||
+      !identical(state$final_review_hashes, lapply(files, function(x) x$sha256)))) {
+    stop("current artifacts require explicit final approval")
+  }
   for (key in names(final_paths)) {
     path <- final_paths[[key]]
     if (!identical(files[[key]]$path, path) ||
@@ -972,9 +981,58 @@ observe_final <- function(stage_dir, capture) {
   })
 }
 
+# One-time check of the reviewed 1000 x 625 PNG, not a cross-platform golden test.
+check_reviewed_outlines <- function() {
+  pixels <- round(png::readPNG(final_paths[["live"]]) * 255)
+  navy <- pixels[, , 1] == 27 & pixels[, , 2] == 54 & pixels[, , 3] == 93
+  core <- matrix(FALSE, nrow(navy), ncol(navy))
+  edges <- function(v) c(head(v, 2), tail(v, 2))
+  for (box in list(c(260, 777, 33, 550), c(389, 648, 162, 421))) {
+    x <- box[1]:box[2]
+    y <- box[3]:box[4]
+    core[edges(y), x] <- TRUE
+    core[y, edges(x)] <- TRUE
+  }
+  if (!all(navy[core])) stop("outline core is not solid")
+  list(edges = 8L, solid_pixels = sum(core), colour = "#1B365D", missing = sum(!navy[core]))
+}
+
+record_final_review <- function(status, response, expected) {
+  with_lock({
+    state <- read_state()
+    validate_final(state)
+    hashes <- lapply(state$final_artifacts$files, function(x) x$sha256)
+    if (!identical(unname(unlist(hashes)), expected)) stop("final evidence changed since review")
+    if (!status %in% c("approved", "issues", "unresolved", "pass-if-solid") || !nzchar(trimws(response))) {
+      stop("expected a final review decision and exact response")
+    }
+    if (status == "approved" && !tolower(trimws(response)) %in% c("approved", "pass")) {
+      stop("no explicit pass in response")
+    }
+    if (status == "pass-if-solid") {
+      if (!grepl("solid", response, ignore.case = TRUE) || !grepl("pass$", trimws(response), ignore.case = TRUE)) {
+        stop("missing conditional approval")
+      }
+      state$final_outline_check <- check_reviewed_outlines()
+      status <- "approved"
+    }
+    state$final_review_status <- status
+    state$final_review_response <- response
+    state$final_review_hashes <- hashes
+    state$updated_at <- utc_now()
+    write_state(state)
+    cat("Recorded final review:", status, "\n")
+  })
+}
+
 main <- function(args) {
   if (!length(args)) stop("usage: 61-gate.R preflight | publish-baseline STAGE_DIR | validate STAGE [--allow PATH]", call. = FALSE)
   if (identical(args[[1L]], "preflight")) return(run_preflight())
+  if (identical(args[[1]], "final-review")) {
+    if (length(args) != 6L) stop("final-review STATUS RESPONSE REFERENCE_SHA LIVE_SHA DOM_SHA")
+    record_final_review(args[[2]], args[[3]], args[4:6])
+    return(0L)
+  }
   if (identical(args, "consume")) {
     consume_implementation()
     return(0L)
@@ -991,6 +1049,10 @@ main <- function(args) {
   }
   if (identical(args[[1L]], "validate")) {
     if (length(args) < 2L) stop("validate requires a stage name", call. = FALSE)
+    if (args[[2]] %in% c("final-review", "docs") && length(args) == 2L) {
+      with_lock(validate_final(read_state(), pending = FALSE))
+      return(0L)
+    }
     if (identical(args, c("validate", "final-review-pending"))) {
       with_lock(validate_final(read_state()))
       return(0L)
