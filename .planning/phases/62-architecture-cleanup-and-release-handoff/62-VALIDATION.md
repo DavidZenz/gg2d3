@@ -35,7 +35,7 @@ testthat edition 3 (`DESCRIPTION`), devtools, sf, Chromote, pkgdown, gh. No new 
 
 ## Commands
 
-Use fresh output paths. PR is the candidate pull request number; SITE_ROOT is the extracted root containing articles/ from its pkgdown run. C7 requires additional run and SHA checks. C9 is a format check, not proof of readiness.
+Use fresh output paths. PR is the candidate pull request number; SITE_ROOT is the extracted root containing articles/ from its pkgdown run. C7 exit 8 means pending; poll up to 30 minutes and inspect all jobs and checkout SHAs. C9 needs CANDIDATE exported from the live PR head. Its consistency check alone is not proof of readiness.
 
 ```sh
 # Preflight before spatial checks
@@ -53,11 +53,11 @@ rtk Rscript --vanilla tools/inspect-pkgdown-publication.R --site-root docs --req
 # C6
 rtk Rscript --vanilla -e 'd <- jsonlite::read_json("test_output/test-reduction/release-all.json"); stopifnot(d$cases > 0, d$passed > 0, d$failed == 0, d$error == 0, d$skipped == 0)'
 # C7
-rtk gh pr checks "$PR" --watch --fail-fast
+rtk gh pr checks "$PR"
 # C8
 rtk Rscript --vanilla tools/inspect-pkgdown-publication.R --site-root "$SITE_ROOT" --require-rendered-sf true --require-rendered-crosstalk true
 # C9
-rtk rg -n '^Verdict: (READY|BLOCKED)$' .planning/phases/62-architecture-cleanup-and-release-handoff/62-RELEASE-READINESS.md
+rtk Rscript --vanilla -e 'x <- readLines(".planning/phases/62-architecture-cleanup-and-release-handoff/62-RELEASE-READINESS.md"); h <- Sys.getenv("CANDIDATE"); stopifnot(grepl("^[0-9a-f]{40}$", h), paste("Candidate:", h) %in% x, sum(startsWith(x,"Verdict:")) == 1L, "Verdict: READY" %in% x, all(paste(c("Package","Help","BuildCheck","Site","Visual","Matrix","PRSite","PRBrowser","Human"),"PASS") %in% x), !any(startsWith(x,"Blocker:")))'
 # Full package suite
 rtk env PATH="/opt/homebrew/Cellar/r/4.6.2/bin:$PATH" NOT_CRAN=true GG2D3_BROWSER_VISUAL_SMOKE=true GG2D3_BROWSER_VISUAL_CI=true CHROMOTE_CHROME=/Applications/Chromium.app/Contents/MacOS/Chromium Rscript --vanilla -e 'd <- as.data.frame(devtools::test(stop_on_failure = TRUE)); stopifnot(nrow(d) > 0, sum(d$passed) > 0, !any(d$failed > 0), !any(d$error), !any(d$skipped))'
 # Release checks, run after documentation generation and fresh build

@@ -56,6 +56,8 @@ Keep both sf producers. Move only the duplicate accumulation into one internal, 
 
 Local probe: R 4.6.2 in `/opt/homebrew/Cellar/r/4.6.2/bin` (R not on the original PATH), ggplot2 4.0.3, sf 1.1.2, geojsonsf 2.0.5, crosstalk 1.2.2, testthat 3.3.2, devtools 2.5.2, chromote 0.5.1 and pkgdown 2.2.0 load. Pandoc is visible to rmarkdown. Chromium executable exists at `/Applications/Chromium.app/Contents/MacOS/Chromium`. gh is installed. No added dependencies. Availability is not a successful browser launch, spatial exercise, gh login or check. R 4.1 / ggplot2 3.5.0 remains the CI floor; avoid newer syntax.
 
+Planning probe: spatial-preflight.R passed. The unmodified converter produced global [0,0,14,15], A [0,0,3,4], B [10,10,14,15] and NULL for the unused panel. The A/A/B base with an unsupported collection at row 2 retained rows 1 and 3. Point annotations with fun.geometry = identity avoid two new longitude/latitude warnings and preserve these bounds. The installed sf startup message reports compiled GEOS 3.14.1 versus runtime 3.15.1; record this host distinction separately and investigate if checks are affected. These probes are not release evidence.
+
 ## Architecture Patterns
 
 - `R/as_d3_ir.R:68-104` repeats the same guard, single sfc batch append and keyed panel concatenation inside lapply. Return the updated coordinate list and panel list from a pure helper in `R/sf_utils.R`. Only the caller rebinds enclosing state. Preserve each layer as the return value.

@@ -205,12 +205,19 @@ Plans:
   3. Private ggplot2 compatibility risks are re-audited and documented as known fragility or resolved regression risk.
   4. Final release-readiness evidence includes package tests, generated help, pkgdown artifact inspection, browser visual evidence, package check, and residual-risk handoff.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 Plans:
+**Wave 1**
+- [ ] 62-01-PLAN.md - Characterize mixed sf panels and extract shared geometry accumulation.
 
-- [ ] 62-01-PLAN.md — Extract one high-risk IR/sf helper boundary with characterization tests.
-- [ ] 62-02-PLAN.md — Re-audit renderer/interactivity and ggplot2 compatibility contracts.
-- [ ] 62-03-PLAN.md — Assemble final v1.15 release-readiness evidence and handoff.
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 62-02-PLAN.md - Verify interactions and audit ggplot2 compatibility risks.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 62-03-PLAN.md - Isolate pkgdown artifact inspection, update NEWS and rehearse local release checks.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 62-04-PLAN.md - Validate the frozen candidate by PR, review the generated site and report readiness.
 
 ## Progress
 
@@ -228,7 +235,7 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
 | 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 8/8 | Complete    | 2026-12-21 |
-| 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
+| 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/4 | Not started | - |
 
 ## Archived Milestones
 
