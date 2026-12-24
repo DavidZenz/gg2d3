@@ -214,7 +214,7 @@ Plans:
 - [x] 62-02-PLAN.md - Verify interactions and audit ggplot2 compatibility risks.
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 62-03-PLAN.md - Isolate pkgdown artifact inspection, update NEWS and rehearse local release checks.
+- [x] 62-03-PLAN.md - Isolate pkgdown artifact inspection, update NEWS and rehearse local release checks.
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 62-04-PLAN.md - Validate the frozen candidate by PR, review the generated site and report readiness.
@@ -235,7 +235,7 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
 | 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 8/8 | Complete    | 2026-12-21 |
-| 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 2/4 | In Progress | - |
+| 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 3/4 | In Progress | - |
 
 ## Archived Milestones
 
