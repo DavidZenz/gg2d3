@@ -50,3 +50,28 @@ test_that("mixed sf layers preserve accepted geometry order and panel bounds", {
   expect_equal(ir$panels[[2]]$sf_bbox, c(10, 10, 14, 15))
   expect_null(ir$panels[[3]]$sf_bbox)
 })
+
+test_that("sf collection keeps layer batches and appends by panel key, not position", {
+  points <- sf::st_sfc(sf::st_point(c(1, 2)), sf::st_point(c(3, 4)),
+                       sf::st_point(c(5, 6)), sf::st_point(c(7, 8)), crs = 4326)
+  first <- list(coord_geometry = points[1:2],
+                panel_geometries = list("7" = points[1], "2" = points[2]))
+  second <- list(coord_geometry = points[3:4],
+                 panel_geometries = list("2" = points[3], "7" = points[4]))
+  prior <- gg2d3_collect_sf_geometry(list(), list(), first)
+  result <- gg2d3_collect_sf_geometry(prior$coord, prior$panels, second)
+
+  expect_identical(prior$panels, first$panel_geometries)
+  expect_identical(prior$coord, list(points[1:2]))
+  expect_identical(result$coord, list(points[1:2], points[3:4]))
+  expect_identical(names(result$panels), c("7", "2"))
+  for (panel in result$panels) {
+    expect_s3_class(panel, "sfc")
+    expect_equal(sf::st_crs(panel), sf::st_crs(points))
+  }
+  expect_equal(sf::st_as_text(result$panels[["7"]]), sf::st_as_text(points[c(1, 4)]))
+  expect_equal(sf::st_as_text(result$panels[["2"]]), sf::st_as_text(points[2:3]))
+
+  empty <- list(coord_geometry = points[0], panel_geometries = list())
+  expect_identical(gg2d3_collect_sf_geometry(result$coord, result$panels, empty), result)
+})
