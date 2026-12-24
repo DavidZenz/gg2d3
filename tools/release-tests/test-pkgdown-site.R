@@ -108,3 +108,34 @@ test_that("publication site-root paths take precedence over local docs", {
     "rendered"
   )
 })
+
+test_that("publication CLI checks only the requested site, even beside complete docs", {
+  pkgdown_site_skip_if_generated_docs_unavailable()
+  script <- normalizePath(pkgdown_site_resolve_path("tools/inspect-pkgdown-publication.R"))
+  article <- normalizePath(pkgdown_site_resolve_path("docs/articles/gg2d3.html"))
+  inspect <- function(site_root) {
+    log <- tempfile("pkgdown-inspection-")
+    status <- system2(
+      file.path(R.home("bin"), "Rscript"),
+      c(
+        "--vanilla", shQuote(script), "--site-root", shQuote(site_root),
+        "--require-rendered-sf", if (pkgdown_site_spatial_loadable()) "true" else "false",
+        "--require-rendered-crosstalk", if (pkgdown_site_crosstalk_loadable()) "true" else "false"
+      ),
+      stdout = log, stderr = log
+    )
+    list(status = status, output = paste(readLines(log, warn = FALSE), collapse = "\n"))
+  }
+
+  complete <- inspect(dirname(dirname(article)))
+  expect_equal(complete$status, 0L, info = complete$output)
+  expect_match(complete$output, "Pkgdown publication inspection passed", fixed = TRUE)
+
+  partial <- tempfile("partial site ")
+  dir.create(file.path(partial, "articles"), recursive = TRUE)
+  expect_true(file.copy(article, file.path(partial, "articles")))
+  incomplete <- inspect(partial)
+  expect_false(incomplete$status == 0L)
+  expect_match(incomplete$output, "Cannot find generated pkgdown path: docs/articles/gg2d3.md",
+               fixed = TRUE)
+})
