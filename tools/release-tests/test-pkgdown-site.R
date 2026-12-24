@@ -18,6 +18,10 @@ test_that("maintainer diagnostics are not published as a pkgdown article", {
     pkgdown_site_has_path("docs/articles/d3-drawing-diagnostics.html"),
     info = "Maintainer diagnostics should remain outside the public pkgdown articles"
   )
+  pkgdown_site_expect_text_contains(
+    "docs/index.html",
+    'href="https://github.com/DavidZenz/gg2d3/blob/master/vignettes/d3-drawing-diagnostics.md"'
+  )
 })
 
 test_that("generated pkgdown article embeds gg2d3 widget dependencies", {

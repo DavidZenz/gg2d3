@@ -56,8 +56,8 @@ clone.
   named visual DOM region and live-payload checks, plus a D-05 full-page
   PNG and JSON artifacts under `test_output/pkgdown-visual/`; see the
   visual maintainer runbook
-  [d3-drawing-diagnostics.md](vignettes/d3-drawing-diagnostics.md) for
-  local/CI visual commands and skip interpretation.
+  [d3-drawing-diagnostics.md](https://github.com/DavidZenz/gg2d3/blob/master/vignettes/d3-drawing-diagnostics.md)
+  for local/CI visual commands and skip interpretation.
 
 ## Features
 
