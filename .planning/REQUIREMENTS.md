@@ -25,7 +25,7 @@
 
 ### Architecture Cleanup
 
-- [ ] **ARCH-01**: One additional high-risk `as_d3_ir()` or sf/source-data responsibility is extracted behind focused helpers with characterization tests.
+- [x] **ARCH-01**: One additional high-risk `as_d3_ir()` or sf/source-data responsibility is extracted behind focused helpers with characterization tests.
 - [ ] **ARCH-02**: Renderer/interactivity contract tests cover any new or changed helper boundaries, selector behavior, and public payload shape.
 - [ ] **ARCH-03**: Private ggplot2 compatibility risks and helper boundaries are re-audited so release notes can distinguish known fragility from new regressions.
 
@@ -80,7 +80,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEOM-01 | Phase 61 | Complete |
 | GEOM-02 | Phase 61 | Complete |
 | GEOM-03 | Phase 61 | Complete |
-| ARCH-01 | Phase 62 | Pending |
+| ARCH-01 | Phase 62 | Complete |
 | ARCH-02 | Phase 62 | Pending |
 | ARCH-03 | Phase 62 | Pending |
 | AUD-01 | Phase 60.3 | Complete |
