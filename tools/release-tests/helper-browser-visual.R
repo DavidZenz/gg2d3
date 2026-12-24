@@ -402,11 +402,17 @@ write_browser_visual_index <- function(rows, metadata = browser_visual_report_me
 capture_browser_full_page <- function(session, filename) {
   metrics <- session$Page$getLayoutMetrics()
   size <- metrics$cssContentSize %||% metrics$contentSize
+  # Chromium can repeat the first 16384 pixels on tall pages. Scale the
+  # capture surface, not the viewport, so the article keeps its layout.
+  width <- ceiling(size$width)
+  height <- ceiling(size$height)
+  pixel_ratio <- eval_js_value(session, "window.devicePixelRatio || 1")
+  scale <- min(1, 16000 / (max(width, height) * pixel_ratio))
+  clip <- list(x = 0, y = 0, width = width, height = height, scale = scale)
   capture <- session$Page$captureScreenshot(
     format = "png", fromSurface = TRUE, captureBeyondViewport = TRUE,
-    clip = list(x = 0, y = 0, width = ceiling(size$width),
-                height = ceiling(size$height), scale = 1)
+    clip = clip
   )
   writeBin(jsonlite::base64_dec(capture$data), filename)
-  invisible(filename)
+  invisible(clip)
 }
