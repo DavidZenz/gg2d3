@@ -3,16 +3,16 @@
   "candidate": "ordinary_geom_polygon_single_interior_ring",
   "browser_host_status": "available",
   "browser_evidence": "observed",
-  "classification": "pending_human_review",
+  "classification": "bounded_fix",
   "observed_launch_error": null,
-  "initial_review_status": "pending",
-  "initial_review_response": null,
-  "implementation_gate": "closed",
-  "final_browser_status": "not_run",
-  "final_review_status": "not_started",
-  "final_review_response": null,
-  "final_validation_status": "not_run",
-  "closeout_gate": "blocked",
+  "initial_review_status": "mismatch",
+  "initial_review_response": "mismatch: there's a diagonal line in the left corner through the object",
+  "implementation_gate": "consumed",
+  "final_browser_status": "passed",
+  "final_review_status": "approved",
+  "final_review_response": "issue: I'm not 100% sure if the outlines are clean and solid? can you check? if it is, pass",
+  "final_validation_status": "passed",
+  "closeout_gate": "open",
   "protected_baseline": {
     "captured_at": "2026-12-14T14:03:34Z",
     "entries": [
@@ -3794,10 +3794,32 @@
   },
   "protected_baseline_verified": true,
   "protected_changes": [
+    "inst/htmlwidgets/gg2d3.js",
+    "inst/htmlwidgets/modules/geom-registry.js",
+    "inst/htmlwidgets/modules/geoms/polygon.js",
+    "inst/htmlwidgets/modules/layout.js",
+    "man/gg2d3.Rd",
+    "R/gg2d3.R",
+    "R/ir_layer_helpers.R",
+    "README.md",
+    "README.Rmd",
+    "tests/testthat/Rplots.pdf",
+    "tests/testthat/test-polygon-browser.R",
+    "tests/testthat/test-polygon-ir.R",
+    "tests/testthat/test-renderer-wiring-contracts.R",
+    "vignettes/d3-drawing-diagnostics.md",
+    "vignettes/gg2d3.Rmd",
     "test_output/browser-polygon/phase61-donut-baseline-live-dom.json",
     "test_output/browser-polygon/phase61-donut-baseline-live.png",
     "test_output/browser-polygon/phase61-donut-baseline-reference.png",
-    "tests/testthat/helper-browser-polygon.R"
+    "test_output/browser-polygon/phase61-donut-final-live-dom.json",
+    "test_output/browser-polygon/phase61-donut-final-live.png",
+    "test_output/browser-polygon/phase61-donut-final-reference.png",
+    "tests/testthat/helper-browser-polygon.R",
+    "tests/testthat/test-axis-label-budget-browser.R",
+    "tests/testthat/test-polygon-interactivity.R",
+    "tests/testthat/test-polygon-renderer.R",
+    "tests/testthat/test-zoom-path-datum.R"
   ],
   "evidence_diagnostic": null,
   "baseline_artifacts": {
@@ -3825,6 +3847,163 @@
       }
     }
   },
-  "final_artifacts": null,
-  "updated_at": "2026-12-14T14:29:59Z"
+  "final_artifacts": {
+    "fixture_fingerprint": "f6d9b1fef41c13aa020b4b6ef2bf64b104621048740f2a27390a0315583c72a4",
+    "captured_at": "2026-12-18T15:15:12Z",
+    "files": {
+      "reference": {
+        "path": "test_output/browser-polygon/phase61-donut-final-reference.png",
+        "bytes": 3794,
+        "sha256": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+        "width": 1000,
+        "height": 625
+      },
+      "live": {
+        "path": "test_output/browser-polygon/phase61-donut-final-live.png",
+        "bytes": 3828,
+        "sha256": "5a2d753e5112ef722d9fdb01878fa2572dc32a08723d983763a24f6e3a3f2a8a",
+        "width": 1000,
+        "height": 625
+      },
+      "dom": {
+        "path": "test_output/browser-polygon/phase61-donut-final-live-dom.json",
+        "bytes": 10066,
+        "sha256": "77511e761028b5f9ee394fae868150e94203acac7b592db9a9fc8155fba29c3f"
+      }
+    },
+    "checks": {
+      "polygon-ir": {
+        "passed": 69,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "polygon-renderer": {
+        "passed": 12,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "zoom-path-datum": {
+        "passed": 4,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "polygon-interactivity": {
+        "passed": 4,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "renderer-wiring-contracts": {
+        "passed": 8,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "polygon-browser": {
+        "passed": 14,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      },
+      "cartesian-browser": {
+        "passed": 33,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "warning": 0
+      }
+    }
+  },
+  "updated_at": "2026-12-21T08:26:00Z",
+  "initial_review": {
+    "boundary": "polygon",
+    "hashes": {
+      "reference": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+      "live": "ca21e1065bc2fd3bd504a1a426296f6603b10a18774360ff6d988bdb3c967027",
+      "dom": "735e4922885ac5fe946c9fa02b9c320fcf0785cbcfb020e2fbd4fd366836682f"
+    },
+    "fixture": "05f85399995399eb2eef3213225ee65f1946131557e427b622996c4b308d0b0a"
+  },
+  "implementation_sources": {
+    "R/ir_layer_helpers.R": "1226d2ce3b7841b4c72d68fd3a24901a722c609139be2cd54906b49a84579646",
+    "inst/htmlwidgets/modules/geoms/polygon.js": "4ef91ec9ab3f06e25129909262b989f5117c63d297c50e0b516005ecb0ab717d",
+    "inst/htmlwidgets/modules/geom-registry.js": "55dedaf825c10adec594cbe86eeac6e03c7de8c2c7c5f394ee5d7736d4d37016",
+    "tests/testthat/test-polygon-renderer.R": "62411f95f44d52e6ee6a3e10eb0ac44768adb5a2c6580f681572b82a6b8ae847",
+    "tests/testthat/test-zoom-path-datum.R": "ab96a3dcdca6a51f62a4862b5f7eff78b8b697d9b05b3d40b7aa6daa14d96c18",
+    "tests/testthat/test-polygon-interactivity.R": "5b27033e3a06fa2e476ec19a60ef249b75f321492cbe2fc6ee4413df96d3eef0",
+    "tests/testthat/test-renderer-wiring-contracts.R": "f692cdb0a1318bb0a6171421a66b4d557fb12c9105397719879beefc29a5030f",
+    "tests/testthat/helper-browser-polygon.R": "05f85399995399eb2eef3213225ee65f1946131557e427b622996c4b308d0b0a"
+  },
+  "implementation_checks": {
+    "polygon-ir": {
+      "passed": 69,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "polygon-renderer": {
+      "passed": 12,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "zoom-path-datum": {
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "polygon-interactivity": {
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "renderer-wiring-contracts": {
+      "passed": 8,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    }
+  },
+  "final_outline_check": {
+    "edges": 8,
+    "solid_pixels": 6192,
+    "colour": "#1B365D",
+    "missing": 0
+  },
+  "final_review_hashes": {
+    "reference": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564",
+    "live": "5a2d753e5112ef722d9fdb01878fa2572dc32a08723d983763a24f6e3a3f2a8a",
+    "dom": "77511e761028b5f9ee394fae868150e94203acac7b592db9a9fc8155fba29c3f"
+  },
+  "documentation_hashes": {
+    "README.Rmd": "60bc933e05c972e1794d47b8acd75cef3dd58fd08905b9e4427f951ad1831ba7",
+    "README.md": "87452d9068a3d1f8ffdc6b027ced774a822bebf04708c99ac6ce84907d7375e3",
+    "R/gg2d3.R": "5628855c061b72d61e63f0fd630069447e8afb5f499078f72d0d01326b32f993",
+    "man/gg2d3.Rd": "bcc35726fb95865fde09055eb440f013af1fcea88ec5b38df8e10e16d38a61c4",
+    "vignettes/gg2d3.Rmd": "7fe580a142ae3615ffdab97970357058729b61875abe8fd62ac4e509d3f52fd3",
+    "vignettes/d3-drawing-diagnostics.md": "e56026dac56957d6dbcc8b2a5d2ac28fedd057761562f75a6dca88a6582c9aa0"
+  },
+  "full_suite": {
+    "passed": 1054,
+    "failed": 0,
+    "error": 0,
+    "warning": 21,
+    "skipped": 0
+  }
 }

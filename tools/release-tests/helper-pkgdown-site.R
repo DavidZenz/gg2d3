@@ -50,21 +50,12 @@ pkgdown_site_publication_path <- function(path, site_root = NULL) {
 }
 
 pkgdown_site_resolve_path <- function(path, root = ".", site_root = NULL) {
-  publication_path <- pkgdown_site_publication_path(path, site_root = site_root)
-  site_candidates <- character()
-  if (!is.null(site_root)) {
-    site_candidates <- c(
-      file.path(site_root, publication_path),
-      file.path(root, site_root, publication_path),
-      file.path("..", "..", site_root, publication_path)
-    )
+  candidates <- if (is.null(site_root)) {
+    c(file.path(root, path), path, file.path("..", "..", path))
+  } else {
+    # A partial download must not borrow missing files from local docs.
+    file.path(site_root, pkgdown_site_publication_path(path, site_root))
   }
-  candidates <- c(
-    site_candidates,
-    file.path(root, path),
-    path,
-    file.path("..", "..", path)
-  )
   resolved <- candidates[file.exists(candidates) | dir.exists(candidates)][1]
   if (is.na(resolved)) {
     stop("Cannot find generated pkgdown path: ", path, call. = FALSE)

@@ -39,7 +39,7 @@
 - [x] **Phase 60.4: Versioned IR And Scale Correctness** - Audit remediation.
 - [x] **Phase 60.5: Panel Scales And Guide Identity** - Audit remediation.
 - [x] **Phase 60.6: Audit Release Evidence** - Audit remediation.
-- [ ] **Phase 61: Bounded Geometry Polish Tranche** - Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly.
+- [x] **Phase 61: Bounded Geometry Polish Tranche** - Select and close evidence-backed geometry polish gaps without expanding the public support contract too broadly. (completed 2026-12-21)
 - [ ] **Phase 62: Architecture Cleanup And Release Handoff** - Extract one more high-risk helper boundary, re-audit contracts, and assemble final v1.15 release evidence.
 
 ## Phase Details
@@ -167,7 +167,7 @@ Plans:
   3. Affected geoms preserve tooltip, hover, brush, Crosstalk, facet, and update-path contracts.
   4. README/vignettes/diagnostics/help text name the shipped polish and adjacent non-goals accurately.
 
-**Plans**: 8 plans
+**Plans**: 8/8 plans complete
 Plans:
 **Wave 1**
 - [x] 61-01-PLAN.md — Prove or recover a browser-capable host before any protected Phase 61 edit.
@@ -176,22 +176,22 @@ Plans:
 - [x] 61-02-PLAN.md — Capture the exact donut through ggplot2 reference, built rows, IR, and live SVG.
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 61-03-PLAN.md — Record the blocking-human comparison and derive one strict classification branch.
+- [x] 61-03-PLAN.md — Record the blocking-human comparison and derive one strict classification branch.
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 61-04-PLAN.md — Conditionally carry subgroup/rule through polygon IR and initial rendering.
+- [x] 61-04-PLAN.md — Conditionally carry subgroup/rule through polygon IR and initial rendering.
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 61-05-PLAN.md — Preserve polygon update and interaction contracts and complete the selected branch.
+- [x] 61-05-PLAN.md — Preserve polygon update and interaction contracts and complete the selected branch.
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 61-06-PLAN.md — Run strict focused regressions and publish fresh final browser evidence.
+- [x] 61-06-PLAN.md — Run strict focused regressions and publish fresh final browser evidence.
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
+- [x] 61-07-PLAN.md — Require final human approval against current post-branch artifacts.
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
+- [x] 61-08-PLAN.md — Align targeted docs and run the final-only suite/docs/browser-freshness bundle.
 
 ### Phase 62: Architecture Cleanup And Release Handoff
 
@@ -205,12 +205,19 @@ Plans:
   3. Private ggplot2 compatibility risks are re-audited and documented as known fragility or resolved regression risk.
   4. Final release-readiness evidence includes package tests, generated help, pkgdown artifact inspection, browser visual evidence, package check, and residual-risk handoff.
 
-**Plans**: 3 plans
+**Plans**: 4 plans
 Plans:
+**Wave 1**
+- [x] 62-01-PLAN.md - Characterize mixed sf panels and extract shared geometry accumulation.
 
-- [ ] 62-01-PLAN.md — Extract one high-risk IR/sf helper boundary with characterization tests.
-- [ ] 62-02-PLAN.md — Re-audit renderer/interactivity and ggplot2 compatibility contracts.
-- [ ] 62-03-PLAN.md — Assemble final v1.15 release-readiness evidence and handoff.
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 62-02-PLAN.md - Verify interactions and audit ggplot2 compatibility risks.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 62-03-PLAN.md - Isolate pkgdown artifact inspection, update NEWS and rehearse local release checks.
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 62-04-PLAN.md - Validate the frozen candidate by PR, review the generated site and report readiness.
 
 ## Progress
 
@@ -227,8 +234,8 @@ Phases execute in numeric order: 59 → 60 → 60.1 → 60.2 → 60.3 → 60.4 �
 | 60.4. Versioned IR And Scale Correctness | AUD-03, AUD-04, AUD-11 | 1/1 | Complete | 2026-10-26 |
 | 60.5. Panel Scales And Guide Identity | AUD-05, AUD-09 | 1/1 | Complete | 2026-10-26 |
 | 60.6. Audit Release Evidence | AUD-DOC | 1/1 | Complete | 2026-10-26 |
-| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 2/8 | In Progress | - |
-| 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 0/3 | Not started | - |
+| 61. Bounded Geometry Polish Tranche | GEOM-01, GEOM-02, GEOM-03 | 8/8 | Complete    | 2026-12-21 |
+| 62. Architecture Cleanup And Release Handoff | REL-03, ARCH-01, ARCH-02, ARCH-03 | 3/4 | In Progress | - |
 
 ## Archived Milestones
 

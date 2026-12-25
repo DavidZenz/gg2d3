@@ -19,15 +19,15 @@
 
 ### Geometry Polish
 
-- [ ] **GEOM-01**: At least one deferred geometry gap is selected through source-backed classification and closed with implementation, explicit non-goal documentation, or a verified non-issue outcome.
-- [ ] **GEOM-02**: Geometry polish changes preserve existing tooltip, hover, brush, Crosstalk, facet, and update-path contracts for affected geoms.
-- [ ] **GEOM-03**: Public documentation names the shipped geometry polish and adjacent non-goals without implying broad GIS topology repair, ggrepel, rich text, or basemap support.
+- [x] **GEOM-01**: At least one deferred geometry gap is selected through source-backed classification and closed with implementation, explicit non-goal documentation, or a verified non-issue outcome.
+- [x] **GEOM-02**: Geometry polish changes preserve existing tooltip, hover, brush, Crosstalk, facet, and update-path contracts for affected geoms.
+- [x] **GEOM-03**: Public documentation names the shipped geometry polish and adjacent non-goals without implying broad GIS topology repair, ggrepel, rich text, or basemap support.
 
 ### Architecture Cleanup
 
-- [ ] **ARCH-01**: One additional high-risk `as_d3_ir()` or sf/source-data responsibility is extracted behind focused helpers with characterization tests.
-- [ ] **ARCH-02**: Renderer/interactivity contract tests cover any new or changed helper boundaries, selector behavior, and public payload shape.
-- [ ] **ARCH-03**: Private ggplot2 compatibility risks and helper boundaries are re-audited so release notes can distinguish known fragility from new regressions.
+- [x] **ARCH-01**: One additional high-risk `as_d3_ir()` or sf/source-data responsibility is extracted behind focused helpers with characterization tests.
+- [x] **ARCH-02**: Renderer/interactivity contract tests cover any new or changed helper boundaries, selector behavior, and public payload shape.
+- [x] **ARCH-03**: Private ggplot2 compatibility risks and helper boundaries are re-audited so release notes can distinguish known fragility from new regressions.
 
 ## Audit Remediation Requirements (2026-10-26)
 
@@ -77,12 +77,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIS-01 | Phase 60 | Complete |
 | VIS-02 | Phase 60 | Complete |
 | VIS-03 | Phase 60 | Complete |
-| GEOM-01 | Phase 61 | Pending |
-| GEOM-02 | Phase 61 | Pending |
-| GEOM-03 | Phase 61 | Pending |
-| ARCH-01 | Phase 62 | Pending |
-| ARCH-02 | Phase 62 | Pending |
-| ARCH-03 | Phase 62 | Pending |
+| GEOM-01 | Phase 61 | Complete |
+| GEOM-02 | Phase 61 | Complete |
+| GEOM-03 | Phase 61 | Complete |
+| ARCH-01 | Phase 62 | Complete |
+| ARCH-02 | Phase 62 | Complete |
+| ARCH-03 | Phase 62 | Complete |
 | AUD-01 | Phase 60.3 | Complete |
 | AUD-02 | Phase 60.2 | Complete |
 | AUD-03 | Phase 60.4 | Complete |

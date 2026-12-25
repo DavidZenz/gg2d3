@@ -56,8 +56,8 @@ clone.
   named visual DOM region and live-payload checks, plus a D-05 full-page
   PNG and JSON artifacts under `test_output/pkgdown-visual/`; see the
   visual maintainer runbook
-  [d3-drawing-diagnostics.md](vignettes/d3-drawing-diagnostics.md) for
-  local/CI visual commands and skip interpretation.
+  [d3-drawing-diagnostics.md](https://github.com/DavidZenz/gg2d3/blob/master/vignettes/d3-drawing-diagnostics.md)
+  for local/CI visual commands and skip interpretation.
 
 ## Features
 
@@ -77,6 +77,12 @@ contract covers core fill/stroke/alpha/linewidth/linetype styling,
 facets, zoom/update behavior, and the existing tooltip, hover, brush,
 handler, and linked-view hooks. Brush selection is path-bounds based and
 callback payloads use sanitized representative source rows.
+
+For a polygon with one hole, use one `group` and give the outer and
+inner rings distinct `subgroup` values (for example, `"outer"` and
+`"inner"`). gg2d3 closes each ring separately in one SVG path, so no
+stroke connects the rings. The ggplot2 rules `"evenodd"` and `"winding"`
+map to SVG `evenodd` and `nonzero`, respectively.
 
 `geom_rect()` and `geom_tile()` support distinguishes scale-limit
 censoring from `coord_cartesian()` panel clipping: scale limits can
@@ -107,11 +113,10 @@ and empty panels, projected anchor placement, sanitized interactivity
 payloads, and zoom suppression.
 
 These support claims are intentionally scoped. gg2d3 does not claim
-complete ggplot2 parity for polygon topology/hole repair beyond grouped
-closed paths, ordinary polygon `subgroup` / `rule` compound-path
-rendering, tile basemaps, slippy controls, JavaScript-side CRS
-reprojection, repelled label placement, rich text, or path-following
-annotation placement.
+complete ggplot2 parity for arbitrary polygon topology or hole repair,
+tile basemaps, slippy controls, JavaScript-side CRS reprojection,
+repelled label placement, rich text, or path-following annotation
+placement.
 
 ### Scales & Coordinates
 

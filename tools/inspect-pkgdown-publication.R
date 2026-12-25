@@ -31,7 +31,7 @@ find_project_root <- function(path = getwd()) {
   current <- normalizePath(path, mustWork = TRUE)
   repeat {
     if (file.exists(file.path(current, "DESCRIPTION")) &&
-        file.exists(file.path(current, "tests", "testthat", "helper-pkgdown-site.R"))) {
+        file.exists(file.path(current, "tools", "release-tests", "helper-pkgdown-site.R"))) {
       return(current)
     }
     parent <- dirname(current)
@@ -71,12 +71,12 @@ if (!require_rendered_crosstalk_input %in% valid_require_rendered_crosstalk) {
   )
 }
 
+site_root <- normalizePath(site_root_input, mustWork = TRUE)
 root <- find_project_root()
 setwd(root)
 
-source(file.path(root, "tests", "testthat", "helper-pkgdown-site.R"))
+source(file.path(root, "tools", "release-tests", "helper-pkgdown-site.R"))
 
-site_root <- normalizePath(site_root_input, mustWork = TRUE)
 require_rendered_sf <- if (identical(require_rendered_sf_input, "auto")) {
   pkgdown_site_spatial_loadable()
 } else {

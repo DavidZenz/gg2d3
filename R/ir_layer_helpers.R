@@ -14,10 +14,10 @@ gg2d3_ir_map_discrete <- function(values, scale_obj) {
 }
 
 
-gg2d3_ir_layer_keep_aes <- function() {
+gg2d3_ir_layer_keep_aes <- function(geom = NULL) {
   c(
     "PANEL", "x", "y", "xend", "yend", "xmin", "xmax", "ymin", "ymax",
-    "colour", "fill", "size", "alpha", "group", "label",
+    "colour", "fill", "size", "alpha", "group", if (identical(geom, "polygon")) "subgroup", "label",
     "hjust", "vjust", "angle", "family",
     "stroke", "shape", "linewidth", "linetype", "lineend",
     "slope", "intercept", "xintercept", "yintercept",
@@ -206,7 +206,9 @@ gg2d3_ir_var_names <- function(plot_mapping, layer_mapping) {
 gg2d3_ir_layer_params <- function(layer_obj, gcl) {
   params <- layer_obj$aes_params
 
-  if (gcl == "GeomRug") {
+  if (gcl == "GeomPolygon") {
+    params$rule <- layer_obj$geom_params$rule
+  } else if (gcl == "GeomRug") {
     params$sides <- layer_obj$geom_params$sides
   } else if (gcl == "GeomDotplot") {
     params$method <- layer_obj$geom_params$method
@@ -263,7 +265,7 @@ gg2d3_ir_layer_source_data <- function(plot_data, layer_obj) {
 gg2d3_ir_non_sf_layer <- function(gname, df, aes, params, var_names) {
   list(
     geom = gname,
-    data = gg2d3_ir_layer_rows(df),
+    data = gg2d3_ir_layer_rows(df, gg2d3_ir_layer_keep_aes(gname)),
     aes = aes,
     params = params,
     var_names = var_names

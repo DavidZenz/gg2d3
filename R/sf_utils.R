@@ -380,6 +380,20 @@ sf_annotation_layer_ir_payload <- function(df, aes, params, var_names, annotatio
 }
 
 
+gg2d3_collect_sf_geometry <- function(coord, panels, payload) {
+  if (length(payload$coord_geometry) > 0L) {
+    # Keep one sfc batch per layer for plot bounds, but combine rows within each panel.
+    coord[[length(coord) + 1L]] <- payload$coord_geometry
+    for (key in names(payload$panel_geometries)) {
+      existing <- panels[[key]]
+      incoming <- payload$panel_geometries[[key]]
+      panels[[key]] <- if (is.null(existing)) incoming else c(existing, incoming)
+    }
+  }
+  list(coord = coord, panels = panels)
+}
+
+
 attach_sf_panel_bboxes <- function(panels, sf_panel_geometries) {
   lapply(panels, function(panel) {
     panel_id <- if (!is.null(panel$PANEL)) panel$PANEL else 1L

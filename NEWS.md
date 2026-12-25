@@ -1,5 +1,9 @@
 # gg2d3 (development version)
 
+## Polygons and interactive examples
+* Draw an ordinary `geom_polygon()` with one hole by mapping both rings to the same `group` and giving each ring its own `subgroup`. The outlines close separately, with no diagonal between them, and both rings act as one interactive shape.
+* The main article shows how to draw the hole, inspect county names and numeric areas on an interactive `geom_sf()` map, and brush linked iris plots with Crosstalk.
+
 ## Rendering and interaction corrections
 * Preserve ggplot2 discrete expansion and panel positions, and render flipped reference lines using the physical panel axes.
 * Keep Crosstalk source identities through row-preserving layers and use each layer's tooltip mappings. Aggregated marks with no unambiguous source rows remain unlinked.

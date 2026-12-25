@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "mode": "final",
+  "fixture_fingerprint": "f6d9b1fef41c13aa020b4b6ef2bf64b104621048740f2a27390a0315583c72a4",
+  "fixture": {
+    "row_count": 10,
+    "expected_subgroups": ["outer", "outer", "outer", "outer", "outer", "inner", "inner", "inner", "inner", "inner"],
+    "rule": "evenodd"
+  },
+  "ggplot2": {
+    "built_rows": [
+      {
+        "x": 0,
+        "y": 0,
+        "group": 1,
+        "subgroup": "outer",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "group": 1,
+        "subgroup": "outer",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "group": 1,
+        "subgroup": "outer",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "group": 1,
+        "subgroup": "outer",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "group": 1,
+        "subgroup": "outer",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "group": 1,
+        "subgroup": "inner",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "group": 1,
+        "subgroup": "inner",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "group": 1,
+        "subgroup": "inner",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "group": 1,
+        "subgroup": "inner",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "group": 1,
+        "subgroup": "inner",
+        "PANEL": "1",
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "linewidth": 1,
+        "linetype": 1,
+        "alpha": null
+      }
+    ],
+    "rule": "evenodd"
+  },
+  "gg2d3_ir": {
+    "geom": "polygon",
+    "rows": [
+      {
+        "PANEL": 1,
+        "x": 0,
+        "y": 0,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "outer",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 4,
+        "y": 0,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "outer",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 4,
+        "y": 4,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "outer",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 0,
+        "y": 4,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "outer",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 0,
+        "y": 0,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "outer",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 1,
+        "y": 1,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "inner",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 1,
+        "y": 3,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "inner",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 3,
+        "y": 3,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "inner",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 3,
+        "y": 1,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "inner",
+        "linewidth": 1,
+        "linetype": 1
+      },
+      {
+        "PANEL": 1,
+        "x": 1,
+        "y": 1,
+        "colour": "#1B365D",
+        "fill": "#79A7D3",
+        "alpha": null,
+        "group": 1,
+        "subgroup": "inner",
+        "linewidth": 1,
+        "linetype": 1
+      }
+    ],
+    "params": {
+      "fill": "#79A7D3",
+      "colour": "#1B365D",
+      "linewidth": 1,
+      "rule": "evenodd"
+    }
+  },
+  "live_svg": {
+    "pathCount": 1,
+    "svg": {
+      "width": "1000",
+      "height": "625",
+      "viewBox": null,
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 1000,
+        "height": 625,
+        "top": 40,
+        "right": 1040,
+        "bottom": 665,
+        "left": 40
+      }
+    },
+    "paths": [
+      {
+        "d": "M25.775,541.278L541.278,541.278L541.278,25.775L25.775,25.775L25.775,541.278ZM154.651,412.402L154.651,154.651L412.402,154.651L412.402,412.402L154.651,412.402Z",
+        "fill": "#79A7D3",
+        "stroke": "#1B365D",
+        "strokeWidth": "2.8452755905511813",
+        "fillRule": "evenodd",
+        "computedFillRule": "evenodd",
+        "clipPath": null,
+        "className": "geom-polygon"
+      }
+    ],
+    "browser_logs": [],
+    "subpaths": 2
+  },
+  "artifacts": {
+    "reference": {
+      "path": "phase61-donut-final-reference.png",
+      "width": 1000,
+      "height": 625,
+      "bytes": 3794,
+      "sha256": "10c4c6a7ccc3a057d2d1c6d136280e3232e713dfd9cc2cea9caca205cb6dd564"
+    },
+    "live": {
+      "path": "phase61-donut-final-live.png",
+      "width": 1000,
+      "height": 625,
+      "bytes": 3828,
+      "sha256": "5a2d753e5112ef722d9fdb01878fa2572dc32a08723d983763a24f6e3a3f2a8a"
+    }
+  },
+  "source_hashes": {
+    "R/ir_layer_helpers.R": "1226d2ce3b7841b4c72d68fd3a24901a722c609139be2cd54906b49a84579646",
+    "inst/htmlwidgets/modules/geoms/polygon.js": "4ef91ec9ab3f06e25129909262b989f5117c63d297c50e0b516005ecb0ab717d",
+    "inst/htmlwidgets/modules/geom-registry.js": "55dedaf825c10adec594cbe86eeac6e03c7de8c2c7c5f394ee5d7736d4d37016",
+    "tests/testthat/helper-browser-polygon.R": "05f85399995399eb2eef3213225ee65f1946131557e427b622996c4b308d0b0a",
+    "tests/testthat/test-polygon-ir.R": "365bd37871446ae92458be97a3332e2da4efa3004525583562dd9e4ce5763eec",
+    "tests/testthat/test-polygon-renderer.R": "62411f95f44d52e6ee6a3e10eb0ac44768adb5a2c6580f681572b82a6b8ae847",
+    "tests/testthat/test-zoom-path-datum.R": "ab96a3dcdca6a51f62a4862b5f7eff78b8b697d9b05b3d40b7aa6daa14d96c18",
+    "tests/testthat/test-polygon-interactivity.R": "5b27033e3a06fa2e476ec19a60ef249b75f321492cbe2fc6ee4413df96d3eef0",
+    "tests/testthat/test-renderer-wiring-contracts.R": "f692cdb0a1318bb0a6171421a66b4d557fb12c9105397719879beefc29a5030f",
+    "tests/testthat/test-polygon-browser.R": "c4c44e01b5c3714c8f458e011cd08858e2b76f07ac439db03c839e0678bdb307",
+    "tests/testthat/test-cartesian-browser.R": "182dc1cbe1a1e18ee663d2266fb5aeeb07dbf70ff893524981a4a3293d1f0c5c",
+    "tests/testthat/helper-browser-visual.R": "2796a1e6466c6f8273da660aabd8786abae72effa37a935f824998e761abf4f0",
+    "tests/testthat/helper-browser-contracts.R": "599657e4072b6ac5a677e83181ddcbbb244229eb32afcee789635152cf78dd5e",
+    "inst/htmlwidgets/gg2d3.js": "c1038bba999085a2002fa46f9712bbc9f1f332a442eef41ade56e3b9433c6280",
+    "inst/htmlwidgets/modules/layout.js": "01cabe5c49232958ae0ecb02f08b86e7e3bceeff28fed9a6683ce11879762cd2",
+    "tests/testthat/test-axis-label-budget-browser.R": "5e1fa29bd8f2bff7cd1fab4ac459c91ce28a0cf90f5d5e543735faf80c9c433f"
+  },
+  "checks": {
+    "polygon-ir": {
+      "passed": 69,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "polygon-renderer": {
+      "passed": 12,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "zoom-path-datum": {
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "polygon-interactivity": {
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "renderer-wiring-contracts": {
+      "passed": 8,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "polygon-browser": {
+      "passed": 14,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    },
+    "cartesian-browser": {
+      "passed": 33,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "warning": 0
+    }
+  },
+  "interactions": {
+    "donut": {
+      "initial": {
+        "oneMark": true,
+        "rings": true,
+        "rule": true,
+        "hole": true,
+        "band": true,
+        "noBridge": true
+      },
+      "zoomed": {
+        "oneMark": true,
+        "rings": true,
+        "rule": true,
+        "hole": true,
+        "band": true,
+        "noBridge": true
+      }
+    },
+    "facets": {
+      "paths": 2,
+      "selected": 1,
+      "tooltip": true,
+      "hover_x": 0,
+      "click_x": 0,
+      "keys": [
+        "row-1",
+        "row-5"
+      ],
+      "zoom_changed": true
+    }
+  }
+}

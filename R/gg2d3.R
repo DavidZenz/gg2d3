@@ -9,6 +9,12 @@
 #' `geom_sf_label()` render labels at projected anchors aligned with the
 #' existing sf panel projection.
 #'
+#' For one polygon with one interior hole, use one `group` and two ordered
+#' rings with distinct `subgroup` values such as `"outer"` and `"inner"`.
+#' Each ring closes separately in the same SVG path. The ggplot2 fill rules
+#' `"evenodd"` and `"winding"` map to SVG `evenodd` and `nonzero`, respectively.
+#' gg2d3 does not infer or repair polygon topology.
+#'
 #' Detailed caveats for polygon topology, rect/tile transformed-scale behavior,
 #' ordinary label placement, sf annotation placement, path-following text, and
 #' map features are described in the package vignettes.

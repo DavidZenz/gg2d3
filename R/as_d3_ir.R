@@ -67,18 +67,6 @@ as_d3_ir <- function(p, width = 640, height = 400,
 
     if (gname == "sf") {
       payload <- sf_layer_ir_payload(df, aes, g_params, var_names, source_data = source_data)
-      if (length(payload$coord_geometry) > 0L) {
-        sf_coord_geometries[[length(sf_coord_geometries) + 1L]] <<- payload$coord_geometry
-        for (panel_key in names(payload$panel_geometries)) {
-          existing <- sf_panel_geometries[[panel_key]]
-          sf_panel_geometries[[panel_key]] <<- if (is.null(existing)) {
-            payload$panel_geometries[[panel_key]]
-          } else {
-            c(existing, payload$panel_geometries[[panel_key]])
-          }
-        }
-      }
-      payload$layer
     } else if (gname %in% c("sf_text", "sf_label")) {
       annotation_type <- sub("^sf_", "", gname)
       payload <- sf_annotation_layer_ir_payload(
@@ -89,21 +77,14 @@ as_d3_ir <- function(p, width = 640, height = 400,
         annotation_type,
         source_data = source_data
       )
-      if (length(payload$coord_geometry) > 0L) {
-        sf_coord_geometries[[length(sf_coord_geometries) + 1L]] <<- payload$coord_geometry
-        for (panel_key in names(payload$panel_geometries)) {
-          existing <- sf_panel_geometries[[panel_key]]
-          sf_panel_geometries[[panel_key]] <<- if (is.null(existing)) {
-            payload$panel_geometries[[panel_key]]
-          } else {
-            c(existing, payload$panel_geometries[[panel_key]])
-          }
-        }
-      }
-      payload$layer
     } else {
-      gg2d3_ir_non_sf_layer(gname, df, aes, g_params, var_names)
+      return(gg2d3_ir_non_sf_layer(gname, df, aes, g_params, var_names))
     }
+
+    collected <- gg2d3_collect_sf_geometry(sf_coord_geometries, sf_panel_geometries, payload)
+    sf_coord_geometries <<- collected$coord
+    sf_panel_geometries <<- collected$panels
+    payload$layer
   })
 
   allc <- unlist(lapply(b$data, function(df) if ("colour" %in% names(df)) df$colour))

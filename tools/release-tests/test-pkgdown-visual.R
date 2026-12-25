@@ -441,7 +441,7 @@ test_that("BVIS-PKG-01 pkgdown article browser capture detects rendered widgets 
 
     # Full-page D-05 evidence uses document content bounds rather than the
     # viewport-sized CSS box of the html element.
-    capture_browser_full_page(session, png_path)
+    clip <- capture_browser_full_page(session, png_path)
     testthat::expect_true(file.exists(png_path), label = "screenshot PNG artifact must exist")
 
     png_dimensions <- .pkgdown_visual_png_dimensions(png_path)
@@ -455,6 +455,17 @@ test_that("BVIS-PKG-01 pkgdown article browser capture detects rendered widgets 
         900L,
         label = "full-page screenshot height must exceed the 900px browser viewport"
       )
+      testthat::expect_lt(
+        max(png_dimensions$width, png_dimensions$height), 16384L,
+        label = "full-page screenshot must stay below Chromium's repeating surface size"
+      )
+      testthat::expect_lte(
+        abs(png_dimensions$width - png_dimensions$height * clip$width / clip$height),
+        2,
+        label = "screenshot must preserve the full document aspect ratio within pixel rounding"
+      )
+      dom_summary$documentWidth <- clip$width
+      dom_summary$documentHeight <- clip$height
       dom_summary$pngWidth <- png_dimensions$width
       dom_summary$pngHeight <- png_dimensions$height
     }

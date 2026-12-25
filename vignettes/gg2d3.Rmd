@@ -74,7 +74,7 @@ boundaries without claiming full `as_d3_ir()` modularization.
 
 Geometry caveats are also explicit. Ordinary `geom_label()` support covers
 bounded SVG label boxes and small placement fields. Ordinary `geom_polygon()`
-support remains a grouped closed-path renderer, not topology or hole repair.
+can draw a supplied inner ring as a hole, but does not repair polygon topology.
 `geom_rect()` and `geom_tile()` use ggplot2-built transformed bounds and filter
 non-finite transformed SVG bounds before drawing. Collision avoidance, rich
 text, path-following text, broad GIS-style topology repair, committed pixel
@@ -150,8 +150,28 @@ poly <- data.frame(
   gg2d3()
 ```
 
-This is a grouped-path contract, not a GIS topology engine: topology/hole repair
-outside clean ggplot2 built groups is deferred.
+For a single hole, keep both rings in the same `group` and use `subgroup`
+to identify the vertices of each ring. The result is one interactive polygon.
+Its outlines close separately, without a line joining the two rings.
+
+```{r polygon-one-hole}
+donut <- data.frame(
+  shape = "donut",
+  ring = rep(c("outer", "inner"), each = 5),
+  x = c(0, 4, 4, 0, 0, 1, 1, 3, 3, 1),
+  y = c(0, 0, 4, 4, 0, 1, 3, 3, 1, 1)
+)
+
+(ggplot(donut, aes(x, y, group = shape, subgroup = ring)) +
+  geom_polygon(rule = "evenodd", fill = "#79A7D3", colour = "#1B365D", linewidth = 1) +
+  coord_fixed()) |>
+  gg2d3()
+```
+
+`rule = "evenodd"` uses SVG's `evenodd` fill rule. With `rule = "winding"`
+(SVG `nonzero`), trace the inner ring in the opposite direction to the outer
+ring, as in the example. gg2d3 uses the supplied vertex order. It does not
+infer which rings belong together or repair invalid polygons.
 
 ### Area and ribbon
 

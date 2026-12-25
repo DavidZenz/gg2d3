@@ -105,15 +105,22 @@
 
       if (pts.length < 3) return;
 
-      const firstPoint = pts[0].d;
+      // Separate subpaths avoid stroking a bridge between rings of the same mark.
+      const rings = Array.from(d3.group(pts, p => val(p.d.subgroup)).values())
+        .filter(ring => ring.length >= 3);
+      if (!rings.length) return;
+
+      const first = rings[0][0];
+      const firstPoint = first.d;
       const publicRow = Object.assign({}, firstPoint);
-      publicRow._polygonPoints = pts;
-      publicRow._sourceIndex = pts[0].sourceIndex;
+      publicRow._polygonPoints = rings.length === 1 ? rings[0] : rings;
+      publicRow._sourceIndex = first.sourceIndex;
 
       g.append("path")
         .datum(publicRow)
         .attr("class", "geom-polygon")
-        .attr("d", closedLine(pts))
+        .attr("d", rings.map(ring => closedLine(ring)).join(""))
+        .attr("fill-rule", rings.length === 1 ? null : val(params.rule) === "evenodd" ? "evenodd" : "nonzero")
         .attr("fill", polygonFill(firstPoint))
         .attr("stroke", polygonStroke(firstPoint))
         .attr("stroke-width", polygonLinewidth(firstPoint))
