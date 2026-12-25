@@ -15,7 +15,13 @@ jobs:
           - {os: ubuntu-latest, r: release, ggplot2: 'any::ggplot2'}
           - {os: macos-latest, r: release, ggplot2: 'any::ggplot2'}
           - {os: windows-latest, r: release, ggplot2: 'any::ggplot2'}
-          - {os: ubuntu-latest, r: '4.1', ggplot2: 'ggplot2@3.5.0'}
+          - os: ubuntu-latest
+            r: '4.1'
+            ggplot2: 'ggplot2@3.5.0'
+            # Only ggplot2 suggests these; their current dependency trees need newer R.
+            dependency_rules: |
+              Hmisc=?ignore-before-r=4.2.0
+              quantreg=?ignore-before-r=4.2.0
     runs-on: ${{ matrix.config.os }}
     name: ${{ matrix.config.os }} / R ${{ matrix.config.r }} / ${{ matrix.config.ggplot2 }}
     env:
@@ -33,6 +39,7 @@ jobs:
           extra-packages: |
             any::rcmdcheck
             ${{ matrix.config.ggplot2 }}
+            ${{ matrix.config.dependency_rules }}
           needs: check
       - name: Require a healthy spatial backend
         run: Rscript tools/spatial-preflight.R
